@@ -30,7 +30,8 @@ Dado um arquivo COBOL, o `cobolc`:
 2. **Gera o fluxo de tokens**, respeitando o layout de colunas, e reporta os erros léxicos.
 3. **Analisa a sintaxe** das 4 divisões e dos comandos, reportando todos os erros de sintaxe encontrados.
 4. **Analisa a semântica**: tabela de símbolos e as 4 checagens do §4 da especificação.
-5. **Gera o `.asm` em MIPS**, que o MARS executa com a mesma saída do GnuCOBOL.
+5. **Liga os subprogramas** chamados por `CALL 'NOME'`: procura `NOME.cbl`/`NOME.cob` na pasta do fonte e em `-I`, compila cada um e coloca tudo no mesmo `.asm`.
+6. **Gera o `.asm` em MIPS**, que o MARS executa com a mesma saída do GnuCOBOL.
 
 Se qualquer fase tiver erro, o programa mostra a lista (linha, coluna e mensagem), **não gera o `.asm`** e sai com código 1.
 
@@ -59,7 +60,7 @@ Se `-asm` não for informado, o arquivo é gravado como `<nome do fonte>.asm` na
 | `-asm <arquivo.asm>` | Destino do código MIPS. |
 | `-o <arquivo.txt>` | Grava o relatório completo (fluxo de tokens, erros de COPY, léxicos, sintáticos e semânticos). É gravado mesmo com erros. |
 | `-tokens` | Imprime o fluxo de tokens no terminal (por padrão só aparecem os erros e o resultado). |
-| `-I <pasta>` | Pasta extra para procurar copybooks (pode repetir). |
+| `-I <pasta>` | Pasta extra para procurar copybooks e subprogramas (pode repetir). |
 | `-debug` | Inclui as linhas de depuração (coluna 7 = `D`). Sem a flag, elas são ignoradas como comentário. |
 
 **Código de saída:** `0` se compilou; `1` se houve erro em qualquer fase ou falha ao ler/gravar arquivos.
@@ -125,7 +126,7 @@ Todos `E`, no formato `[E] linha L, col C: mensagem`: caractere inválido, `_` f
 
 ### Sintaxe
 
-Reconhece `IDENTIFICATION` (inclusive `AUTHOR`, `REMARKS`…), `ENVIRONMENT` (`SPECIAL-NAMES`, `SELECT`), `DATA` (`FD`, níveis `01`–`49` e `77`, `PIC`, `VALUE(S)`, `OCCURS`, `INDEXED BY`, `USAGE`) e `PROCEDURE` com seções e parágrafos. Comandos: `DISPLAY`, `ACCEPT`, `MOVE`, `ADD`, `SUBTRACT`, `MULTIPLY`, `DIVIDE`, `COMPUTE` (com `GIVING`, `REMAINDER`, `ON SIZE ERROR`), `IF/ELSE` (com ou sem `END-IF`), `EVALUATE`, `PERFORM` (simples, `UNTIL`, `THRU`, `VARYING` e em linha com `END-PERFORM`), `INITIALIZE` (com `REPLACING`), `GO TO`, `SET`, `SEARCH`, `INSPECT`, `OPEN`, `CLOSE`, `READ`, `WRITE`, `START`, `STOP RUN`, `GOBACK`, `EXIT`, `CONTINUE` e `FUNCTION UPPER-CASE`. Expressões com `**`, `* /`, `+ -`; condições com `AND/OR/NOT`, relacionais por símbolo ou palavra (`EQUAL`, `GREATER`…), condição abreviada e `IS NUMERIC`.
+Reconhece `IDENTIFICATION` (inclusive `AUTHOR`, `REMARKS`…), `ENVIRONMENT` (`SPECIAL-NAMES`, `SELECT`), `DATA` (`FD`, níveis `01`–`49` e `77`, `PIC`, `VALUE(S)`, `OCCURS`, `INDEXED BY`, `USAGE`) e `PROCEDURE` com seções e parágrafos. Comandos: `DISPLAY`, `ACCEPT`, `MOVE`, `ADD`, `SUBTRACT`, `MULTIPLY`, `DIVIDE`, `COMPUTE` (com `GIVING`, `REMAINDER`, `ON SIZE ERROR`), `IF/ELSE` (com ou sem `END-IF`), `EVALUATE`, `PERFORM` (simples, `UNTIL`, `THRU`, `VARYING` e em linha com `END-PERFORM`), `INITIALIZE` (com `REPLACING`), `GO TO`, `SET` (inclusive `TO TRUE`), `SEARCH`/`SEARCH ALL`, `INSPECT`, `UNSTRING`, `CALL`, `OPEN`, `CLOSE`, `READ`, `WRITE`, `START`, `STOP RUN`, `GOBACK`, `EXIT` (`PERFORM`, `PARAGRAPH`, `SECTION`, `PROGRAM`), `CONTINUE`, `MOVE CORRESPONDING`, `ACCEPT ... FROM DATE/TIME/DAY` e as funções `UPPER-CASE`, `REVERSE`, `MOD`, `INTEGER`, `ORD`, `LENGTH`, `INTEGER-OF-DATE` e `RANDOM`; dados com `REDEFINES`, nível 88 e `COMP`. Expressões com `**`, `* /`, `+ -`; condições com `AND/OR/NOT`, relacionais por símbolo ou palavra (`EQUAL`, `GREATER`…), condição abreviada e `IS NUMERIC`.
 
 ### Semântica (§4)
 
@@ -199,7 +200,9 @@ Resultado atual: **7/7** programas com saída idêntica à do GnuCOBOL; **7/7** 
 ## Limitações
 
 - `**` só com expoente inteiro.
-- `CALL`, `SCREEN SECTION`, `EXEC SQL/CICS`, `CRT STATUS` e `AT`/`LINE`/`COLUMN` não são suportados e geram erro claro.
+- `CALL` só com nome literal e sem `RETURNING`; o subprograma precisa estar em `.cbl`/`.cob` na pasta do fonte ou em `-I`. Sem o fonte, o programa compila e aborta na execução (`libcob: error: module 'X' not found`), como o GnuCOBOL.
+- Os argumentos de `CALL` são copiados na ida e na volta (não há memória compartilhada); sem recursão.
+- `SCREEN SECTION`, `EXEC SQL/CICS`, `CRT STATUS` e `AT`/`LINE`/`COLUMN` não são suportados e geram erro claro.
 - `COMP`, `COMP-3` e `BINARY` são tratados como `DISPLAY` decimal (muda só o tamanho em memória).
 - `ACCEPT ... FROM DATE/TIME` usa o fuso do computador que compilou (deslocamento fixo, sem horário de verão).
 - `SEARCH ALL` percorre a tabela em sequência (mesmo resultado para chaves únicas); `FUNCTION RANDOM` não reproduz a sequência do GnuCOBOL.
