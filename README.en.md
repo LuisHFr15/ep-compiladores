@@ -187,7 +187,7 @@ Validation programs live in `tests/input_programs/`: 7 `.cbl` programs from the 
 | `scripts/scan-fontes.sh [-v]` | Compiles every source in `tests/codigo_fonte_cobol/` and lists the ones that pass; exits 1 if a program in `tests/fontes_alvo.txt` fails. |
 | `scripts/smoke-fontes.sh [-v] [program]` | Runs each target source on `cobc` and on MARS (same input, own work folder) and compares output and exit code. Inputs in `tests/smoke/`. |
 
-Current result: **7/7** programs with output identical to GnuCOBOL; **7/7** programs with lexical errors detected; **11/11** expected rejections; **2/2** accepted programs (free text and `COPY REPLACING`).
+Current result: **21/21** programs with output identical to GnuCOBOL (5 of them abort with the same message and exit code); **7/7** programs with lexical errors detected; **14/14** expected rejections; **2/2** accepted programs (free text and `COPY REPLACING`); **74 of 83** COBOL Dicas sources compile (the other 9: SQL/CICS, screen I/O, empty file and defects `cobc` also rejects); the smoke test runs 63 of them on both sides with no hangs, and the 4 remaining differences are ncurses and a time written to a file.
 
 ---
 

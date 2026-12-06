@@ -174,7 +174,7 @@ Também são verificados: identificador não declarado, subscritos faltando ou s
 
 ## Testes
 
-Os programas de validação estão em `tests/input_programs/`: 7 programas `.cbl` do repositório COBOL Dicas (`tests/codigo_fonte_cobol`) mais seus copybooks. Entradas em `tests/stdin/`, fixtures em `tests/data/` e saídas esperadas (geradas pelo GnuCOBOL) em `tests/expected/`.
+Os programas de validação estão em `tests/input_programs/` (7 `.cbl` do repositório COBOL Dicas e seus copybooks) e `tests/feature_programs/` (programas curtos por recurso). Os fontes do COBOL Dicas completos ficam em `tests/codigo_fonte_cobol/`. Entradas em `tests/stdin/` e `tests/smoke/`, fixtures em `tests/data/` e `tests/smoke/<PROGRAMA>.data/`, saídas esperadas (geradas pelo GnuCOBOL) em `tests/expected/`.
 
 | Script | O que faz |
 |---|---|
@@ -185,7 +185,7 @@ Os programas de validação estão em `tests/input_programs/`: 7 programas `.cbl
 | `scripts/scan-fontes.sh [-v]` | Compila todos os fontes de `tests/codigo_fonte_cobol/` e lista quais passam; sai com 1 se um programa de `tests/fontes_alvo.txt` falhar. |
 | `scripts/smoke-fontes.sh [-v] [programa]` | Roda cada fonte-alvo no `cobc` e no MARS (mesma entrada, pasta de trabalho própria) e compara saída e código de saída. Entradas em `tests/smoke/`. |
 
-Resultado atual: **7/7** programas com saída idêntica à do GnuCOBOL; **7/7** programas com erros léxicos detectados; **11/11** rejeições esperadas; **2/2** programas aceitos (texto livre e `COPY REPLACING`).
+Resultado atual: **21/21** programas com saída idêntica à do GnuCOBOL (5 deles abortam com a mesma mensagem e código de saída); **7/7** programas com erros léxicos detectados; **14/14** rejeições esperadas; **2/2** programas aceitos (texto livre e `COPY REPLACING`); **74 de 83** fontes do COBOL Dicas compilam (as outras 9: SQL/CICS, tela, arquivo vazio e defeitos que o próprio `cobc` rejeita); o smoke executa 63 dos fontes nos dois lados sem travamentos, e as 4 diferenças restantes são ncurses e uma hora gravada em arquivo.
 
 | Programa | Recursos |
 |---|---|
@@ -193,7 +193,7 @@ Resultado atual: **7/7** programas com saída idêntica à do GnuCOBOL; **7/7** 
 | `CAIXAREG`, `CALCMD01` | Decimais, `COMPUTE`, `PERFORM` recursivo |
 | `CAD0002A` | `COPY`, `LINKAGE`/`USING`/`GOBACK`, referência por posição `X(i:n)`, `PERFORM VARYING`, `INITIALIZE`, `EVALUATE` com `WHEN LESS`/`GREATER`/`IS NOT NUMERIC`, `INSPECT FUNCTION REVERSE` |
 | `CAD0005A` | `PERFORM VARYING` com tabela, `IF` sem `END-IF` dentro do laço, literal continuado na coluna 72, arquivo de linha lido e regravado (duas execuções) |
-| `feat001_refmod_varying` | Os mesmos recursos novos em um programa curto (`tests/feature_programs/`) |
+| `feat001`–`feat013` | Referência por posição, números e `DIVIDE` por zero, erros de arquivo, `REDEFINES`/nível 88/`COMP`, relógio, `UNSTRING`, funções, `CALL` com subprogramas, formato livre e máscaras flutuantes (`tests/feature_programs/`) |
 
 ---
 
