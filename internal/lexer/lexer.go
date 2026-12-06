@@ -2,6 +2,7 @@ package lexer
 
 import (
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -12,8 +13,10 @@ import (
 const (
 	codeStart     = 8
 	codeEnd       = 72
-	maxIdentifier = 30
+	maxIdentifier = 61
 )
+
+var decimalCommaClause = regexp.MustCompile(`DECIMAL-POINT\s+IS\s+COMMA`)
 
 type openLiteral struct {
 	quote rune
@@ -31,10 +34,26 @@ type Lexer struct {
 	lastLn    int
 	lastEnd   int
 	pastIdent bool
+	comma     bool
 }
 
 func New(input string, debug bool) *Lexer {
-	return &Lexer{lines: strings.Split(input, "\n"), stream: &TokenStream{}, debug: debug}
+	l := &Lexer{lines: strings.Split(input, "\n"), stream: &TokenStream{}, debug: debug}
+	l.comma = declaresDecimalComma(l.lines)
+	return l
+}
+
+func declaresDecimalComma(lines []string) bool {
+	var b strings.Builder
+	for _, raw := range lines {
+		line := []rune(strings.TrimRight(raw, "\r"))
+		if len(line) >= 7 && (line[6] == '*' || line[6] == '/') {
+			continue
+		}
+		b.WriteString(strings.ToUpper(string(codeArea(line))))
+		b.WriteByte(' ')
+	}
+	return decimalCommaClause.MatchString(b.String())
 }
 
 func (l *Lexer) Tokenize() *TokenStream {
@@ -103,6 +122,8 @@ func (l *Lexer) scan(code []rune, i, lineNo int) {
 		case c == '"' || c == '\'':
 			l.open = &openLiteral{quote: c, text: []rune{c}, line: lineNo, col: col}
 			i = l.readLiteral(code, i+1)
+		case c == '*' && i+1 < len(code) && code[i+1] == '>':
+			return
 		case l.picture:
 			i = l.readPicture(code, i, lineNo)
 		case isDigit(c):
@@ -159,14 +180,24 @@ func (l *Lexer) readWord(code []rune, i, lineNo int) int {
 
 	if isNumber(code[start:i]) {
 		dots := 0
-		for i+1 < len(code) && code[i] == '.' && isDigit(code[i+1]) {
-			dots++
-			i++
-			for i < len(code) && isDigit(code[i]) {
-				i++
+		lexeme := ""
+		if l.comma && i+1 < len(code) && code[i] == ',' && isDigit(code[i+1]) {
+			j := i + 1
+			for j < len(code) && isDigit(code[j]) {
+				j++
 			}
+			lexeme = string(code[start:i]) + "." + string(code[i+1:j])
+			i = j
+		} else {
+			for i+1 < len(code) && code[i] == '.' && isDigit(code[i+1]) {
+				dots++
+				i++
+				for i < len(code) && isDigit(code[i]) {
+					i++
+				}
+			}
+			lexeme = string(code[start:i])
 		}
-		lexeme := string(code[start:i])
 		if dots > 1 {
 			l.errorf(lineNo, col, "literal numérico inválido '%s': mais de um ponto decimal", lexeme)
 		}
