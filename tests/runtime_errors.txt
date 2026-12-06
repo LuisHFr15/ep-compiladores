@@ -2,3 +2,4 @@ BUSCA01A_sem_dados BUSCA01A
 CAD0005A_sem_dados CAD0005A
 feat004_fim_sem_tratar feat004_fim_sem_tratar
 feat005_chave_duplicada feat005_chave_duplicada
+feat012_modulo_ausente feat012_modulo_ausente

@@ -20,6 +20,7 @@ while read -r name opts; do
 
 	srcs="$src"
 	[ -f "tests/drivers/$name.cob" ] && srcs="tests/drivers/$name.cob $src"
+	[ -f "tests/feature_programs/$name.deps" ] && srcs="$srcs $(cat "tests/feature_programs/$name.deps")"
 	if ! cobc -x -I tests/input_programs -o "$tmp/$name.bin" $srcs 2> "$tmp/$name.cobc.log"; then
 		echo "[FALHA] cobc nao compilou $src"
 		cat "$tmp/$name.cobc.log"

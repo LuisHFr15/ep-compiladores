@@ -5,10 +5,10 @@ DATA:
 	.byte 32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
 	.byte 32,32,32,32,32,32,32,32,32,32,32,32,32,32,48,48
 	.byte 48,32,32,32,32,32,32,32,32,32,32,32,32,32,32,48
-	.byte 48,48,48,83,32,32,32,32,32,32,32,32,32,32,32,32
+	.byte 48,48,48,48,48,48,48,48,83,32,32,32,32,32,32,32
 	.byte 32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
-	.byte 32,32,48,48,48,32,32,32,32,32,32,32,32,32,32,32
-	.byte 32,32,32,0
+	.byte 32,32,32,32,32,32,32,48,48,48,32,32,32,32,32,32
+	.byte 32,32,32,32,32,32,32,32,0
 S1:	.byte 67,65,68,65,83,84,82,79,46,100,97,116
 S6:	.byte 78
 S10:	.byte 68,73,71,73,84,69,32,79,32,78,79,77,69,58,32
@@ -33,6 +33,7 @@ main:
 	la $t0, FCB0
 	addiu $t1, $s0, 0
 	sw $t1, 20($t0)
+	la $s0, DATA
 P0:
 	la $a0, FCB0
 	la $a1, S1
@@ -44,7 +45,7 @@ P0:
 	li $a2, 0
 	jal rt_f_check
 F2:
-	addiu $a0, $s0, 51
+	addiu $a0, $s0, 56
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
 	la $a2, S6
@@ -115,14 +116,14 @@ P2:
 	li $a1, 15
 	jal rt_print
 	jal rt_print_nl
-	addiu $a0, $s0, 52
+	addiu $a0, $s0, 57
 	li $a1, 30
 	jal rt_accept_alnum
 	la $a0, S11
 	li $a1, 16
 	jal rt_print
 	jal rt_print_nl
-	addiu $a0, $s0, 82
+	addiu $a0, $s0, 87
 	li $a1, 3
 	li $a2, 0
 	jal rt_accept_num
@@ -130,19 +131,19 @@ P2:
 	li $a1, 39
 	jal rt_print
 	jal rt_print_nl
-	addiu $a0, $s0, 85
+	addiu $a0, $s0, 90
 	li $a1, 14
 	jal rt_accept_alnum
 	addiu $a0, $s0, 0
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
-	addiu $a2, $s0, 52
+	addiu $a2, $s0, 57
 	lw $a0, 0($sp)
 	addiu $sp, $sp, 4
 	li $a1, 30
 	li $a3, 30
 	jal rt_move_alnum
-	addiu $a1, $s0, 82
+	addiu $a1, $s0, 87
 	la $a0, TN0
 	li $a2, 3
 	li $a3, 0
@@ -155,7 +156,7 @@ P2:
 	addiu $a0, $s0, 33
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
-	addiu $a2, $s0, 85
+	addiu $a2, $s0, 90
 	lw $a0, 0($sp)
 	addiu $sp, $sp, 4
 	li $a1, 14
@@ -173,7 +174,7 @@ P2:
 	li $a1, 36
 	jal rt_print
 	jal rt_print_nl
-	addiu $a0, $s0, 51
+	addiu $a0, $s0, 56
 	li $a1, 1
 	jal rt_accept_alnum
 X2:
@@ -639,6 +640,27 @@ rus_none:
         li   $v0, 0
         li   $v1, 0
         jr   $ra
+
+# rt_memcpy(a0=destino, a1=origem, a2=tamanho)
+rt_memcpy:
+        blez $a2, rcy_e
+rcy_l:
+        lbu  $t0, 0($a1)
+        sb   $t0, 0($a0)
+        addiu $a0, $a0, 1
+        addiu $a1, $a1, 1
+        addiu $a2, $a2, -1
+        bgtz $a2, rcy_l
+rcy_e:
+        jr   $ra
+
+# rt_module_missing(a0=mensagem): CALL de modulo inexistente, como o libcob
+rt_module_missing:
+        li   $v0, 4
+        syscall
+        li   $a0, 1
+        li   $v0, 17
+        syscall
 
 # ===== num =====
 # Num: byte 0 = sinal (0 +, 1 -), byte 1 = escala, bytes 4..43 = 40 digitos (indice 39 = menos significativo)

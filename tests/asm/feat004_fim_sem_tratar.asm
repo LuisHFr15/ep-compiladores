@@ -2,7 +2,8 @@
 	.data
 	.align 2
 DATA:
-	.byte 32,32,32,32,32,32,32,32,32,32,48,48,48,48,0
+	.byte 32,32,32,32,32,32,32,32,32,32,48,48,48,48,48,48
+	.byte 48,48,48,0
 S1:	.byte 70,69,65,84,48,48,52,46,100,97,116
 S2:	.byte 85,78,73,67,79
 S3:	.byte 76,73,68,79,58,32
@@ -24,6 +25,7 @@ main:
 	la $t0, FCB0
 	addiu $t1, $s0, 0
 	sw $t1, 20($t0)
+	la $s0, DATA
 P0:
 	la $a0, FCB0
 	la $a1, S1
@@ -540,6 +542,27 @@ rus_none:
         li   $v0, 0
         li   $v1, 0
         jr   $ra
+
+# rt_memcpy(a0=destino, a1=origem, a2=tamanho)
+rt_memcpy:
+        blez $a2, rcy_e
+rcy_l:
+        lbu  $t0, 0($a1)
+        sb   $t0, 0($a0)
+        addiu $a0, $a0, 1
+        addiu $a1, $a1, 1
+        addiu $a2, $a2, -1
+        bgtz $a2, rcy_l
+rcy_e:
+        jr   $ra
+
+# rt_module_missing(a0=mensagem): CALL de modulo inexistente, como o libcob
+rt_module_missing:
+        li   $v0, 4
+        syscall
+        li   $a0, 1
+        li   $v0, 17
+        syscall
 
 # ===== num =====
 # Num: byte 0 = sinal (0 +, 1 -), byte 1 = escala, bytes 4..43 = 40 digitos (indice 39 = menos significativo)
