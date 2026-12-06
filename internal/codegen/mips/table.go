@@ -205,7 +205,7 @@ func (g *gen) moveFromPtr(t *ast.Ref, sym *semantic.Symbol) {
 		g.ins("la $a0, %s", n)
 		g.ins("move $a1, $s3")
 		g.ins("move $a2, $s4")
-		g.ins("li $a3, %d", g.commaFlag())
+		g.ins("li $a3, %d", g.alnumFlags(sym))
 		g.call("rt_load_alnum")
 		g.storeNum(n, t, 0)
 		return

@@ -16,7 +16,7 @@ srcof() {
 }
 
 mask() {
-	sed -E 's#[0-9]{2}/[0-9]{2}/[0-9]{4}#DD/MM/AAAA#g; s#[0-9]{2}:[0-9]{2}:[0-9]{2}#HH:MM:SS#g; s#[0-9]{4}-[0-9]{2}-[0-9]{2}#AAAA-MM-DD#g'
+	sed -E 's#[0-9]{2}/[0-9]{2}/[0-9]{4}#DD/MM/AAAA#g; s#[0-9]{2}:[0-9]{2}(:[0-9]{2})?#HH:MM#g; s#[0-9]{4}-[0-9]{2}-[0-9]{2}#AAAA-MM-DD#g; s#(HORA: )[0-9]{8}#\1HHMMSSCC#g'
 }
 
 deps() {
@@ -71,12 +71,25 @@ run_one() {
 	grep -v 'implicit CLOSE' "$tmp/$name.ref.err" | cat "$tmp/$name.ref.out" - | mask > "$tmp/$name.ref.all"
 	mask < "$tmp/$name.mars.out" > "$tmp/$name.mars.all"
 
+	local arqs=""
+	for f in $(cd "$tmp/$name.ref" && ls -A); do
+		if [ -f "$tmp/$name.mars/$f" ]; then
+			mask < "$tmp/$name.ref/$f" > "$tmp/$name.ref.f" 2> /dev/null
+			mask < "$tmp/$name.mars/$f" > "$tmp/$name.mars.f" 2> /dev/null
+			cmp -s "$tmp/$name.ref.f" "$tmp/$name.mars.f" || arqs="$arqs $f"
+		else
+			arqs="$arqs $f(ausente)"
+		fi
+	done
+
 	if [ "$mc" = 142 ]; then
 		echo "[TRAVOU] $name: o MARS passou do limite de tempo (cobc: saida $rc)"
 	elif [ "$rc" = 142 ]; then
 		echo "[REF-TRAVA] $name: o cobc tambem nao termina com esta entrada"
-	elif cmp -s "$tmp/$name.ref.all" "$tmp/$name.mars.all" && [ "$rc" = "$mc" ]; then
+	elif cmp -s "$tmp/$name.ref.all" "$tmp/$name.mars.all" && [ "$rc" = "$mc" ] && [ -z "$arqs" ]; then
 		echo "[OK] $name (saida $rc)"
+	elif cmp -s "$tmp/$name.ref.all" "$tmp/$name.mars.all" && [ "$rc" = "$mc" ]; then
+		echo "[DIFERE] $name (saida igual; arquivos diferentes:$arqs)"
 	else
 		echo "[DIFERE] $name (cobc $rc, mars $mc)"
 		[ "$verbose" = 1 ] && diff "$tmp/$name.ref.all" "$tmp/$name.mars.all" | head -8

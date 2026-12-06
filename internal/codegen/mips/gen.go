@@ -46,10 +46,11 @@ type gen struct {
 	maxTmp    int
 	errs      []string
 
-	tz       int
-	inArith  bool
-	curLabel int
-	loops    []loopCtx
+	tz        int
+	alnumDest *semantic.Symbol
+	inArith   bool
+	curLabel  int
+	loops     []loopCtx
 }
 
 type loopCtx struct{ done, cycle string }

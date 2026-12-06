@@ -171,7 +171,7 @@ func (g *gen) acceptClock(a *ast.Accept, sym *semantic.Symbol) {
 		g.ins("move $a2, $v0")
 		g.ins("la $a0, %s", n)
 		g.ins("la $a1, RT_CLKB")
-		g.ins("li $a3, 0")
+		g.ins("li $a3, %d", g.alnumFlags(sym))
 		g.call("rt_load_alnum")
 		g.storeNum(n, a.Target, 0)
 		return
@@ -227,7 +227,9 @@ func (g *gen) move(src ast.Expr, t *ast.Ref) {
 	numSrc := g.isNumeric(src)
 	switch {
 	case dst.Cat == semantic.CatNumeric && (numSrc || g.isAlnumRef(src)):
+		g.alnumDest = dst
 		n := g.evalNum(src)
+		g.alnumDest = nil
 		g.storeNum(n, t, 0)
 	case dst.Cat == semantic.CatEdited && numSrc:
 		n := g.evalNum(src)
@@ -253,7 +255,7 @@ func (g *gen) move(src ast.Expr, t *ast.Ref) {
 		g.ins("la $a0, %s", n)
 		g.ins("la $a1, %s", g.strLabel(lit.Value))
 		g.ins("li $a2, %d", len([]byte(lit.Value)))
-		g.ins("li $a3, %d", g.commaFlag())
+		g.ins("li $a3, %d", g.alnumFlags(dst))
 		g.call("rt_load_alnum")
 		g.storeNum(n, t, 0)
 	default:

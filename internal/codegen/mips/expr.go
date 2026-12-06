@@ -149,12 +149,20 @@ func (g *gen) loadNum(dst string, r *ast.Ref) {
 	}
 	g.ins("li $a2, %d", size)
 	if r.Start != nil || sym.Cat == semantic.CatAlnum || sym.Cat == semantic.CatAlpha {
-		g.ins("li $a3, %d", g.commaFlag())
+		g.ins("li $a3, %d", g.alnumFlags(g.alnumDest))
 		g.call("rt_load_alnum")
 		return
 	}
 	g.ins("li $a3, %d", flags)
 	g.call("rt_load")
+}
+
+func (g *gen) alnumFlags(dst *semantic.Symbol) int {
+	f := g.commaFlag()
+	if dst != nil && dst.Pic != nil {
+		f |= dst.Pic.Scale | dst.Pic.Size<<16
+	}
+	return f
 }
 
 func (g *gen) commaFlag() int {
