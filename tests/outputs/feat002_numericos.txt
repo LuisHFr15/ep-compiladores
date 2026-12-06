@@ -1,0 +1,259 @@
+Arquivo: tests/feature_programs/feat002_numericos.cob
+
+=== Fluxo de tokens (238) ===
+#      LINHA  COL   TIPO             LEXEMA
+1      1      8     KEYWORD          IDENTIFICATION
+2      1      23    KEYWORD          DIVISION
+3      1      31    PERIOD           .
+4      2      8     KEYWORD          PROGRAM-ID
+5      2      18    PERIOD           .
+6      2      20    IDENT            FEAT002
+7      2      27    PERIOD           .
+8      3      8     KEYWORD          ENVIRONMENT
+9      3      20    KEYWORD          DIVISION
+10     3      28    PERIOD           .
+11     4      8     IDENT            CONFIGURATION
+12     4      22    KEYWORD          SECTION
+13     4      29    PERIOD           .
+14     5      8     IDENT            SPECIAL-NAMES
+15     5      21    PERIOD           .
+16     6      12    IDENT            DECIMAL-POINT
+17     6      26    IDENT            IS
+18     6      29    IDENT            COMMA
+19     6      34    PERIOD           .
+20     7      8     KEYWORD          DATA
+21     7      13    KEYWORD          DIVISION
+22     7      21    PERIOD           .
+23     8      8     IDENT            WORKING-STORAGE
+24     8      24    KEYWORD          SECTION
+25     8      31    PERIOD           .
+26     9      8     NUMBER           01
+27     9      12    IDENT            WRK-A
+28     9      33    KEYWORD          PIC
+29     9      37    PICTURE-STRING   S9(05)V99
+30     9      47    IDENT            VALUE
+31     9      53    NUMBER           7
+32     9      54    PERIOD           .
+33     10     8     NUMBER           01
+34     10     12    IDENT            WRK-B
+35     10     33    KEYWORD          PIC
+36     10     37    PICTURE-STRING   S9(05)V99
+37     10     47    IDENT            VALUE
+38     10     53    IDENT            ZERO
+39     10     57    PERIOD           .
+40     11     8     NUMBER           01
+41     11     12    IDENT            WRK-C
+42     11     33    KEYWORD          PIC
+43     11     37    PICTURE-STRING   S9(05)V99
+44     11     47    IDENT            VALUE
+45     11     53    NUMBER           123
+46     11     56    PERIOD           .
+47     12     8     NUMBER           01
+48     12     12    IDENT            WRK-TXT
+49     12     33    KEYWORD          PIC
+50     12     37    PICTURE-STRING   X(14)
+51     12     42    PERIOD           .
+52     13     8     NUMBER           01
+53     13     12    IDENT            WRK-N1
+54     13     33    KEYWORD          PIC
+55     13     37    PICTURE-STRING   S9(07)V9(4)
+56     13     48    PERIOD           .
+57     14     8     NUMBER           01
+58     14     12    IDENT            WRK-N2
+59     14     33    KEYWORD          PIC
+60     14     37    PICTURE-STRING   9(03)V9
+61     14     44    PERIOD           .
+62     15     8     NUMBER           01
+63     15     12    IDENT            WRK-N3
+64     15     33    KEYWORD          PIC
+65     15     37    PICTURE-STRING   S9(05)
+66     15     43    PERIOD           .
+67     16     8     NUMBER           01
+68     16     12    IDENT            WRK-DIV
+69     16     33    KEYWORD          PIC
+70     16     37    PICTURE-STRING   9(03)
+71     16     42    PERIOD           .
+72     18     8     KEYWORD          PROCEDURE
+73     18     18    KEYWORD          DIVISION
+74     18     26    PERIOD           .
+75     19     8     IDENT            0000-PRINCIPAL
+76     19     22    PERIOD           .
+77     20     12    IDENT            DIVIDE
+78     20     19    IDENT            WRK-A
+79     20     25    IDENT            BY
+80     20     28    IDENT            WRK-B
+81     20     34    IDENT            GIVING
+82     20     41    IDENT            WRK-C
+83     21     12    KEYWORD          DISPLAY
+84     21     20    STRING           'DIVIDE POR ZERO: '
+85     21     40    IDENT            WRK-C
+86     22     12    IDENT            COMPUTE
+87     22     20    IDENT            WRK-C
+88     22     26    OPERATOR         =
+89     22     28    IDENT            WRK-A
+90     22     34    OPERATOR         /
+91     22     36    IDENT            WRK-B
+92     23     12    KEYWORD          DISPLAY
+93     23     20    STRING           'COMPUTE POR ZERO: '
+94     23     41    IDENT            WRK-C
+95     24     12    IDENT            DIVIDE
+96     24     19    IDENT            WRK-B
+97     24     25    IDENT            INTO
+98     24     30    IDENT            WRK-A
+99     25     12    KEYWORD          DISPLAY
+100    25     20    STRING           'DIVIDE INTO ZERO: '
+101    25     41    IDENT            WRK-A
+102    26     12    IDENT            DIVIDE
+103    26     19    IDENT            WRK-A
+104    26     25    IDENT            BY
+105    26     28    IDENT            WRK-B
+106    26     34    IDENT            GIVING
+107    26     41    IDENT            WRK-C
+108    26     47    IDENT            REMAINDER
+109    26     57    IDENT            WRK-DIV
+110    27     16    IDENT            ON
+111    27     19    IDENT            SIZE
+112    27     24    IDENT            ERROR
+113    27     30    KEYWORD          DISPLAY
+114    27     38    STRING           'ESTOURO NA DIVISAO'
+115    28     16    IDENT            NOT
+116    28     20    IDENT            ON
+117    28     23    IDENT            SIZE
+118    28     28    IDENT            ERROR
+119    28     34    KEYWORD          DISPLAY
+120    28     42    STRING           'SEM ESTOURO'
+121    29     12    IDENT            END-DIVIDE
+122    30     12    KEYWORD          DISPLAY
+123    30     20    STRING           'DEPOIS: '
+124    30     31    IDENT            WRK-C
+125    30     37    STRING           ' '
+126    30     41    IDENT            WRK-DIV
+127    32     12    KEYWORD          MOVE
+128    32     17    STRING           '12,5'
+129    32     24    IDENT            TO
+130    32     27    IDENT            WRK-TXT
+131    33     12    KEYWORD          PERFORM
+132    33     20    IDENT            0100-CONVERTER
+133    34     12    KEYWORD          MOVE
+134    34     17    STRING           '  -3,25'
+135    34     27    IDENT            TO
+136    34     30    IDENT            WRK-TXT
+137    35     12    KEYWORD          PERFORM
+138    35     20    IDENT            0100-CONVERTER
+139    36     12    KEYWORD          MOVE
+140    36     17    STRING           '+7'
+141    36     22    IDENT            TO
+142    36     25    IDENT            WRK-TXT
+143    37     12    KEYWORD          PERFORM
+144    37     20    IDENT            0100-CONVERTER
+145    38     12    KEYWORD          MOVE
+146    38     17    STRING           '1.234,5'
+147    38     27    IDENT            TO
+148    38     30    IDENT            WRK-TXT
+149    39     12    KEYWORD          PERFORM
+150    39     20    IDENT            0100-CONVERTER
+151    40     12    KEYWORD          MOVE
+152    40     17    STRING           'ABC'
+153    40     23    IDENT            TO
+154    40     26    IDENT            WRK-TXT
+155    41     12    KEYWORD          PERFORM
+156    41     20    IDENT            0100-CONVERTER
+157    42     12    KEYWORD          MOVE
+158    42     17    STRING           ' 007 '
+159    42     25    IDENT            TO
+160    42     28    IDENT            WRK-TXT
+161    43     12    KEYWORD          PERFORM
+162    43     20    IDENT            0100-CONVERTER
+163    44     12    KEYWORD          MOVE
+164    44     17    IDENT            SPACES
+165    44     24    IDENT            TO
+166    44     27    IDENT            WRK-TXT
+167    45     12    KEYWORD          PERFORM
+168    45     20    IDENT            0100-CONVERTER
+169    46     12    KEYWORD          MOVE
+170    46     17    STRING           '99999999,9999'
+171    46     33    IDENT            TO
+172    46     36    IDENT            WRK-TXT
+173    47     12    KEYWORD          PERFORM
+174    47     20    IDENT            0100-CONVERTER
+175    48     12    KEYWORD          MOVE
+176    48     17    STRING           '-0,0001'
+177    48     27    IDENT            TO
+178    48     30    IDENT            WRK-TXT
+179    49     12    KEYWORD          PERFORM
+180    49     20    IDENT            0100-CONVERTER
+181    51     12    KEYWORD          ACCEPT
+182    51     19    IDENT            WRK-N1
+183    52     12    KEYWORD          DISPLAY
+184    52     20    STRING           'ACCEPT 1: '
+185    52     33    IDENT            WRK-N1
+186    53     12    KEYWORD          ACCEPT
+187    53     19    IDENT            WRK-N2
+188    54     12    KEYWORD          DISPLAY
+189    54     20    STRING           'ACCEPT 2: '
+190    54     33    IDENT            WRK-N2
+191    55     12    KEYWORD          ACCEPT
+192    55     19    IDENT            WRK-N3
+193    56     12    KEYWORD          DISPLAY
+194    56     20    STRING           'ACCEPT 3: '
+195    56     33    IDENT            WRK-N3
+196    57     12    KEYWORD          ACCEPT
+197    57     19    IDENT            WRK-N1
+198    58     12    KEYWORD          DISPLAY
+199    58     20    STRING           'ACCEPT 4: '
+200    58     33    IDENT            WRK-N1
+201    59     12    KEYWORD          ACCEPT
+202    59     19    IDENT            WRK-N1
+203    60     12    KEYWORD          DISPLAY
+204    60     20    STRING           'ACCEPT 5: '
+205    60     33    IDENT            WRK-N1
+206    61     12    KEYWORD          ACCEPT
+207    61     19    IDENT            WRK-N3
+208    62     12    KEYWORD          DISPLAY
+209    62     20    STRING           'ACCEPT 6: '
+210    62     33    IDENT            WRK-N3
+211    63     12    KEYWORD          STOP
+212    63     17    KEYWORD          RUN
+213    63     20    PERIOD           .
+214    65     8     IDENT            0100-CONVERTER
+215    65     22    PERIOD           .
+216    66     12    KEYWORD          MOVE
+217    66     17    IDENT            WRK-TXT
+218    66     25    IDENT            TO
+219    66     28    IDENT            WRK-N1
+220    67     12    KEYWORD          MOVE
+221    67     17    IDENT            WRK-TXT
+222    67     25    IDENT            TO
+223    67     28    IDENT            WRK-N2
+224    68     12    KEYWORD          MOVE
+225    68     17    IDENT            WRK-TXT
+226    68     25    IDENT            TO
+227    68     28    IDENT            WRK-N3
+228    69     12    KEYWORD          DISPLAY
+229    69     20    STRING           '['
+230    69     24    IDENT            WRK-TXT
+231    69     32    STRING           '] '
+232    69     37    IDENT            WRK-N1
+233    69     44    STRING           ' '
+234    69     48    IDENT            WRK-N2
+235    69     55    STRING           ' '
+236    69     59    IDENT            WRK-N3
+237    69     65    PERIOD           .
+238    70     1     EOF              
+
+=== Erros de COPY (0) ===
+nenhum
+
+=== Erros léxicos (0) ===
+nenhum
+
+=== Erros sintáticos (0) ===
+nenhum
+
+=== Erros semânticos (0) ===
+nenhum
+
+=== Identificação (§3.1) ===
+PROGRAM-ID: FEAT002
+
+Resultado: SUCESSO

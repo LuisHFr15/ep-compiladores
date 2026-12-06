@@ -1,0 +1,331 @@
+Arquivo: tests/feature_programs/feat003_arquivos.cob
+
+=== Fluxo de tokens (310) ===
+#      LINHA  COL   TIPO             LEXEMA
+1      1      8     KEYWORD          IDENTIFICATION
+2      1      23    KEYWORD          DIVISION
+3      1      31    PERIOD           .
+4      2      8     KEYWORD          PROGRAM-ID
+5      2      18    PERIOD           .
+6      2      20    IDENT            FEAT003
+7      2      27    PERIOD           .
+8      3      8     KEYWORD          ENVIRONMENT
+9      3      20    KEYWORD          DIVISION
+10     3      28    PERIOD           .
+11     4      8     IDENT            INPUT-OUTPUT
+12     4      21    KEYWORD          SECTION
+13     4      28    PERIOD           .
+14     5      8     IDENT            FILE-CONTROL
+15     5      20    PERIOD           .
+16     6      12    IDENT            SELECT
+17     6      19    IDENT            ARQ-SEQ
+18     6      27    IDENT            ASSIGN
+19     6      34    IDENT            TO
+20     6      37    STRING           'FEAT003.dat'
+21     7      16    IDENT            ORGANIZATION
+22     7      29    IDENT            IS
+23     7      32    IDENT            LINE
+24     7      37    IDENT            SEQUENTIAL
+25     8      16    IDENT            FILE
+26     8      21    IDENT            STATUS
+27     8      28    IDENT            IS
+28     8      31    IDENT            WRK-FS-SEQ
+29     8      41    PERIOD           .
+30     9      12    IDENT            SELECT
+31     9      19    IDENT            ARQ-IDX
+32     9      27    IDENT            ASSIGN
+33     9      34    IDENT            TO
+34     9      37    STRING           'FEAT003.idx'
+35     10     16    IDENT            ORGANIZATION
+36     10     29    IDENT            IS
+37     10     32    IDENT            INDEXED
+38     11     16    IDENT            ACCESS
+39     11     23    IDENT            MODE
+40     11     28    IDENT            IS
+41     11     31    IDENT            DYNAMIC
+42     12     16    IDENT            RECORD
+43     12     23    IDENT            KEY
+44     12     27    IDENT            IS
+45     12     30    IDENT            IDX-CHAVE
+46     13     16    IDENT            FILE
+47     13     21    IDENT            STATUS
+48     13     28    IDENT            IS
+49     13     31    IDENT            WRK-FS-IDX
+50     13     41    PERIOD           .
+51     14     8     KEYWORD          DATA
+52     14     13    KEYWORD          DIVISION
+53     14     21    PERIOD           .
+54     15     8     IDENT            FILE
+55     15     13    KEYWORD          SECTION
+56     15     20    PERIOD           .
+57     16     8     IDENT            FD
+58     16     12    IDENT            ARQ-SEQ
+59     16     19    PERIOD           .
+60     17     8     NUMBER           01
+61     17     12    IDENT            REG-SEQ
+62     17     37    KEYWORD          PIC
+63     17     41    PICTURE-STRING   X(10)
+64     17     46    PERIOD           .
+65     18     8     IDENT            FD
+66     18     12    IDENT            ARQ-IDX
+67     18     19    PERIOD           .
+68     19     8     NUMBER           01
+69     19     12    IDENT            REG-IDX
+70     19     19    PERIOD           .
+71     20     12    NUMBER           05
+72     20     15    IDENT            IDX-CHAVE
+73     20     37    KEYWORD          PIC
+74     20     41    PICTURE-STRING   X(05)
+75     20     46    PERIOD           .
+76     21     12    NUMBER           05
+77     21     15    IDENT            IDX-DADO
+78     21     37    KEYWORD          PIC
+79     21     41    PICTURE-STRING   X(05)
+80     21     46    PERIOD           .
+81     22     8     IDENT            WORKING-STORAGE
+82     22     24    KEYWORD          SECTION
+83     22     31    PERIOD           .
+84     23     8     NUMBER           01
+85     23     12    IDENT            WRK-FS-SEQ
+86     23     37    KEYWORD          PIC
+87     23     41    PICTURE-STRING   XX
+88     23     43    PERIOD           .
+89     24     8     NUMBER           01
+90     24     12    IDENT            WRK-FS-IDX
+91     24     37    KEYWORD          PIC
+92     24     41    PICTURE-STRING   XX
+93     24     43    PERIOD           .
+94     25     8     NUMBER           01
+95     25     12    IDENT            WRK-I
+96     25     37    KEYWORD          PIC
+97     25     41    PICTURE-STRING   9(03)
+98     25     46    PERIOD           .
+99     27     8     KEYWORD          PROCEDURE
+100    27     18    KEYWORD          DIVISION
+101    27     26    PERIOD           .
+102    28     8     IDENT            0000-PRINCIPAL
+103    28     22    PERIOD           .
+104    29     12    KEYWORD          PERFORM
+105    29     20    IDENT            VARYING
+106    29     28    IDENT            WRK-I
+107    29     34    IDENT            FROM
+108    29     39    NUMBER           1
+109    29     41    IDENT            BY
+110    29     44    NUMBER           1
+111    29     46    IDENT            UNTIL
+112    29     52    IDENT            WRK-I
+113    29     58    OPERATOR         >
+114    29     60    NUMBER           100
+115    30     15    IDENT            OPEN
+116    30     20    IDENT            INPUT
+117    30     26    IDENT            ARQ-SEQ
+118    31     12    IDENT            END-PERFORM
+119    32     12    KEYWORD          DISPLAY
+120    32     20    STRING           'INPUT SEM ARQUIVO (100x): '
+121    32     49    IDENT            WRK-FS-SEQ
+122    33     12    IDENT            OPEN
+123    33     17    IDENT            EXTEND
+124    33     24    IDENT            ARQ-SEQ
+125    34     12    KEYWORD          DISPLAY
+126    34     20    STRING           'EXTEND SEM ARQUIVO: '
+127    34     43    IDENT            WRK-FS-SEQ
+128    35     12    IDENT            OPEN
+129    35     17    IDENT            OUTPUT
+130    35     24    IDENT            ARQ-SEQ
+131    36     12    KEYWORD          DISPLAY
+132    36     20    STRING           'OUTPUT: '
+133    36     31    IDENT            WRK-FS-SEQ
+134    37     12    IDENT            OPEN
+135    37     17    IDENT            OUTPUT
+136    37     24    IDENT            ARQ-SEQ
+137    38     12    KEYWORD          DISPLAY
+138    38     20    STRING           'OUTPUT DE NOVO: '
+139    38     39    IDENT            WRK-FS-SEQ
+140    39     12    KEYWORD          MOVE
+141    39     17    STRING           'PRIMEIRO'
+142    39     28    IDENT            TO
+143    39     31    IDENT            REG-SEQ
+144    40     12    IDENT            WRITE
+145    40     18    IDENT            REG-SEQ
+146    41     12    KEYWORD          DISPLAY
+147    41     20    STRING           'WRITE: '
+148    41     30    IDENT            WRK-FS-SEQ
+149    42     12    IDENT            READ
+150    42     17    IDENT            ARQ-SEQ
+151    43     12    KEYWORD          DISPLAY
+152    43     20    STRING           'READ EM OUTPUT: '
+153    43     39    IDENT            WRK-FS-SEQ
+154    44     12    IDENT            CLOSE
+155    44     18    IDENT            ARQ-SEQ
+156    45     12    KEYWORD          DISPLAY
+157    45     20    STRING           'CLOSE: '
+158    45     30    IDENT            WRK-FS-SEQ
+159    46     12    IDENT            CLOSE
+160    46     18    IDENT            ARQ-SEQ
+161    47     12    KEYWORD          DISPLAY
+162    47     20    STRING           'CLOSE DE NOVO: '
+163    47     38    IDENT            WRK-FS-SEQ
+164    48     12    IDENT            OPEN
+165    48     17    IDENT            EXTEND
+166    48     24    IDENT            ARQ-SEQ
+167    49     12    KEYWORD          DISPLAY
+168    49     20    STRING           'EXTEND COM ARQUIVO: '
+169    49     43    IDENT            WRK-FS-SEQ
+170    50     12    KEYWORD          MOVE
+171    50     17    STRING           'SEGUNDO'
+172    50     27    IDENT            TO
+173    50     30    IDENT            REG-SEQ
+174    51     12    IDENT            WRITE
+175    51     18    IDENT            REG-SEQ
+176    52     12    IDENT            CLOSE
+177    52     18    IDENT            ARQ-SEQ
+178    53     12    IDENT            OPEN
+179    53     17    IDENT            INPUT
+180    53     23    IDENT            ARQ-SEQ
+181    54     12    IDENT            WRITE
+182    54     18    IDENT            REG-SEQ
+183    55     12    KEYWORD          DISPLAY
+184    55     20    STRING           'WRITE EM INPUT: '
+185    55     39    IDENT            WRK-FS-SEQ
+186    56     12    IDENT            READ
+187    56     17    IDENT            ARQ-SEQ
+188    57     12    KEYWORD          DISPLAY
+189    57     20    STRING           'READ 1: '
+190    57     31    IDENT            WRK-FS-SEQ
+191    57     42    STRING           ' '
+192    57     46    IDENT            REG-SEQ
+193    58     12    IDENT            READ
+194    58     17    IDENT            ARQ-SEQ
+195    59     12    KEYWORD          DISPLAY
+196    59     20    STRING           'READ 2: '
+197    59     31    IDENT            WRK-FS-SEQ
+198    59     42    STRING           ' '
+199    59     46    IDENT            REG-SEQ
+200    60     12    IDENT            READ
+201    60     17    IDENT            ARQ-SEQ
+202    61     12    KEYWORD          DISPLAY
+203    61     20    STRING           'READ 3: '
+204    61     31    IDENT            WRK-FS-SEQ
+205    62     12    IDENT            READ
+206    62     17    IDENT            ARQ-SEQ
+207    63     12    KEYWORD          DISPLAY
+208    63     20    STRING           'READ 4: '
+209    63     31    IDENT            WRK-FS-SEQ
+210    64     12    IDENT            CLOSE
+211    64     18    IDENT            ARQ-SEQ
+212    66     12    IDENT            OPEN
+213    66     17    IDENT            OUTPUT
+214    66     24    IDENT            ARQ-IDX
+215    67     12    KEYWORD          MOVE
+216    67     17    STRING           'AAAAA'
+217    67     25    IDENT            TO
+218    67     28    IDENT            IDX-CHAVE
+219    68     12    KEYWORD          MOVE
+220    68     17    STRING           'um'
+221    68     22    IDENT            TO
+222    68     25    IDENT            IDX-DADO
+223    69     12    IDENT            WRITE
+224    69     18    IDENT            REG-IDX
+225    70     16    IDENT            INVALID
+226    70     24    IDENT            KEY
+227    70     28    KEYWORD          DISPLAY
+228    70     36    STRING           'CHAVE REPETIDA AAAAA'
+229    71     12    IDENT            END-WRITE
+230    72     12    KEYWORD          MOVE
+231    72     17    STRING           'BBBBB'
+232    72     25    IDENT            TO
+233    72     28    IDENT            IDX-CHAVE
+234    73     12    KEYWORD          MOVE
+235    73     17    STRING           'dois'
+236    73     24    IDENT            TO
+237    73     27    IDENT            IDX-DADO
+238    74     12    IDENT            WRITE
+239    74     18    IDENT            REG-IDX
+240    75     16    IDENT            INVALID
+241    75     24    IDENT            KEY
+242    75     28    KEYWORD          DISPLAY
+243    75     36    STRING           'CHAVE REPETIDA BBBBB'
+244    76     12    IDENT            END-WRITE
+245    77     12    KEYWORD          MOVE
+246    77     17    STRING           'AAAAA'
+247    77     25    IDENT            TO
+248    77     28    IDENT            IDX-CHAVE
+249    78     12    IDENT            WRITE
+250    78     18    IDENT            REG-IDX
+251    79     16    IDENT            INVALID
+252    79     24    IDENT            KEY
+253    79     28    KEYWORD          DISPLAY
+254    79     36    STRING           'CHAVE REPETIDA AAAAA'
+255    80     12    IDENT            END-WRITE
+256    81     12    KEYWORD          DISPLAY
+257    81     20    STRING           'WRITE DUPLICADO: '
+258    81     40    IDENT            WRK-FS-IDX
+259    82     12    IDENT            CLOSE
+260    82     18    IDENT            ARQ-IDX
+261    83     12    IDENT            OPEN
+262    83     17    IDENT            I-O
+263    83     21    IDENT            ARQ-IDX
+264    84     12    KEYWORD          MOVE
+265    84     17    STRING           'ZZZZZ'
+266    84     25    IDENT            TO
+267    84     28    IDENT            IDX-CHAVE
+268    85     12    IDENT            READ
+269    85     17    IDENT            ARQ-IDX
+270    86     16    IDENT            INVALID
+271    86     24    IDENT            KEY
+272    86     28    KEYWORD          DISPLAY
+273    86     36    STRING           'NAO ACHOU ZZZZZ'
+274    87     12    IDENT            END-READ
+275    88     12    KEYWORD          DISPLAY
+276    88     20    STRING           'READ CHAVE: '
+277    88     35    IDENT            WRK-FS-IDX
+278    89     12    KEYWORD          MOVE
+279    89     17    STRING           'BBBBB'
+280    89     25    IDENT            TO
+281    89     28    IDENT            IDX-CHAVE
+282    90     12    IDENT            READ
+283    90     17    IDENT            ARQ-IDX
+284    91     16    IDENT            INVALID
+285    91     24    IDENT            KEY
+286    91     28    KEYWORD          DISPLAY
+287    91     36    STRING           'NAO ACHOU BBBBB'
+288    92     16    IDENT            NOT
+289    92     20    IDENT            INVALID
+290    92     28    IDENT            KEY
+291    92     32    KEYWORD          DISPLAY
+292    92     40    STRING           'ACHOU '
+293    92     49    IDENT            IDX-CHAVE
+294    92     59    STRING           ' '
+295    92     63    IDENT            IDX-DADO
+296    93     12    IDENT            END-READ
+297    94     12    KEYWORD          MOVE
+298    94     17    STRING           'CCCCC'
+299    94     25    IDENT            TO
+300    94     28    IDENT            IDX-CHAVE
+301    95     12    KEYWORD          MOVE
+302    95     17    STRING           'tres'
+303    95     24    IDENT            TO
+304    95     27    IDENT            IDX-DADO
+305    96     12    IDENT            WRITE
+306    96     18    IDENT            REG-IDX
+307    97     12    KEYWORD          STOP
+308    97     17    KEYWORD          RUN
+309    97     20    PERIOD           .
+310    98     1     EOF              
+
+=== Erros de COPY (0) ===
+nenhum
+
+=== Erros léxicos (0) ===
+nenhum
+
+=== Erros sintáticos (0) ===
+nenhum
+
+=== Erros semânticos (0) ===
+nenhum
+
+=== Identificação (§3.1) ===
+PROGRAM-ID: FEAT003
+
+Resultado: SUCESSO

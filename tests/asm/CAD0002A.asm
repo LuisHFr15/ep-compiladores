@@ -693,50 +693,52 @@ S26:	.byte 78,111,109,101,46,46,46,46,46,46,46,46,46,46,46,58,32
 S35:	.byte 70,73,77
 	.align 2
 NC36:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1
-S37:	.byte 73,100,97,100,101,46,46,46,46,46,46,46,46,46,46,58,32
-S42:	.byte 68,97,116,97,32,110,97,115,99,46,46,46,46,46,46,58,32
-S47:	.byte 67,97,114,103,111,46,46,46,46,46,46,46,46,46,46,58,32
-S52:	.byte 69,45,109,97,105,108,46,46,46,46,46,46,46,46,46,58,32
-S57:	.byte 84,101,108,101,102,111,110,101,46,46,46,46,46,46,46,58,32
-S58:	.byte 82,117,97,46,46,46,46,46,46,46,46,46,46,46,46,58,32
-S59:	.byte 67,105,100,97,100,101,46,46,46,46,46,46,46,46,46,58,32
-S60:	.byte 69,115,116,97,100,111,46,46,46,46,46,46,46,46,46,58,32
-S61:	.byte 67,69,80,46,46,46,46,46,46,46,46,46,46,46,46,58,32
+S38:	.byte 73,100,97,100,101,46,46,46,46,46,46,46,46,46,46,58,32
+S43:	.byte 68,97,116,97,32,110,97,115,99,46,46,46,46,46,46,58,32
+S48:	.byte 67,97,114,103,111,46,46,46,46,46,46,46,46,46,46,58,32
+S53:	.byte 69,45,109,97,105,108,46,46,46,46,46,46,46,46,46,58,32
+S58:	.byte 84,101,108,101,102,111,110,101,46,46,46,46,46,46,46,58,32
+S59:	.byte 82,117,97,46,46,46,46,46,46,46,46,46,46,46,46,58,32
+S60:	.byte 67,105,100,97,100,101,46,46,46,46,46,46,46,46,46,58,32
+S61:	.byte 69,115,116,97,100,111,46,46,46,46,46,46,46,46,46,58,32
+S62:	.byte 67,69,80,46,46,46,46,46,46,46,46,46,46,46,46,58,32
 	.align 2
-NC74:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0
+NC75:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0
 	.align 2
-NC81:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-S82:	.byte 78,79,77,69,32,73,78,86,65,76,73,68,79
-S88:	.byte 70,65,86,79,82,32,73,78,70,79,82,77,65,82,32,73,68,65,68,69,32,67,79,82,82,69,84,65
+NC83:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+S84:	.byte 78,79,77,69,32,73,78,86,65,76,73,68,79
+S90:	.byte 70,65,86,79,82,32,73,78,70,79,82,77,65,82,32,73,68,65,68,69,32,67,79,82,82,69,84,65
 	.align 2
-NC92:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,8
-S93:	.byte 67,65,68,65,83,84,82,79,32,78,65,79,32,80,69,82,77,73,84,73,68,79,32,80,65,82,65,32,77,69,78,79,82,69,83,32,68,69,32,49,56
-S99:	.byte 68,73,65,32,78,65,79,32,73,78,70,79,82,77,65,68,79
+NC94:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,8
+S95:	.byte 67,65,68,65,83,84,82,79,32,78,65,79,32,80,69,82,77,73,84,73,68,79,32,80,65,82,65,32,77,69,78,79,82,69,83,32,68,69,32,49,56
+S101:	.byte 68,73,65,32,78,65,79,32,73,78,70,79,82,77,65,68,79
 	.align 2
-NC103:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1
-S104:	.byte 68,73,65,32,73,78,86,65,76,73,68,79
-S112:	.byte 77,69,83,32,78,65,79,32,73,78,70,79,82,77,65,68,79
+NC105:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1
+S106:	.byte 68,73,65,32,73,78,86,65,76,73,68,79
+S114:	.byte 77,69,83,32,78,65,79,32,73,78,70,79,82,77,65,68,79
 	.align 2
-NC116:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2
-S117:	.byte 77,69,83,32,73,78,86,65,76,73,68,79
+NC118:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2
+S119:	.byte 77,69,83,32,73,78,86,65,76,73,68,79
 	.align 2
-NC121:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2
+NC123:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2
 	.align 2
-NC125:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8
-S133:	.byte 65,78,79,32,73,78,86,65,76,73,68,79
-UP138:	.space 21
+NC127:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8
+S135:	.byte 65,78,79,32,73,78,86,65,76,73,68,79
+UP140:	.space 21
 	.align 2
-NC139:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0
-S143:	.byte 84,65,77,65,78,72,79,32,68,79,32,67,65,77,80,79,32,67,65,82,71,79,32,69,88,67,69,68,69,78,84,69
-S148:	.byte 64
-S152:	.byte 69,77,65,73,76,32,73,78,86,65,76,73,68,79
-S153:	.byte 32,64
-S157:	.byte 64,32
-S168:	.byte 68,65,68,79,83,32,67,65,68,65,83,84,82,65,68,79,83,32,67,79,77,32,83,85,67,69,83,83,79,33
+NC141:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0
+S146:	.byte 84,65,77,65,78,72,79,32,68,79,32,67,65,77,80,79,32,67,65,82,71,79,32,69,88,67,69,68,69,78,84,69
+S151:	.byte 64
+S155:	.byte 69,77,65,73,76,32,73,78,86,65,76,73,68,79
+S156:	.byte 32,64
+S160:	.byte 64,32
+S171:	.byte 68,65,68,79,83,32,67,65,68,65,83,84,82,65,68,79,83,32,67,79,77,32,83,85,67,69,83,83,79,33
 	.align 2
 TN0:	.space 44
 TN1:	.space 44
 TN2:	.space 44
+	.align 2
+FCBTAB:	.word 0
 
 	.text
 	.globl main
@@ -780,6 +782,8 @@ F6:
 	la $t0, R9
 	la $t1, E3
 	lw $t2, RT_PSP
+	li $t4, 8192
+	bge $t2, $t4, rt_perf_overflow
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	sw $t0, 0($t3)
@@ -810,6 +814,8 @@ I3:
 	la $t0, R14
 	la $t1, E17
 	lw $t2, RT_PSP
+	li $t4, 8192
+	bge $t2, $t4, rt_perf_overflow
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	sw $t0, 0($t3)
@@ -957,6 +963,8 @@ F28:
 	la $t0, R30
 	la $t1, E7
 	lw $t2, RT_PSP
+	li $t4, 8192
+	bge $t2, $t4, rt_perf_overflow
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	sw $t0, 0($t3)
@@ -986,6 +994,7 @@ C34:
 	bnez $v0, I31
 	j I32
 I31:
+	li $s2, 0
 	addiu $a1, $s0, 2
 	la $a0, TN0
 	li $a2, 2
@@ -995,16 +1004,18 @@ I31:
 	la $a1, TN0
 	la $a2, NC36
 	jal rt_add
+	bnez $s2, Q37
 	addiu $a1, $s0, 2
 	la $a0, TN1
 	li $a2, 2
 	li $a3, 0
 	jal rt_store
-	la $a0, S37
+Q37:
+	la $a0, S38
 	li $a1, 17
 	jal rt_print
 	jal rt_print_nl
-F38:
+F39:
 	addiu $a0, $s0, 10
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
@@ -1014,12 +1025,14 @@ F38:
 	li $a1, 1
 	li $a3, 1
 	jal rt_cmp_alnum
-	beqz $v0, F40
-	j F39
-F39:
-	la $t0, R41
+	beqz $v0, F41
+	j F40
+F40:
+	la $t0, R42
 	la $t1, E9
 	lw $t2, RT_PSP
+	li $t4, 8192
+	bge $t2, $t4, rt_perf_overflow
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	sw $t0, 0($t3)
@@ -1027,14 +1040,14 @@ F39:
 	addiu $t2, $t2, 8
 	sw $t2, RT_PSP
 	j P8
-R41:
-	j F38
-F40:
-	la $a0, S42
+R42:
+	j F39
+F41:
+	la $a0, S43
 	li $a1, 17
 	jal rt_print
 	jal rt_print_nl
-F43:
+F44:
 	addiu $a0, $s0, 11
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
@@ -1044,12 +1057,14 @@ F43:
 	li $a1, 1
 	li $a3, 1
 	jal rt_cmp_alnum
-	beqz $v0, F45
-	j F44
-F44:
-	la $t0, R46
+	beqz $v0, F46
+	j F45
+F45:
+	la $t0, R47
 	la $t1, E11
 	lw $t2, RT_PSP
+	li $t4, 8192
+	bge $t2, $t4, rt_perf_overflow
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	sw $t0, 0($t3)
@@ -1057,16 +1072,18 @@ F44:
 	addiu $t2, $t2, 8
 	sw $t2, RT_PSP
 	j P10
-R46:
-	j F43
-F45:
-	la $a0, S47
+R47:
+	j F44
+F46:
+	la $a0, S48
 	li $a1, 17
 	jal rt_print
 	jal rt_print_nl
-	la $t0, R51
+	la $t0, R52
 	la $t1, E13
 	lw $t2, RT_PSP
+	li $t4, 8192
+	bge $t2, $t4, rt_perf_overflow
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	sw $t0, 0($t3)
@@ -1074,14 +1091,16 @@ F45:
 	addiu $t2, $t2, 8
 	sw $t2, RT_PSP
 	j P12
-R51:
-	la $a0, S52
+R52:
+	la $a0, S53
 	li $a1, 17
 	jal rt_print
 	jal rt_print_nl
-	la $t0, R56
+	la $t0, R57
 	la $t1, E15
 	lw $t2, RT_PSP
+	li $t4, 8192
+	bge $t2, $t4, rt_perf_overflow
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	sw $t0, 0($t3)
@@ -1089,8 +1108,8 @@ R51:
 	addiu $t2, $t2, 8
 	sw $t2, RT_PSP
 	j P14
-R56:
-	la $a0, S57
+R57:
+	la $a0, S58
 	li $a1, 17
 	jal rt_print
 	jal rt_print_nl
@@ -1098,28 +1117,28 @@ R56:
 	li $a1, 9
 	li $a2, 0
 	jal rt_accept_num
-	la $a0, S58
+	la $a0, S59
 	li $a1, 17
 	jal rt_print
 	jal rt_print_nl
 	addiu $a0, $s0, 148
 	li $a1, 50
 	jal rt_accept_alnum
-	la $a0, S59
+	la $a0, S60
 	li $a1, 17
 	jal rt_print
 	jal rt_print_nl
 	addiu $a0, $s0, 198
 	li $a1, 30
 	jal rt_accept_alnum
-	la $a0, S60
+	la $a0, S61
 	li $a1, 17
 	jal rt_print
 	jal rt_print_nl
 	addiu $a0, $s0, 228
 	li $a1, 2
 	jal rt_accept_alnum
-	la $a0, S61
+	la $a0, S62
 	li $a1, 17
 	jal rt_print
 	jal rt_print_nl
@@ -1166,12 +1185,14 @@ I33:
 	li $a1, 1
 	li $a3, 1
 	jal rt_cmp_alnum
-	beqz $v0, I62
-	j I63
-I62:
-	la $t0, R68
+	beqz $v0, I63
+	j I64
+I63:
+	la $t0, R69
 	la $t1, E5
 	lw $t2, RT_PSP
+	li $t4, 8192
+	bge $t2, $t4, rt_perf_overflow
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	sw $t0, 0($t3)
@@ -1179,24 +1200,24 @@ I62:
 	addiu $t2, $t2, 8
 	sw $t2, RT_PSP
 	j P4
-R68:
-	j I64
-I63:
+R69:
+	j I65
 I64:
+I65:
 P3:
 E3:
 	lw $t2, RT_PSP
-	beqz $t2, K69
+	beqz $t2, K70
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	lw $t4, -4($t3)
 	la $t5, E3
-	bne $t4, $t5, K69
+	bne $t4, $t5, K70
 	lw $t4, -8($t3)
 	addiu $t2, $t2, -8
 	sw $t2, RT_PSP
 	jr $t4
-K69:
+K70:
 P4:
 	addiu $a1, $s0, 2
 	la $a0, TN0
@@ -1503,17 +1524,17 @@ P4:
 P5:
 E5:
 	lw $t2, RT_PSP
-	beqz $t2, K70
+	beqz $t2, K71
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	lw $t4, -4($t3)
 	la $t5, E5
-	bne $t4, $t5, K70
+	bne $t4, $t5, K71
 	lw $t4, -8($t3)
 	addiu $t2, $t2, -8
 	sw $t2, RT_PSP
 	jr $t4
-K70:
+K71:
 P6:
 	addiu $a0, $s0, 12
 	li $a1, 3
@@ -1527,18 +1548,18 @@ P6:
 	li $a2, 2
 	li $a3, 0
 	jal rt_store
-F71:
+F72:
 	addiu $a1, $s0, 4
 	la $a0, TN0
 	li $a2, 2
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC74
+	la $a1, NC75
 	jal rt_cmp
-	bgtz $v0, F73
-	j F72
-F72:
+	bgtz $v0, F74
+	j F73
+F73:
 	addiu $a0, $s0, 8
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
@@ -1569,26 +1590,29 @@ F72:
 	addiu $a0, $s0, 8
 	li $a1, 1
 	jal rt_is_numeric
-	bnez $v0, I75
-	j I76
-I75:
-	addiu $a1, $s0, 12
-	la $a0, TN0
-	li $a2, 3
-	li $a3, 0
-	jal rt_load
-	la $a0, TN1
-	la $a1, TN0
-	la $a2, NC36
-	jal rt_add
-	addiu $a1, $s0, 12
-	la $a0, TN1
-	li $a2, 3
-	li $a3, 0
-	jal rt_store
+	bnez $v0, I76
 	j I77
 I76:
+	li $s2, 0
+	addiu $a1, $s0, 12
+	la $a0, TN0
+	li $a2, 3
+	li $a3, 0
+	jal rt_load
+	la $a0, TN1
+	la $a1, TN0
+	la $a2, NC36
+	jal rt_add
+	bnez $s2, Q79
+	addiu $a1, $s0, 12
+	la $a0, TN1
+	li $a2, 3
+	li $a3, 0
+	jal rt_store
+Q79:
+	j I78
 I77:
+I78:
 	addiu $a1, $s0, 4
 	la $a0, TN0
 	li $a2, 2
@@ -1603,19 +1627,19 @@ I77:
 	li $a2, 2
 	li $a3, 0
 	jal rt_store
-	j F71
-F73:
+	j F72
+F74:
 	addiu $a1, $s0, 12
 	la $a0, TN0
 	li $a2, 3
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC81
+	la $a1, NC83
 	jal rt_cmp
-	beqz $v0, I78
-	j I79
-I78:
+	beqz $v0, I80
+	j I81
+I80:
 	addiu $a0, $s0, 9
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
@@ -1625,8 +1649,8 @@ I78:
 	li $a1, 1
 	li $a3, 1
 	jal rt_move_alnum
-	j I80
-I79:
+	j I82
+I81:
 	addiu $a0, $s0, 9
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
@@ -1636,25 +1660,25 @@ I79:
 	li $a1, 1
 	li $a3, 1
 	jal rt_move_alnum
-	la $a0, S82
+	la $a0, S84
 	li $a1, 13
 	jal rt_print
 	jal rt_print_nl
-I80:
+I82:
 P7:
 E7:
 	lw $t2, RT_PSP
-	beqz $t2, K83
+	beqz $t2, K85
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	lw $t4, -4($t3)
 	la $t5, E7
-	bne $t4, $t5, K83
+	bne $t4, $t5, K85
 	lw $t4, -8($t3)
 	addiu $t2, $t2, -8
 	sw $t2, RT_PSP
 	jr $t4
-K83:
+K85:
 P8:
 	addiu $a0, $s0, 59
 	li $a1, 2
@@ -1666,14 +1690,14 @@ P8:
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC81
+	la $a1, NC83
 	jal rt_cmp
-	beqz $v0, V85
-	j V87
+	beqz $v0, V87
+	j V89
+V89:
+	j V88
 V87:
-	j V86
-V85:
-	la $a0, S88
+	la $a0, S90
 	li $a1, 28
 	jal rt_print
 	jal rt_print_nl
@@ -1686,22 +1710,22 @@ V85:
 	li $a1, 1
 	li $a3, 1
 	jal rt_move_alnum
-	j V84
-V86:
+	j V86
+V88:
 	addiu $a1, $s0, 59
 	la $a0, TN0
 	li $a2, 2
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC92
+	la $a1, NC94
 	jal rt_cmp
-	bltz $v0, V89
-	j V91
+	bltz $v0, V91
+	j V93
+V93:
+	j V92
 V91:
-	j V90
-V89:
-	la $a0, S93
+	la $a0, S95
 	li $a1, 41
 	jal rt_print
 	jal rt_print_nl
@@ -1714,8 +1738,8 @@ V89:
 	li $a1, 1
 	li $a3, 1
 	jal rt_move_alnum
-	j V84
-V90:
+	j V86
+V92:
 	addiu $a0, $s0, 10
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
@@ -1725,21 +1749,21 @@ V90:
 	li $a1, 1
 	li $a3, 1
 	jal rt_move_alnum
-V84:
+V86:
 P9:
 E9:
 	lw $t2, RT_PSP
-	beqz $t2, K94
+	beqz $t2, K96
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	lw $t4, -4($t3)
 	la $t5, E9
-	bne $t4, $t5, K94
+	bne $t4, $t5, K96
 	lw $t4, -8($t3)
 	addiu $t2, $t2, -8
 	sw $t2, RT_PSP
 	jr $t4
-K94:
+K96:
 P10:
 	addiu $a0, $s0, 17
 	li $a1, 10
@@ -1750,14 +1774,14 @@ P10:
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC81
+	la $a1, NC83
 	jal rt_cmp
-	beqz $v0, V96
-	j V98
+	beqz $v0, V98
+	j V100
+V100:
+	j V99
 V98:
-	j V97
-V96:
-	la $a0, S99
+	la $a0, S101
 	li $a1, 17
 	jal rt_print
 	jal rt_print_nl
@@ -1771,22 +1795,22 @@ V96:
 	li $a3, 1
 	jal rt_move_alnum
 	j P11
-	j V95
-V97:
+	j V97
+V99:
 	addiu $a1, $s0, 17
 	la $a0, TN0
 	li $a2, 2
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC103
+	la $a1, NC105
 	jal rt_cmp
-	bgtz $v0, V100
-	j V102
+	bgtz $v0, V102
+	j V104
+V104:
+	j V103
 V102:
-	j V101
-V100:
-	la $a0, S104
+	la $a0, S106
 	li $a1, 12
 	jal rt_print
 	jal rt_print_nl
@@ -1800,17 +1824,17 @@ V100:
 	li $a3, 1
 	jal rt_move_alnum
 	j P11
-	j V95
-V101:
+	j V97
+V103:
 	addiu $a0, $s0, 17
 	li $a1, 2
 	jal rt_is_numeric
-	beqz $v0, V105
-	j V107
+	beqz $v0, V107
+	j V109
+V109:
+	j V108
 V107:
-	j V106
-V105:
-	la $a0, S104
+	la $a0, S106
 	li $a1, 12
 	jal rt_print
 	jal rt_print_nl
@@ -1824,8 +1848,8 @@ V105:
 	li $a3, 1
 	jal rt_move_alnum
 	j P11
-	j V95
-V106:
+	j V97
+V108:
 	addiu $a0, $s0, 11
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
@@ -1835,21 +1859,21 @@ V106:
 	li $a1, 1
 	li $a3, 1
 	jal rt_move_alnum
-V95:
+V97:
 	addiu $a1, $s0, 20
 	la $a0, TN0
 	li $a2, 2
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC81
+	la $a1, NC83
 	jal rt_cmp
-	beqz $v0, V109
-	j V111
+	beqz $v0, V111
+	j V113
+V113:
+	j V112
 V111:
-	j V110
-V109:
-	la $a0, S112
+	la $a0, S114
 	li $a1, 17
 	jal rt_print
 	jal rt_print_nl
@@ -1863,22 +1887,22 @@ V109:
 	li $a3, 1
 	jal rt_move_alnum
 	j P11
-	j V108
-V110:
+	j V110
+V112:
 	addiu $a1, $s0, 20
 	la $a0, TN0
 	li $a2, 2
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC116
+	la $a1, NC118
 	jal rt_cmp
-	bgtz $v0, V113
-	j V115
+	bgtz $v0, V115
+	j V117
+V117:
+	j V116
 V115:
-	j V114
-V113:
-	la $a0, S117
+	la $a0, S119
 	li $a1, 12
 	jal rt_print
 	jal rt_print_nl
@@ -1892,33 +1916,33 @@ V113:
 	li $a3, 1
 	jal rt_move_alnum
 	j P11
-	j V108
-V114:
+	j V110
+V116:
 	addiu $a1, $s0, 20
 	la $a0, TN0
 	li $a2, 2
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC121
+	la $a1, NC123
 	jal rt_cmp
-	beqz $v0, V118
-	j V120
+	beqz $v0, V120
+	j V122
+V122:
+	j V121
 V120:
-	j V119
-V118:
 	addiu $a1, $s0, 17
 	la $a0, TN0
 	li $a2, 2
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC125
+	la $a1, NC127
 	jal rt_cmp
-	bgtz $v0, I122
-	j I123
-I122:
-	la $a0, S104
+	bgtz $v0, I124
+	j I125
+I124:
+	la $a0, S106
 	li $a1, 12
 	jal rt_print
 	jal rt_print_nl
@@ -1932,8 +1956,8 @@ I122:
 	li $a3, 1
 	jal rt_move_alnum
 	j P11
-	j I124
-I123:
+	j I126
+I125:
 	addiu $a0, $s0, 11
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
@@ -1943,18 +1967,18 @@ I123:
 	li $a1, 1
 	li $a3, 1
 	jal rt_move_alnum
-I124:
-	j V108
-V119:
+I126:
+	j V110
+V121:
 	addiu $a0, $s0, 20
 	li $a1, 2
 	jal rt_is_numeric
-	beqz $v0, V126
-	j V128
+	beqz $v0, V128
+	j V130
+V130:
+	j V129
 V128:
-	j V127
-V126:
-	la $a0, S117
+	la $a0, S119
 	li $a1, 12
 	jal rt_print
 	jal rt_print_nl
@@ -1968,8 +1992,8 @@ V126:
 	li $a3, 1
 	jal rt_move_alnum
 	j P11
-	j V108
-V127:
+	j V110
+V129:
 	addiu $a0, $s0, 11
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
@@ -1979,21 +2003,21 @@ V127:
 	li $a1, 1
 	li $a3, 1
 	jal rt_move_alnum
-V108:
+V110:
 	addiu $a1, $s0, 23
 	la $a0, TN0
 	li $a2, 4
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC81
+	la $a1, NC83
 	jal rt_cmp
-	beqz $v0, V130
-	j V132
+	beqz $v0, V132
+	j V134
+V134:
+	j V133
 V132:
-	j V131
-V130:
-	la $a0, S133
+	la $a0, S135
 	li $a1, 12
 	jal rt_print
 	jal rt_print_nl
@@ -2007,17 +2031,17 @@ V130:
 	li $a3, 1
 	jal rt_move_alnum
 	j P11
-	j V129
-V131:
+	j V131
+V133:
 	addiu $a0, $s0, 23
 	li $a1, 4
 	jal rt_is_numeric
-	beqz $v0, V134
-	j V136
+	beqz $v0, V136
+	j V138
+V138:
+	j V137
 V136:
-	j V135
-V134:
-	la $a0, S133
+	la $a0, S135
 	li $a1, 12
 	jal rt_print
 	jal rt_print_nl
@@ -2031,8 +2055,8 @@ V134:
 	li $a3, 1
 	jal rt_move_alnum
 	j P11
-	j V129
-V135:
+	j V131
+V137:
 	addiu $a0, $s0, 11
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
@@ -2042,7 +2066,7 @@ V135:
 	li $a1, 1
 	li $a3, 1
 	jal rt_move_alnum
-V129:
+V131:
 	addiu $a0, $s0, 61
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
@@ -2073,17 +2097,17 @@ V129:
 P11:
 E11:
 	lw $t2, RT_PSP
-	beqz $t2, K137
+	beqz $t2, K139
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	lw $t4, -4($t3)
 	la $t5, E11
-	bne $t4, $t5, K137
+	bne $t4, $t5, K139
 	lw $t4, -8($t3)
 	addiu $t2, $t2, -8
 	sw $t2, RT_PSP
 	jr $t4
-K137:
+K139:
 P12:
 	addiu $a0, $s0, 69
 	li $a1, 20
@@ -2097,10 +2121,10 @@ P12:
 	li $a1, 20
 	jal rt_accept_alnum
 	addiu $a1, $s0, 69
-	la $a0, UP138
+	la $a0, UP140
 	li $a2, 20
 	jal rt_reverse
-	la $a0, UP138
+	la $a0, UP140
 	la $t9, RT_INS
 	sw $a0, 0($t9)
 	li $t0, 20
@@ -2137,6 +2161,7 @@ P12:
 	li $a2, 2
 	li $a3, 0
 	jal rt_store
+	li $s2, 0
 	addiu $a1, $s0, 15
 	la $a0, TN0
 	li $a2, 2
@@ -2144,46 +2169,48 @@ P12:
 	jal rt_load
 	la $a0, TN1
 	la $a1, TN0
-	la $a2, NC139
+	la $a2, NC141
 	jal rt_sub
+	bnez $s2, Q142
 	addiu $a1, $s0, 15
 	la $a0, TN1
 	li $a2, 2
 	li $a3, 0
 	jal rt_store
+Q142:
 	addiu $a1, $s0, 15
 	la $a0, TN0
 	li $a2, 2
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC139
+	la $a1, NC141
 	jal rt_cmp
-	bgtz $v0, I140
-	j I141
-I140:
-	la $a0, S143
+	bgtz $v0, I143
+	j I144
+I143:
+	la $a0, S146
 	li $a1, 32
 	jal rt_print
 	jal rt_print_nl
 	j P12
-	j I142
-I141:
-I142:
+	j I145
+I144:
+I145:
 P13:
 E13:
 	lw $t2, RT_PSP
-	beqz $t2, K144
+	beqz $t2, K147
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	lw $t4, -4($t3)
 	la $t5, E13
-	bne $t4, $t5, K144
+	bne $t4, $t5, K147
 	lw $t4, -8($t3)
 	addiu $t2, $t2, -8
 	sw $t2, RT_PSP
 	jr $t4
-K144:
+K147:
 P14:
 	addiu $a0, $s0, 89
 	li $a1, 50
@@ -2200,9 +2227,9 @@ P14:
 	li $a1, 50
 	li $a2, 32
 	jal rt_cmp_fill
-	bnez $v0, I145
-	j I146
-I145:
+	bnez $v0, I148
+	j I149
+I148:
 	addiu $a0, $s0, 89
 	la $t9, RT_INS
 	sw $a0, 0($t9)
@@ -2212,7 +2239,7 @@ I145:
 	sw $t0, 8($t9)
 	sw $zero, 16($t9)
 	sw $zero, 24($t9)
-	la $a0, S148
+	la $a0, S151
 	la $t9, RT_INS
 	sw $a0, 12($t9)
 	li $t0, 1
@@ -2246,79 +2273,19 @@ I145:
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC81
+	la $a1, NC83
 	jal rt_cmp
-	beqz $v0, I149
-	j I150
-I149:
-	la $a0, S152
+	beqz $v0, I152
+	j I153
+I152:
+	la $a0, S155
 	li $a1, 14
 	jal rt_print
 	jal rt_print_nl
 	j P14
-	j I151
-I150:
-I151:
-	addiu $a0, $s0, 15
-	li $a1, 2
-	li $a2, 48
-	jal rt_fill
-	addiu $a0, $s0, 89
-	la $t9, RT_INS
-	sw $a0, 0($t9)
-	li $t0, 50
-	sw $t0, 4($t9)
-	li $t0, 2
-	sw $t0, 8($t9)
-	sw $zero, 16($t9)
-	sw $zero, 24($t9)
-	la $a0, S153
-	la $t9, RT_INS
-	sw $a0, 12($t9)
-	li $t0, 2
-	sw $t0, 16($t9)
-	la $t9, RT_INS
-	li $t0, -1
-	sw $t0, 32($t9)
-	sw $t0, 40($t9)
-	jal rt_inspect
-	move $a1, $v0
-	la $a0, TN0
-	li $a2, 0
-	jal rt_num_from_int
-	addiu $a1, $s0, 15
-	la $a0, TN1
-	li $a2, 2
-	li $a3, 0
-	jal rt_load
-	la $a0, TN2
-	la $a1, TN1
-	la $a2, TN0
-	jal rt_add
-	addiu $a1, $s0, 15
-	la $a0, TN2
-	li $a2, 2
-	li $a3, 0
-	jal rt_store
-	addiu $a1, $s0, 15
-	la $a0, TN0
-	li $a2, 2
-	li $a3, 0
-	jal rt_load
-	la $a0, TN0
-	la $a1, NC81
-	jal rt_cmp
-	bgtz $v0, I154
-	j I155
+	j I154
+I153:
 I154:
-	la $a0, S152
-	li $a1, 14
-	jal rt_print
-	jal rt_print_nl
-	j P14
-	j I156
-I155:
-I156:
 	addiu $a0, $s0, 15
 	li $a1, 2
 	li $a2, 48
@@ -2332,7 +2299,7 @@ I156:
 	sw $t0, 8($t9)
 	sw $zero, 16($t9)
 	sw $zero, 24($t9)
-	la $a0, S157
+	la $a0, S156
 	la $t9, RT_INS
 	sw $a0, 12($t9)
 	li $t0, 2
@@ -2366,19 +2333,79 @@ I156:
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC81
+	la $a1, NC83
 	jal rt_cmp
-	bgtz $v0, I158
+	bgtz $v0, I157
+	j I158
+I157:
+	la $a0, S155
+	li $a1, 14
+	jal rt_print
+	jal rt_print_nl
+	j P14
 	j I159
 I158:
-	la $a0, S152
+I159:
+	addiu $a0, $s0, 15
+	li $a1, 2
+	li $a2, 48
+	jal rt_fill
+	addiu $a0, $s0, 89
+	la $t9, RT_INS
+	sw $a0, 0($t9)
+	li $t0, 50
+	sw $t0, 4($t9)
+	li $t0, 2
+	sw $t0, 8($t9)
+	sw $zero, 16($t9)
+	sw $zero, 24($t9)
+	la $a0, S160
+	la $t9, RT_INS
+	sw $a0, 12($t9)
+	li $t0, 2
+	sw $t0, 16($t9)
+	la $t9, RT_INS
+	li $t0, -1
+	sw $t0, 32($t9)
+	sw $t0, 40($t9)
+	jal rt_inspect
+	move $a1, $v0
+	la $a0, TN0
+	li $a2, 0
+	jal rt_num_from_int
+	addiu $a1, $s0, 15
+	la $a0, TN1
+	li $a2, 2
+	li $a3, 0
+	jal rt_load
+	la $a0, TN2
+	la $a1, TN1
+	la $a2, TN0
+	jal rt_add
+	addiu $a1, $s0, 15
+	la $a0, TN2
+	li $a2, 2
+	li $a3, 0
+	jal rt_store
+	addiu $a1, $s0, 15
+	la $a0, TN0
+	li $a2, 2
+	li $a3, 0
+	jal rt_load
+	la $a0, TN0
+	la $a1, NC83
+	jal rt_cmp
+	bgtz $v0, I161
+	j I162
+I161:
+	la $a0, S155
 	li $a1, 14
 	jal rt_print
 	jal rt_print_nl
 	j P14
-	j I160
-I159:
-I160:
+	j I163
+I162:
+I163:
 	addiu $a0, $s0, 15
 	li $a1, 2
 	li $a2, 48
@@ -2426,36 +2453,36 @@ I160:
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC81
+	la $a1, NC83
 	jal rt_cmp
-	bgtz $v0, I161
-	j I162
-I161:
-	la $a0, S152
+	bgtz $v0, I164
+	j I165
+I164:
+	la $a0, S155
 	li $a1, 14
 	jal rt_print
 	jal rt_print_nl
 	j P14
-	j I163
-I162:
-I163:
-	j I147
-I146:
-I147:
+	j I166
+I165:
+I166:
+	j I150
+I149:
+I150:
 P15:
 E15:
 	lw $t2, RT_PSP
-	beqz $t2, K164
+	beqz $t2, K167
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	lw $t4, -4($t3)
 	la $t5, E15
-	bne $t4, $t5, K164
+	bne $t4, $t5, K167
 	lw $t4, -8($t3)
 	addiu $t2, $t2, -8
 	sw $t2, RT_PSP
 	jr $t4
-K164:
+K167:
 P16:
 	addiu $a1, $s0, 251
 	la $a0, TN0
@@ -2463,34 +2490,34 @@ P16:
 	li $a3, 0
 	jal rt_load
 	la $a0, TN0
-	la $a1, NC81
+	la $a1, NC83
 	jal rt_cmp
-	bnez $v0, I165
-	j I166
-I165:
-	la $a0, S168
+	bnez $v0, I168
+	j I169
+I168:
+	la $a0, S171
 	li $a1, 30
 	jal rt_print
 	jal rt_print_nl
-	j I167
-I166:
-I167:
+	j I170
+I169:
+I170:
 	li $v0, 10
 	syscall
 P17:
 E17:
 	lw $t2, RT_PSP
-	beqz $t2, K169
+	beqz $t2, K172
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	lw $t4, -4($t3)
 	la $t5, E17
-	bne $t4, $t5, K169
+	bne $t4, $t5, K172
 	lw $t4, -8($t3)
 	addiu $t2, $t2, -8
 	sw $t2, RT_PSP
 	jr $t4
-K169:
+K172:
 	li $v0, 10
 	syscall
 
@@ -2500,7 +2527,17 @@ K169:
 RT_INBUF: .space 264
 RT_PSTK:  .space 8192
 RT_PSP:   .word 0
+RT_POV:   .asciiz "libcob: error: stack overflow, possible PERFORM depth exceeded\n"
         .text
+
+# rt_perf_overflow(): PERFORM aninhado alem do limite da pilha
+rt_perf_overflow:
+        la   $a0, RT_POV
+        li   $v0, 4
+        syscall
+        li   $a0, 1
+        li   $v0, 17
+        syscall
 
 # rt_print(a0=addr, a1=len)
 rt_print:
@@ -3699,81 +3736,15 @@ rt_accept_num:
         sw   $a2, 12($sp)
         jal  rt_readline
         lw   $a1, 8($sp)
-        lw   $a2, 12($sp)
         move $t9, $v0
         ble  $t9, $a1, ran_n
         move $t9, $a1
 ran_n:
         la   $a0, RT_SC
-        jal  rt_num_clear
-        la   $t0, RT_INBUF
-        li   $t1, 0
-        li   $t2, 0
-        li   $t3, 0
-        li   $t4, 0
-        li   $t8, 46
-        andi $t5, $a2, 1024
-        beqz $t5, ran_s
-        li   $t8, 44
-ran_s:
-        bge  $t1, $t9, ran_p
-        lbu  $t5, 0($t0)
-        li   $t6, 45
-        bne  $t5, $t6, ran_pl
-        li   $t2, 1
-        addiu $t1, $t1, 1
-        j    ran_l
-ran_pl:
-        li   $t6, 43
-        bne  $t5, $t6, ran_l
-        addiu $t1, $t1, 1
-ran_l:
-        bge  $t1, $t9, ran_p
-        addu $t5, $t0, $t1
-        lbu  $t5, 0($t5)
-        beq  $t5, $t8, ran_dp
-        li   $t6, 48
-        blt  $t5, $t6, ran_p
-        li   $t6, 57
-        bgt  $t5, $t6, ran_p
-        li   $t6, 40
-        bge  $t3, $t6, ran_nx
-        la   $t7, RT_EDITB
-        addu $t7, $t7, $t3
-        addiu $t5, $t5, -48
-        sb   $t5, 0($t7)
-        addiu $t3, $t3, 1
-        beqz $t4, ran_nx
-        addiu $t4, $t4, 1
-        j    ran_nx
-ran_dp:
-        bnez $t4, ran_p
-        li   $t4, 1
-ran_nx:
-        addiu $t1, $t1, 1
-        j    ran_l
-ran_p:
-        la   $a0, RT_SC
-        beqz $t4, ran_nf
-        addiu $t4, $t4, -1
-ran_nf:
-        sb   $t4, 1($a0)
-        sb   $t2, 0($a0)
-        li   $t5, 0
-ran_cp:
-        bge  $t5, $t3, ran_st
-        la   $t7, RT_EDITB
-        addu $t7, $t7, $t5
-        lbu  $t6, 0($t7)
-        li   $t7, 40
-        subu $t7, $t7, $t3
-        addu $t7, $t7, $t5
-        addu $t7, $a0, $t7
-        sb   $t6, 4($t7)
-        addiu $t5, $t5, 1
-        j    ran_cp
-ran_st:
-        jal  rt_fixzero
+        la   $a1, RT_INBUF
+        move $a2, $t9
+        lw   $a3, 12($sp)
+        jal  rt_load_alnum
         la   $a0, RT_SC
         lw   $a1, 4($sp)
         lw   $a2, 8($sp)
@@ -3783,6 +3754,84 @@ ran_st:
         lw   $ra, 0($sp)
         addiu $sp, $sp, 24
         jr   $ra
+
+# rt_load_alnum(a0=num, a1=texto, a2=tam, a3=flags: bit10 virgula decimal)
+# converte texto em numero como o MOVE alfanumerico -> numerico do GnuCOBOL:
+# ignora espacos, aceita sinal, digitos e um separador decimal; para no primeiro outro caractere
+rt_load_alnum:
+        li   $t0, 0
+rla_c:
+        li   $t1, 44
+        bge  $t0, $t1, rla_k
+        addu $t2, $a0, $t0
+        sw   $zero, 0($t2)
+        addiu $t0, $t0, 4
+        j    rla_c
+rla_k:
+        li   $t8, 46
+        li   $t9, 44
+        andi $t0, $a3, 1024
+        beqz $t0, rla_i
+        li   $t8, 44
+        li   $t9, 46
+rla_i:
+        addu $t7, $a1, $a2
+        move $t0, $a1
+        li   $t5, 0
+        li   $t6, 0
+        li   $t4, 0
+        addiu $t3, $a0, 4
+rla_sp:
+        bge  $t0, $t7, rla_f
+        lbu  $t1, 0($t0)
+        li   $t2, 32
+        bne  $t1, $t2, rla_sg
+        addiu $t0, $t0, 1
+        j    rla_sp
+rla_sg:
+        li   $t2, 43
+        beq  $t1, $t2, rla_pl
+        li   $t2, 45
+        bne  $t1, $t2, rla_l
+        li   $t5, 1
+rla_pl:
+        addiu $t0, $t0, 1
+rla_l:
+        bge  $t0, $t7, rla_f
+        lbu  $t1, 0($t0)
+        addiu $t0, $t0, 1
+        li   $t2, 48
+        blt  $t1, $t2, rla_nd
+        li   $t2, 57
+        bgt  $t1, $t2, rla_nd
+        li   $a2, 0
+rla_sh:
+        li   $a3, 39
+        bge  $a2, $a3, rla_sd
+        addu $v0, $t3, $a2
+        lbu  $a3, 1($v0)
+        sb   $a3, 0($v0)
+        addiu $a2, $a2, 1
+        j    rla_sh
+rla_sd:
+        addiu $t1, $t1, -48
+        sb   $t1, 39($t3)
+        beqz $t6, rla_l
+        addiu $t4, $t4, 1
+        j    rla_l
+rla_nd:
+        bne  $t1, $t8, rla_ns
+        bnez $t6, rla_f
+        li   $t6, 1
+        j    rla_l
+rla_ns:
+        li   $t2, 32
+        beq  $t1, $t2, rla_l
+        beq  $t1, $t9, rla_l
+rla_f:
+        sb   $t5, 0($a0)
+        sb   $t4, 1($a0)
+        j    rt_fixzero
 
 # rt_get_int(a0=addr, a1=size) -> v0 = valor dos digitos ASCII
 rt_get_int:

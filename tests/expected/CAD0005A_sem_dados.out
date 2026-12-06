@@ -1,0 +1,6 @@
+*========== AGENDA TELEFONICA =============*
+* 1 - CADASTRAR                            *
+* 2 - LISTAR                               *
+* 0 - SAIR                                 *
+*==========================================*
+FAVOR INFORMAR A OPÇÃO DESEJADA: libcob: error: file does not exist (status = 35) for file ARQUIVO-ENT ('CADAGENDA_dat' => CADAGENDA.dat)

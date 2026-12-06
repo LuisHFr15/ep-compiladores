@@ -14,12 +14,16 @@ S9:	.byte 68,73,71,73,84,69,32,79,32,78,79,77,69,58,32
 S10:	.byte 68,73,71,73,84,69,32,65,32,73,68,65,68,69,58,32
 S11:	.byte 68,73,71,73,84,69,32,79,32,67,80,70,32,40,70,79,82,77,65,84,79,32,48,48,48,46,48,48,48,46,48,48,48,45,48,48,41,58,32
 S12:	.byte 68,69,83,69,74,65,32,67,65,68,65,83,84,82,65,82,32,79,85,84,82,65,32,80,69,83,83,79,65,63,32,40,83,47,78,41
+N15:	.byte 67,65,68,65,83,84,82,79,46,100,97,116,0
+N16:	.byte 65,82,81,85,73,86,79,45,67,65,68,65,83,84,82,79,0
 	.align 2
 TN0:	.space 44
 	.align 2
 FCB0:	.word -1, 0, 0, 2, 47, 0, 0, 0, 0, 0, 0, 0
-	.space 16
+	.word 0, N15, 0, N16
 	.space 128
+	.align 2
+FCBTAB:	.word FCB0, 0
 
 	.text
 	.globl main
@@ -34,6 +38,10 @@ P0:
 	li $a2, 12
 	li $a3, 2
 	jal rt_f_open
+	la $a0, FCB0
+	li $a1, 0
+	li $a2, 0
+	jal rt_f_check
 F2:
 	addiu $a0, $s0, 47
 	addiu $sp, $sp, -4
@@ -50,6 +58,8 @@ F3:
 	la $t0, R6
 	la $t1, E2
 	lw $t2, RT_PSP
+	li $t4, 8192
+	bge $t2, $t4, rt_perf_overflow
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	sw $t0, 0($t3)
@@ -62,6 +72,11 @@ R6:
 F4:
 	la $a0, FCB0
 	jal rt_f_close
+	la $a0, FCB0
+	li $a1, 0
+	li $a2, 0
+	jal rt_f_check
+	jal rt_f_closeall
 	li $v0, 10
 	syscall
 E0:
@@ -146,6 +161,10 @@ P2:
 	addiu $a1, $s0, 0
 	li $a2, 47
 	jal rt_f_write
+	la $a0, FCB0
+	li $a1, 0
+	li $a2, 0
+	jal rt_f_check
 	la $a0, S12
 	li $a1, 36
 	jal rt_print
@@ -180,6 +199,7 @@ E3:
 	sw $t2, RT_PSP
 	jr $t4
 K14:
+	jal rt_f_closeall
 	li $v0, 10
 	syscall
 
@@ -189,7 +209,17 @@ K14:
 RT_INBUF: .space 264
 RT_PSTK:  .space 8192
 RT_PSP:   .word 0
+RT_POV:   .asciiz "libcob: error: stack overflow, possible PERFORM depth exceeded\n"
         .text
+
+# rt_perf_overflow(): PERFORM aninhado alem do limite da pilha
+rt_perf_overflow:
+        la   $a0, RT_POV
+        li   $v0, 4
+        syscall
+        li   $a0, 1
+        li   $v0, 17
+        syscall
 
 # rt_print(a0=addr, a1=len)
 rt_print:
@@ -1388,81 +1418,15 @@ rt_accept_num:
         sw   $a2, 12($sp)
         jal  rt_readline
         lw   $a1, 8($sp)
-        lw   $a2, 12($sp)
         move $t9, $v0
         ble  $t9, $a1, ran_n
         move $t9, $a1
 ran_n:
         la   $a0, RT_SC
-        jal  rt_num_clear
-        la   $t0, RT_INBUF
-        li   $t1, 0
-        li   $t2, 0
-        li   $t3, 0
-        li   $t4, 0
-        li   $t8, 46
-        andi $t5, $a2, 1024
-        beqz $t5, ran_s
-        li   $t8, 44
-ran_s:
-        bge  $t1, $t9, ran_p
-        lbu  $t5, 0($t0)
-        li   $t6, 45
-        bne  $t5, $t6, ran_pl
-        li   $t2, 1
-        addiu $t1, $t1, 1
-        j    ran_l
-ran_pl:
-        li   $t6, 43
-        bne  $t5, $t6, ran_l
-        addiu $t1, $t1, 1
-ran_l:
-        bge  $t1, $t9, ran_p
-        addu $t5, $t0, $t1
-        lbu  $t5, 0($t5)
-        beq  $t5, $t8, ran_dp
-        li   $t6, 48
-        blt  $t5, $t6, ran_p
-        li   $t6, 57
-        bgt  $t5, $t6, ran_p
-        li   $t6, 40
-        bge  $t3, $t6, ran_nx
-        la   $t7, RT_EDITB
-        addu $t7, $t7, $t3
-        addiu $t5, $t5, -48
-        sb   $t5, 0($t7)
-        addiu $t3, $t3, 1
-        beqz $t4, ran_nx
-        addiu $t4, $t4, 1
-        j    ran_nx
-ran_dp:
-        bnez $t4, ran_p
-        li   $t4, 1
-ran_nx:
-        addiu $t1, $t1, 1
-        j    ran_l
-ran_p:
-        la   $a0, RT_SC
-        beqz $t4, ran_nf
-        addiu $t4, $t4, -1
-ran_nf:
-        sb   $t4, 1($a0)
-        sb   $t2, 0($a0)
-        li   $t5, 0
-ran_cp:
-        bge  $t5, $t3, ran_st
-        la   $t7, RT_EDITB
-        addu $t7, $t7, $t5
-        lbu  $t6, 0($t7)
-        li   $t7, 40
-        subu $t7, $t7, $t3
-        addu $t7, $t7, $t5
-        addu $t7, $a0, $t7
-        sb   $t6, 4($t7)
-        addiu $t5, $t5, 1
-        j    ran_cp
-ran_st:
-        jal  rt_fixzero
+        la   $a1, RT_INBUF
+        move $a2, $t9
+        lw   $a3, 12($sp)
+        jal  rt_load_alnum
         la   $a0, RT_SC
         lw   $a1, 4($sp)
         lw   $a2, 8($sp)
@@ -1472,6 +1436,84 @@ ran_st:
         lw   $ra, 0($sp)
         addiu $sp, $sp, 24
         jr   $ra
+
+# rt_load_alnum(a0=num, a1=texto, a2=tam, a3=flags: bit10 virgula decimal)
+# converte texto em numero como o MOVE alfanumerico -> numerico do GnuCOBOL:
+# ignora espacos, aceita sinal, digitos e um separador decimal; para no primeiro outro caractere
+rt_load_alnum:
+        li   $t0, 0
+rla_c:
+        li   $t1, 44
+        bge  $t0, $t1, rla_k
+        addu $t2, $a0, $t0
+        sw   $zero, 0($t2)
+        addiu $t0, $t0, 4
+        j    rla_c
+rla_k:
+        li   $t8, 46
+        li   $t9, 44
+        andi $t0, $a3, 1024
+        beqz $t0, rla_i
+        li   $t8, 44
+        li   $t9, 46
+rla_i:
+        addu $t7, $a1, $a2
+        move $t0, $a1
+        li   $t5, 0
+        li   $t6, 0
+        li   $t4, 0
+        addiu $t3, $a0, 4
+rla_sp:
+        bge  $t0, $t7, rla_f
+        lbu  $t1, 0($t0)
+        li   $t2, 32
+        bne  $t1, $t2, rla_sg
+        addiu $t0, $t0, 1
+        j    rla_sp
+rla_sg:
+        li   $t2, 43
+        beq  $t1, $t2, rla_pl
+        li   $t2, 45
+        bne  $t1, $t2, rla_l
+        li   $t5, 1
+rla_pl:
+        addiu $t0, $t0, 1
+rla_l:
+        bge  $t0, $t7, rla_f
+        lbu  $t1, 0($t0)
+        addiu $t0, $t0, 1
+        li   $t2, 48
+        blt  $t1, $t2, rla_nd
+        li   $t2, 57
+        bgt  $t1, $t2, rla_nd
+        li   $a2, 0
+rla_sh:
+        li   $a3, 39
+        bge  $a2, $a3, rla_sd
+        addu $v0, $t3, $a2
+        lbu  $a3, 1($v0)
+        sb   $a3, 0($v0)
+        addiu $a2, $a2, 1
+        j    rla_sh
+rla_sd:
+        addiu $t1, $t1, -48
+        sb   $t1, 39($t3)
+        beqz $t6, rla_l
+        addiu $t4, $t4, 1
+        j    rla_l
+rla_nd:
+        bne  $t1, $t8, rla_ns
+        bnez $t6, rla_f
+        li   $t6, 1
+        j    rla_l
+rla_ns:
+        li   $t2, 32
+        beq  $t1, $t2, rla_l
+        beq  $t1, $t9, rla_l
+rla_f:
+        sb   $t5, 0($a0)
+        sb   $t4, 1($a0)
+        j    rt_fixzero
 
 # rt_get_int(a0=addr, a1=size) -> v0 = valor dos digitos ASCII
 rt_get_int:
@@ -1510,7 +1552,8 @@ rpt_e:
 # ===== file =====
 # FCB: 0 fd, 4 modo (0 fechado,1 input,2 output,3 i-o,4 extend), 8 status, 12 org (1 seq,2 linha,3 indexado),
 #      16 tam registro, 20 area do registro, 24 deslocamento da chave, 28 tam da chave, 32 tabela,
-#      36 qtd, 40 posicao atual, 44 sujo, 64 caminho (128 bytes)
+#      36 qtd, 40 posicao atual, 44 sujo, 48 livre, 52 nome do arquivo (texto),
+#      56 chegou ao fim (proximo READ da 46), 60 nome do SELECT (texto), 64 caminho (128 bytes)
         .data
         .align 2
 RT_F1:  .space 8
@@ -1539,18 +1582,13 @@ rfo_trim:
         addiu $t0, $t0, -1
         j    rfo_trim
 rfo_cp:
+        li   $t8, 120
+        ble  $t0, $t8, rfo_nl
+        move $t0, $t8
+rfo_nl:
         addiu $t3, $a0, 64
-        lw   $t7, 48($a0)
-rfo_pf:
-        blez $t7, rfo_pd
-        li   $t8, 46
-        sb   $t8, 0($t3)
-        li   $t8, 47
-        sb   $t8, 1($t3)
-        addiu $t3, $t3, 2
-        addiu $t7, $t7, -1
-        j    rfo_pf
 rfo_pd:
+        sw   $t3, 52($a0)
         li   $t4, 0
 rfo_cl:
         bge  $t4, $t0, rfo_cd
@@ -1567,12 +1605,22 @@ rfo_cd:
         li   $t5, 2
         beq  $a3, $t5, rfo_fo
         li   $t5, 4
-        bne  $a3, $t5, rfo_fl
+        bne  $a3, $t5, rfo_op
+        addiu $a0, $a0, 64
+        li   $a2, 0
+        li   $v0, 13
+        syscall
+        lw   $a0, 4($sp)
+        bltz $v0, rfo_e35
+        move $a0, $v0
+        li   $v0, 16
+        syscall
+        lw   $a0, 4($sp)
+        lw   $a3, 8($sp)
         li   $a1, 9
         j    rfo_op
 rfo_fo:
         li   $a1, 1
-rfo_fl:
 rfo_op:
         addiu $a0, $a0, 64
         li   $a2, 0
@@ -1584,6 +1632,7 @@ rfo_op:
         sw   $v0, 0($a0)
         sw   $a3, 4($a0)
         sw   $zero, 8($a0)
+        sw   $zero, 56($a0)
         lw   $t0, 12($a0)
         li   $t1, 3
         bne  $t0, $t1, rfo_ret
@@ -1610,6 +1659,16 @@ rfo_ld:
         sw   $t3, 36($a0)
         li   $t5, 256
         blt  $t3, $t5, rfo_ld
+        lw   $a1, 20($a0)
+        lw   $a2, 16($a0)
+        lw   $a0, 0($a0)
+        li   $v0, 14
+        syscall
+        lw   $a0, 4($sp)
+        lw   $t4, 16($a0)
+        bne  $v0, $t4, rfo_ldd
+        li   $t6, 34
+        sw   $t6, 8($a0)
 rfo_ldd:
         lw   $a0, 0($a0)
         li   $v0, 16
@@ -1631,21 +1690,51 @@ rfo_idxo:
         sw   $t0, 0($a0)
         j    rfo_ret
 rfo_err:
+        jal  rt_f_unleak
+        lw   $a0, 4($sp)
+        lw   $a3, 8($sp)
         li   $t0, 35
         li   $t1, 2
-        beq  $a3, $t1, rfo_e37
+        beq  $a3, $t1, rfo_e30
         li   $t1, 4
         bne  $a3, $t1, rfo_es
-rfo_e37:
-        li   $t0, 37
+rfo_e30:
+        li   $t0, 30
+        j    rfo_es
+rfo_e35:
+        jal  rt_f_unleak
+        lw   $a0, 4($sp)
+        li   $t0, 35
 rfo_es:
         sw   $t0, 8($a0)
-        lw   $t2, 48($a0)
-        addiu $t2, $t2, 1
-        sw   $t2, 48($a0)
 rfo_ret:
         lw   $ra, 0($sp)
         addiu $sp, $sp, 16
+        jr   $ra
+
+# rt_f_unleak(): libera o descritor que o MARS deixa preso quando um OPEN falha
+# (o primeiro descritor que nenhum arquivo aberto usa); sem isso o nome fica bloqueado
+rt_f_unleak:
+        li   $t0, 3
+rfu_f:
+        li   $t1, 32
+        bge  $t0, $t1, rfu_e
+        la   $t2, FCBTAB
+rfu_c:
+        lw   $t3, 0($t2)
+        beqz $t3, rfu_x
+        lw   $t4, 0($t3)
+        beq  $t4, $t0, rfu_n
+        addiu $t2, $t2, 4
+        j    rfu_c
+rfu_n:
+        addiu $t0, $t0, 1
+        j    rfu_f
+rfu_x:
+        move $a0, $t0
+        li   $v0, 16
+        syscall
+rfu_e:
         jr   $ra
 
 # rt_f_close(a0=fcb)
@@ -1694,16 +1783,23 @@ rfc_end:
         sw   $zero, 4($a0)
         sw   $zero, 8($a0)
         sw   $zero, 44($a0)
+        sw   $zero, 56($a0)
         jr   $ra
 
 # rt_f_read(a0=fcb): leitura sequencial
 rt_f_read:
         lw   $t0, 4($a0)
         li   $t1, 1
-        beq  $t0, $t1, rfr_m
+        beq  $t0, $t1, rfr_m0
         li   $t1, 3
-        beq  $t0, $t1, rfr_m
+        beq  $t0, $t1, rfr_m0
         li   $t1, 47
+        sw   $t1, 8($a0)
+        jr   $ra
+rfr_m0:
+        lw   $t0, 56($a0)
+        beqz $t0, rfr_m
+        li   $t1, 46
         sw   $t1, 8($a0)
         jr   $ra
 rfr_m:
@@ -1733,6 +1829,8 @@ rfr_pf:
 rfr_eof:
         li   $t1, 10
         sw   $t1, 8($a0)
+        li   $t1, 1
+        sw   $t1, 56($a0)
         jr   $ra
 rfr_ok:
         sw   $zero, 8($a0)
@@ -1903,10 +2001,13 @@ rfs_m:
         bgez $v0, rfs_f
         li   $t1, 23
         sw   $t1, 8($a0)
+        li   $t1, 1
+        sw   $t1, 56($a0)
         j    rfs_r
 rfs_f:
         sw   $v0, 40($a0)
         sw   $zero, 8($a0)
+        sw   $zero, 56($a0)
 rfs_r:
         lw   $ra, 0($sp)
         addiu $sp, $sp, 8
@@ -2000,4 +2101,163 @@ rfw_r:
         lw   $ra, 0($sp)
         addiu $sp, $sp, 16
         jr   $ra
+
+# rt_f_check(a0=fcb, a1=menor status tratado, a2=maior status tratado)
+# status != 0 fora de [a1,a2]: erro fatal como o GnuCOBOL (arquivo sem FILE STATUS), saida 1
+rt_f_check:
+        lw   $t0, 8($a0)
+        beqz $t0, rfx_ok
+        blt  $t0, $a1, rfx_fail
+        ble  $t0, $a2, rfx_ok
+rfx_fail:
+        move $t9, $a0
+        la   $a0, RTX_ERR
+        li   $v0, 4
+        syscall
+        la   $t2, RTX_TAB
+rfx_s:
+        lw   $t3, 0($t2)
+        beqz $t3, rfx_d
+        beq  $t3, $t0, rfx_f
+        addiu $t2, $t2, 8
+        j    rfx_s
+rfx_f:
+        lw   $a0, 4($t2)
+        j    rfx_p
+rfx_d:
+        la   $a0, RTM_30
+rfx_p:
+        li   $v0, 4
+        syscall
+        la   $a0, RTX_ST
+        li   $v0, 4
+        syscall
+        lw   $t0, 8($t9)
+        li   $t1, 10
+        div  $t0, $t1
+        mflo $a0
+        addiu $a0, $a0, 48
+        li   $v0, 11
+        syscall
+        mfhi $a0
+        addiu $a0, $a0, 48
+        li   $v0, 11
+        syscall
+        la   $a0, RTX_FOR
+        li   $v0, 4
+        syscall
+        lw   $a0, 60($t9)
+        li   $v0, 4
+        syscall
+        lw   $t4, 52($t9)
+        beqz $t4, rfx_nl
+        la   $a0, RTX_QO
+        li   $v0, 4
+        syscall
+        li   $t5, 0
+        li   $t6, 0
+        move $t7, $t4
+rfx_sc:
+        lbu  $t8, 0($t7)
+        beqz $t8, rfx_sd
+        li   $t1, 46
+        bne  $t8, $t1, rfx_s1
+        li   $t5, 1
+rfx_s1:
+        li   $t1, 47
+        bne  $t8, $t1, rfx_s2
+        li   $t6, 1
+rfx_s2:
+        addiu $t7, $t7, 1
+        j    rfx_sc
+rfx_sd:
+        li   $t3, 0
+        beqz $t5, rfx_m0
+        bnez $t6, rfx_m0
+        li   $t3, 1
+rfx_m0:
+        move $t7, $t4
+rfx_pl:
+        lbu  $a0, 0($t7)
+        beqz $a0, rfx_pe
+        beqz $t3, rfx_pc
+        li   $t1, 46
+        bne  $a0, $t1, rfx_pc
+        li   $a0, 95
+rfx_pc:
+        li   $v0, 11
+        syscall
+        addiu $t7, $t7, 1
+        j    rfx_pl
+rfx_pe:
+        beqz $t3, rfx_q
+        la   $a0, RTX_ARW
+        li   $v0, 4
+        syscall
+        move $a0, $t4
+        li   $v0, 4
+        syscall
+        la   $a0, RTX_CP
+        j    rfx_cp
+rfx_q:
+        la   $a0, RTX_QC
+rfx_cp:
+        li   $v0, 4
+        syscall
+rfx_nl:
+        li   $a0, 10
+        li   $v0, 11
+        syscall
+        jal  rt_f_closeall
+        li   $a0, 1
+        li   $v0, 17
+        syscall
+rfx_ok:
+        jr   $ra
+
+# rt_f_closeall(): fecha os arquivos abertos (grava as tabelas indexadas)
+rt_f_closeall:
+        addiu $sp, $sp, -8
+        sw   $ra, 0($sp)
+        la   $t0, FCBTAB
+        sw   $t0, 4($sp)
+rfa_l:
+        lw   $t0, 4($sp)
+        lw   $a0, 0($t0)
+        beqz $a0, rfa_e
+        addiu $t0, $t0, 4
+        sw   $t0, 4($sp)
+        lw   $t1, 4($a0)
+        beqz $t1, rfa_l
+        jal  rt_f_close
+        j    rfa_l
+rfa_e:
+        lw   $ra, 0($sp)
+        addiu $sp, $sp, 8
+        jr   $ra
+
+        .data
+RTX_ERR: .asciiz "libcob: error: "
+RTX_ST:  .asciiz " (status = "
+RTX_FOR: .asciiz ") for file "
+RTX_QO:  .asciiz " ('"
+RTX_ARW: .asciiz "' => "
+RTX_CP:  .asciiz ")"
+RTX_QC:  .asciiz "')"
+RTM_10:  .asciiz "end of file"
+RTM_21:  .asciiz "key order not ascending"
+RTM_22:  .asciiz "record key already exists"
+RTM_23:  .asciiz "record key does not exist"
+RTM_30:  .asciiz "permanent file error"
+RTM_34:  .asciiz "boundary violation"
+RTM_35:  .asciiz "file does not exist"
+RTM_37:  .asciiz "permission denied"
+RTM_41:  .asciiz "file already open"
+RTM_42:  .asciiz "file not open"
+RTM_46:  .asciiz "READ after unsuccessful READ/START"
+RTM_47:  .asciiz "READ/START not allowed, file not open for input"
+RTM_48:  .asciiz "WRITE not allowed, file not open for output"
+        .align 2
+RTX_TAB: .word 10, RTM_10, 21, RTM_21, 22, RTM_22, 23, RTM_23, 30, RTM_30, 34, RTM_34, 35, RTM_35, 37, RTM_37, 41, RTM_41, 42, RTM_42, 46, RTM_46, 47, RTM_47, 48, RTM_48, 0, 0
+        .text
 

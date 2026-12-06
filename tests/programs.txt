@@ -5,3 +5,5 @@ CALCMD01
 CAD0002A
 feat001_refmod_varying
 CAD0005A
+feat002_numericos
+feat003_arquivos nofiles
