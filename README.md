@@ -48,7 +48,7 @@ Se qualquer fase tiver erro, o programa mostra a lista (linha, coluna e mensagem
 
 ```bash
 go build -o cobolc ./cmd/cobolc
-./cobolc -asm saida.asm tests/input_programs/prog002_operacoes.cob
+./cobolc -asm saida.asm tests/input_programs/CAIXAREG.cbl
 java -jar Mars4_5.jar nc sm saida.asm
 ```
 
@@ -162,35 +162,31 @@ Também são verificados: identificador não declarado, subscritos faltando ou s
 | Palavras COBOL contextuais no parser | Mantém o léxico estável e evita reservar nomes como `NAME`. |
 | `_` só no nome do programa | O §2.2 não prevê `_`, mas três exemplos o usam em `PROGRAM-ID`. |
 | Categoria `OPERATOR` | O §2.2 só lista `. , ; ( )`, mas os exemplos usam `=`, `>`, `**`. |
-| Continuação de palavra | Sem ela, `TAB-TRABALHADOR` (`prog004`/`prog006`) não existiria. |
+| Continuação de palavra | Sem ela, `TAB-TRABALHADOR` (`tests/error_programs/prog004_folha_pgto_erros.cob`) não existiria. |
 | Não diferencia maiúsculas de minúsculas | Padrão COBOL; literais são preservados. |
 | Linhas `D` ignoradas; `-debug` as inclui | Padrão COBOL. |
-| Saídas de referência do **GnuCOBOL** (`-std=ibm`) | Fonte de verdade para `DISPLAY` de campos com sinal, `ACCEPT` numérico e arquivos. |
-| `PROG024A` rejeitado | `COPY` do copybook `COD001A` (inexistente) e `CALL 'PROGDATA'`. |
+| Saídas de referência do **GnuCOBOL** (dialeto padrão do `cobc`) | Fonte de verdade para `DISPLAY` de campos numéricos (ponto decimal e sinal na frente), `ACCEPT` numérico e arquivos. O dialeto `-std=ibm` não serve: deixa o armazenamento sem `VALUE` com bytes nulos. |
 | `CAD0005A` com o conflito de merge resolvido | O fonte tinha `<<<<<<< HEAD`/`=======`/`>>>>>>>` nas linhas 97–101; ficou o lado `HEAD` (os dois lados eram o mesmo `DISPLAY`, mudava só um espaço). O erro continua coberto por `tests/lexical_programs/lex002_conflito_merge.cob`. |
-| `COPY002A.cpy` inferido do uso | O copybook de `CAD0002A` não existe no repositório; foi criado a partir dos nomes e tamanhos que o programa usa. |
+| `COPY002A.cpy` original | Substitui o copybook que tinha sido inferido do uso; vem do repositório COBOL Dicas (`tests/codigo_fonte_cobol`). |
 
 ---
 
 ## Testes
 
-Os programas de validação estão em `tests/input_programs/`: os 7 do professor (origem: [ebasso/cobol-exemplos](https://github.com/ebasso/cobol-exemplos)) e 7 `.cbl`. Entradas em `tests/stdin/`, fixtures em `tests/data/` e saídas esperadas (geradas pelo GnuCOBOL) em `tests/expected/`.
+Os programas de validação estão em `tests/input_programs/`: 7 programas `.cbl` do repositório COBOL Dicas (`tests/codigo_fonte_cobol`) mais seus copybooks. Entradas em `tests/stdin/`, fixtures em `tests/data/` e saídas esperadas (geradas pelo GnuCOBOL) em `tests/expected/`.
 
 | Script | O que faz |
 |---|---|
 | `scripts/run-mips-tests.sh [programa]` | Compila cada programa de `tests/programs.txt`, roda no MARS e compara a saída (e os arquivos gerados) com `tests/expected/`. Os `.asm` ficam em `tests/asm/`. |
 | `scripts/run-tests.sh` | Roda o compilador em cada programa e grava o relatório em `tests/outputs/`. |
-| `scripts/run-error-tests.sh` | Confere os erros léxicos inseridos (`tests/error_programs/`), os erros semânticos (`tests/semantic_programs/`) e a rejeição dos 3 programas de `tests/rejected.txt`. |
+| `scripts/run-error-tests.sh` | Confere os erros léxicos inseridos (`tests/error_programs/`), os erros semânticos (`tests/semantic_programs/`) e a rejeição dos programas de `tests/rejected.txt`. |
 | `scripts/gen-reference.sh` | Regenera `tests/expected/` com o `cobc`. |
 
-Resultado atual: **14/14** programas com saída idêntica à do GnuCOBOL; **7/7** programas com erros léxicos detectados; **12/12** rejeições esperadas; **2/2** programas aceitos (texto livre e `COPY REPLACING`).
+Resultado atual: **7/7** programas com saída idêntica à do GnuCOBOL; **7/7** programas com erros léxicos detectados; **11/11** rejeições esperadas; **2/2** programas aceitos (texto livre e `COPY REPLACING`).
 
 | Programa | Recursos |
 |---|---|
-| `prog001`–`prog003` | Divisões, aritmética, `ACCEPT`, `IF` aninhado, máscara editada, `**` |
-| `prog004`, `prog005` | `OCCURS`, `SEARCH`, `SET`, `INSPECT` |
-| `prog006`, `CAD0004A`, `BUSCA01A` | Arquivos sequenciais e de linha |
-| `prog007` | Arquivo indexado, `START`, `INVALID KEY`, `EVALUATE`, `FILE STATUS` |
+| `CAD0004A`, `BUSCA01A` | Arquivos sequenciais e de linha, `FILE STATUS` |
 | `CAIXAREG`, `CALCMD01` | Decimais, `COMPUTE`, `PERFORM` recursivo |
 | `CAD0002A` | `COPY`, `LINKAGE`/`USING`/`GOBACK`, referência por posição `X(i:n)`, `PERFORM VARYING`, `INITIALIZE`, `EVALUATE` com `WHEN LESS`/`GREATER`/`IS NOT NUMERIC`, `INSPECT FUNCTION REVERSE` |
 | `CAD0005A` | `PERFORM VARYING` com tabela, `IF` sem `END-IF` dentro do laço, literal continuado na coluna 72, arquivo de linha lido e regravado (duas execuções) |

@@ -50,7 +50,7 @@ If any phase fails, the program lists the errors (line, column, message), **does
 
 ```bash
 go build -o cobolc ./cmd/cobolc
-./cobolc -asm out.asm tests/input_programs/prog002_operacoes.cob
+./cobolc -asm out.asm tests/input_programs/CAIXAREG.cbl
 java -jar Mars4_5.jar nc sm out.asm
 ```
 
@@ -164,28 +164,27 @@ It also checks undeclared identifiers, missing or extra subscripts, `SEARCH` wit
 | COBOL words are contextual in the parser | Keeps the lexer stable and avoids reserving names such as `NAME`. |
 | `_` only in the program name | §2.2 does not allow `_`, but three examples use it in `PROGRAM-ID`. |
 | `OPERATOR` category | §2.2 only lists `. , ; ( )`, but the examples use `=`, `>`, `**`. |
-| Word continuation | Without it, `TAB-TRABALHADOR` (`prog004`/`prog006`) would not exist. |
+| Word continuation | Without it, `TAB-TRABALHADOR` (`tests/error_programs/prog004_folha_pgto_erros.cob`) would not exist. |
 | Case-insensitive | COBOL standard; literals are preserved. |
 | `D` lines ignored; `-debug` includes them | COBOL standard. |
-| **GnuCOBOL** reference outputs (`-std=ibm`) | Source of truth for signed `DISPLAY`, numeric `ACCEPT` and files. |
-| `PROG024A` rejected | `COPY` of the missing `COD001A` copybook and `CALL 'PROGDATA'`. |
+| **GnuCOBOL** reference outputs (default `cobc` dialect) | Source of truth for numeric `DISPLAY` (decimal point and leading sign), numeric `ACCEPT` and files. `-std=ibm` is not usable: it leaves storage without `VALUE` as NUL bytes. |
 | `CAD0005A` with the merge conflict resolved | The source had `<<<<<<< HEAD`/`=======`/`>>>>>>>` on lines 97–101; the `HEAD` side was kept (both sides were the same `DISPLAY`, differing by one space). The error is still covered by `tests/lexical_programs/lex002_conflito_merge.cob`. |
-| `COPY002A.cpy` inferred from usage | `CAD0002A`'s copybook is not in the repository; it was written from the names and sizes the program uses. |
+| Original `COPY002A.cpy` | Replaces the copybook that had been inferred from usage; it comes from the COBOL Dicas repository (`tests/codigo_fonte_cobol`). |
 
 ---
 
 ## Tests
 
-Validation programs live in `tests/input_programs/`: the professor's 7 (from [ebasso/cobol-exemplos](https://github.com/ebasso/cobol-exemplos)) and 7 `.cbl` files. Inputs are in `tests/stdin/`, fixtures in `tests/data/`, expected outputs (produced by GnuCOBOL) in `tests/expected/`.
+Validation programs live in `tests/input_programs/`: 7 `.cbl` programs from the COBOL Dicas repository (`tests/codigo_fonte_cobol`) plus their copybooks. Inputs are in `tests/stdin/`, fixtures in `tests/data/`, expected outputs (produced by GnuCOBOL) in `tests/expected/`.
 
 | Script | What it does |
 |---|---|
 | `scripts/run-mips-tests.sh [program]` | Compiles each program in `tests/programs.txt`, runs it on MARS and compares the output (and generated files) with `tests/expected/`. The `.asm` files go to `tests/asm/`. |
 | `scripts/run-tests.sh` | Runs the compiler on each program and writes the report to `tests/outputs/`. |
-| `scripts/run-error-tests.sh` | Checks the inserted lexical errors (`tests/error_programs/`), the semantic errors (`tests/semantic_programs/`) and the rejection of the 3 programs in `tests/rejected.txt`. |
+| `scripts/run-error-tests.sh` | Checks the inserted lexical errors (`tests/error_programs/`), the semantic errors (`tests/semantic_programs/`) and the rejection of the programs in `tests/rejected.txt`. |
 | `scripts/gen-reference.sh` | Regenerates `tests/expected/` with `cobc`. |
 
-Current result: **14/14** programs with output identical to GnuCOBOL; **7/7** programs with lexical errors detected; **12/12** expected rejections; **2/2** accepted programs (free text and `COPY REPLACING`).
+Current result: **7/7** programs with output identical to GnuCOBOL; **7/7** programs with lexical errors detected; **11/11** expected rejections; **2/2** accepted programs (free text and `COPY REPLACING`).
 
 ---
 
