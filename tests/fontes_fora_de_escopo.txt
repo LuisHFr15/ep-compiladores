@@ -1,0 +1,12 @@
+CLIESQL01 arquivo vazio
+PROG006A EXEC CICS (o proprio cobc recusa)
+clientes-sql EXEC SQL (o proprio cobc recusa)
+TELABMS macros BMS, nao e COBOL puro (o proprio cobc recusa)
+ASCII001 variavel nao declarada no fonte (o proprio cobc recusa)
+PROG008A usa ID como nome de dado (o proprio cobc recusa)
+PROG018A ALTER de paragrafo nao alteravel (o proprio cobc recusa)
+PROGVSAM VSAM/RECORD KEY em arquivo sequencial (o proprio cobc recusa)
+CBREAKEX formato livre; so compila com o dialeto padrao e exige INFILE/PRNTFILE
+PROGTEST SCREEN SECTION
+TESTE002 CRT STATUS e DISPLAY AT
+GAMESNAK DISPLAY AT, CURSOR e entrada de teclado por ncurses
