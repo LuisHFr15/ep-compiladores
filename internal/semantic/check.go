@@ -56,6 +56,22 @@ func (in *Info) stmt(s ast.Stmt) {
 		in.ref(s.Target, false)
 	case *ast.Move:
 		in.expr(s.Src)
+		if s.Corresponding {
+			src, _ := s.Src.(*ast.Ref)
+			var ss *Symbol
+			if src != nil {
+				ss = in.Refs[src]
+			}
+			if ss == nil || ss.Cat != CatGroup {
+				in.errorf(s.Pos, "MOVE CORRESPONDING exige itens de grupo")
+			}
+			for _, t := range s.Targets {
+				if ts := in.ref(t, false); ts != nil && ts.Cat != CatGroup {
+					in.errorf(t.Pos, "MOVE CORRESPONDING exige itens de grupo, '%s' não é", t.Name)
+				}
+			}
+			break
+		}
 		for _, t := range s.Targets {
 			in.checkMove(s.Src, in.ref(t, false), t)
 		}
@@ -91,11 +107,16 @@ func (in *Info) stmt(s ast.Stmt) {
 		in.stmts(s.Then)
 		in.stmts(s.Else)
 	case *ast.Evaluate:
-		in.expr(s.Subject)
+		if s.Subject != nil {
+			in.expr(s.Subject)
+		}
 		for _, w := range s.Whens {
 			for _, a := range w.Alts {
 				if a.Value != nil {
 					in.expr(a.Value)
+				}
+				if a.Cond != nil {
+					in.cond(a.Cond)
 				}
 			}
 			in.stmts(w.Body)
@@ -132,6 +153,17 @@ func (in *Info) stmt(s ast.Stmt) {
 	case *ast.GoTo:
 		in.target(s.Target)
 	case *ast.Set:
+		if s.Bool != "" {
+			for _, t := range s.Targets {
+				if sym := in.refCond(t); sym != nil && sym.Cat != CatCond {
+					in.errorf(t.Pos, "SET ... TO %s exige um nome de condição (nível 88), '%s' não é", s.Bool, t.Name)
+				}
+			}
+			if s.Bool == "FALSE" {
+				in.errorf(s.Pos, "SET ... TO FALSE não suportado")
+			}
+			break
+		}
 		in.refs(s.Targets)
 		in.expr(s.Value)
 	case *ast.Search:
@@ -146,6 +178,18 @@ func (in *Info) stmt(s ast.Stmt) {
 		for _, w := range s.Whens {
 			in.cond(w.Cond)
 			in.stmts(w.Body)
+		}
+	case *ast.Unstring:
+		in.expr(s.Src)
+		for _, d := range s.Delims {
+			in.expr(d.Value)
+		}
+		in.refs(s.Into)
+		if s.Tally != nil {
+			in.ref(s.Tally, false)
+		}
+		if len(s.Delims) > 4 {
+			in.errorf(s.Pos, "UNSTRING aceita até 4 delimitadores")
 		}
 	case *ast.Inspect:
 		in.inspect(s)
@@ -240,7 +284,7 @@ func (in *Info) expr(e ast.Expr) {
 	case *ast.Ref:
 		in.ref(e, false)
 	case *ast.FuncCall:
-		if e.Name != "UPPER-CASE" && e.Name != "REVERSE" {
+		if !supportedFunc[e.Name] {
 			in.errorf(e.Pos, "função '%s' não suportada", e.Name)
 		}
 		in.exprs(e.Args)
@@ -269,7 +313,26 @@ func (in *Info) cond(c ast.Cond) {
 		in.cond(c.X)
 	case *ast.ClassCond:
 		in.expr(c.X)
+	case *ast.CondName:
+		if sym := in.refCond(c.Ref); sym != nil && sym.Cat != CatCond {
+			in.errorf(c.Ref.Pos, "'%s' não é um nome de condição (nível 88)", c.Ref.Name)
+		}
 	}
+}
+
+var supportedFunc = map[string]bool{
+	"UPPER-CASE": true, "REVERSE": true, "MOD": true, "INTEGER": true, "ORD": true,
+	"INTEGER-OF-DATE": true, "RANDOM": true, "LENGTH": true,
+}
+
+var numericFunc = map[string]bool{
+	"MOD": true, "INTEGER": true, "ORD": true, "INTEGER-OF-DATE": true, "RANDOM": true, "LENGTH": true,
+}
+
+func (in *Info) refCond(r *ast.Ref) *Symbol {
+	in.allowCond = true
+	defer func() { in.allowCond = false }()
+	return in.ref(r, false)
 }
 
 func (in *Info) ref(r *ast.Ref, allowTable bool) *Symbol {
@@ -281,6 +344,13 @@ func (in *Info) ref(r *ast.Ref, allowTable bool) *Symbol {
 		return nil
 	}
 	in.Refs[r] = sym
+	if sym.Cat == CatCond && !in.allowCond {
+		in.errorf(r.Pos, "nome de condição '%s' (nível 88) só pode aparecer em condições e em SET ... TO TRUE", r.Name)
+		return nil
+	}
+	if sym == in.ReturnCode {
+		in.UsesReturn = true
+	}
 	if r.Start != nil {
 		in.expr(r.Start)
 		if n, ok := r.Start.(*ast.NumLit); ok && n.Text == "0" {
@@ -321,6 +391,9 @@ func (in *Info) category(e ast.Expr) Category {
 			return sym.Cat
 		}
 	case *ast.FuncCall:
+		if numericFunc[e.Name] {
+			return CatNumeric
+		}
 		if len(e.Args) > 0 {
 			return in.category(e.Args[0])
 		}

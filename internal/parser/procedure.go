@@ -13,6 +13,7 @@ var verbs = map[string]bool{
 	"PERFORM": true, "GO": true, "STOP": true, "EXIT": true, "CONTINUE": true,
 	"GOBACK": true, "SET": true, "SEARCH": true, "INSPECT": true, "OPEN": true,
 	"CLOSE": true, "READ": true, "WRITE": true, "START": true, "INITIALIZE": true,
+	"UNSTRING": true, "EXEC": true, "EXECUTE": true,
 }
 
 var stopWords = map[string]bool{
@@ -20,7 +21,7 @@ var stopWords = map[string]bool{
 	"REMAINDER": true, "ON": true, "NOT": true, "AT": true, "WHEN": true,
 	"WITH": true, "UNTIL": true, "INVALID": true, "ROUNDED": true, "ELSE": true,
 	"END": true, "THEN": true, "KEY": true, "INDEXED": true, "OTHER": true,
-	"REPLACING": true, "SIZE": true,
+	"REPLACING": true, "SIZE": true, "TALLYING": true, "DELIMITED": true, "POINTER": true,
 }
 
 func (p *Parser) isVerb() bool {
@@ -131,10 +132,36 @@ func (p *Parser) parseStatement() ast.Stmt {
 	p.pos++
 
 	switch verb {
+	case "EXEC", "EXECUTE":
+		p.diags = append(p.diags, errorAt(pos, "EXEC SQL/CICS não é suportado pelo cobolc"))
+		p.skipExec()
+		return &ast.Continue{Pos: pos}
 	case "DISPLAY":
 		return p.parseDisplay(pos)
 	case "ACCEPT":
-		return &ast.Accept{Pos: pos, Target: p.parseRef()}
+		a := &ast.Accept{Pos: pos, Target: p.parseRef()}
+		if p.acceptWord("FROM") {
+			switch {
+			case p.acceptWord("DATE"):
+				a.From = "DATE"
+				if p.acceptWord("YYYYMMDD") {
+					a.From = "DATE YYYYMMDD"
+				}
+			case p.acceptWord("DAY-OF-WEEK"):
+				a.From = "DAY-OF-WEEK"
+			case p.acceptWord("DAY"):
+				a.From = "DAY"
+				if p.acceptWord("YYYYDDD") {
+					a.From = "DAY YYYYDDD"
+				}
+			case p.acceptWord("TIME"):
+				a.From = "TIME"
+			default:
+				p.fail("origem de ACCEPT FROM não suportada: %s", p.describe(p.cur()))
+			}
+		}
+		p.rejectScreen()
+		return a
 	case "MOVE":
 		return p.parseMove(pos)
 	case "ADD":
@@ -184,6 +211,8 @@ func (p *Parser) parseStatement() ast.Stmt {
 		return p.parseInspect(pos)
 	case "INITIALIZE":
 		return p.parseInitialize(pos)
+	case "UNSTRING":
+		return p.parseUnstring(pos)
 	case "OPEN":
 		return p.parseOpen(pos)
 	case "CLOSE":
@@ -208,14 +237,26 @@ func (p *Parser) parseDisplay(pos ast.Pos) ast.Stmt {
 	if len(d.Items) == 0 {
 		p.fail("esperado operando em DISPLAY, encontrado %s", p.describe(p.cur()))
 	}
+	p.rejectScreen()
 	if p.acceptSeq("WITH", "NO", "ADVANCING") {
 		d.NoAdvancing = true
 	}
+	p.rejectScreen()
 	return d
 }
 
+func (p *Parser) rejectScreen() {
+	for _, w := range []string{"AT", "LINE", "COLUMN", "COL", "FOREGROUND-COLOR", "BACKGROUND-COLOR", "BLANK", "ERASE"} {
+		if p.isWord(w) {
+			p.fail("posicionamento e cor de tela (%s) não são suportados pelo cobolc", w)
+		}
+	}
+}
+
 func (p *Parser) parseMove(pos ast.Pos) ast.Stmt {
-	m := &ast.Move{Pos: pos, Src: p.parseOperand()}
+	m := &ast.Move{Pos: pos}
+	m.Corresponding = p.acceptWord("CORRESPONDING") || p.acceptWord("CORR")
+	m.Src = p.parseOperand()
 	p.expectWord("TO")
 	m.Targets = p.parseRefs()
 	return m
@@ -224,7 +265,9 @@ func (p *Parser) parseMove(pos ast.Pos) ast.Stmt {
 func (p *Parser) parseRefs() []*ast.Ref {
 	var refs []*ast.Ref
 	for p.cur().Type == token.IDENT && p.isOperandStart() {
-		refs = append(refs, p.parseRef())
+		r := p.parseRef()
+		r.Rounded = p.acceptWord("ROUNDED")
+		refs = append(refs, r)
 	}
 	if len(refs) == 0 {
 		p.fail("esperado identificador, encontrado %s", p.describe(p.cur()))
@@ -235,7 +278,11 @@ func (p *Parser) parseRefs() []*ast.Ref {
 func (p *Parser) parseOperands() []ast.Expr {
 	var ops []ast.Expr
 	for p.isOperandStart() {
-		ops = append(ops, p.parseOperand())
+		op := p.parseOperand()
+		if r, ok := op.(*ast.Ref); ok {
+			r.Rounded = p.acceptWord("ROUNDED")
+		}
+		ops = append(ops, op)
 	}
 	if len(ops) == 0 {
 		p.fail("esperado operando, encontrado %s", p.describe(p.cur()))
@@ -327,8 +374,9 @@ func (p *Parser) parseDivide(pos ast.Pos) ast.Stmt {
 func (p *Parser) parseCompute(pos ast.Pos) ast.Stmt {
 	c := &ast.Compute{Pos: pos}
 	for p.cur().Type == token.IDENT && !p.isWord("ROUNDED") {
-		c.Targets = append(c.Targets, p.parseRef())
-		p.acceptWord("ROUNDED")
+		r := p.parseRef()
+		r.Rounded = p.acceptWord("ROUNDED")
+		c.Targets = append(c.Targets, r)
 	}
 	if len(c.Targets) == 0 {
 		p.fail("esperado identificador em COMPUTE, encontrado %s", p.describe(p.cur()))
@@ -354,7 +402,12 @@ func (p *Parser) parseIf(pos ast.Pos) ast.Stmt {
 }
 
 func (p *Parser) parseEvaluate(pos ast.Pos) ast.Stmt {
-	e := &ast.Evaluate{Pos: pos, Subject: p.parseOperand()}
+	e := &ast.Evaluate{Pos: pos}
+	if p.acceptWord("TRUE") {
+		e.True = true
+	} else {
+		e.Subject = p.parseOperand()
+	}
 	for p.isWord("WHEN") {
 		wpos := p.here()
 		p.pos++
@@ -364,6 +417,16 @@ func (p *Parser) parseEvaluate(pos ast.Pos) ast.Stmt {
 			continue
 		}
 		w := &ast.When{Pos: wpos}
+		if e.True {
+			w.Alts = append(w.Alts, ast.WhenAlt{Cond: p.parseCond()})
+			for p.isWord("WHEN") && !p.isStatementStart(1) {
+				p.pos++
+				w.Alts = append(w.Alts, ast.WhenAlt{Cond: p.parseCond()})
+			}
+			w.Body = p.requireStatements("WHEN")
+			e.Whens = append(e.Whens, w)
+			continue
+		}
 		w.Alts = append(w.Alts, p.parseWhenAlt())
 		for p.acceptWord("OR") {
 			w.Alts = append(w.Alts, p.parseWhenAlt())
@@ -376,6 +439,11 @@ func (p *Parser) parseEvaluate(pos ast.Pos) ast.Stmt {
 	}
 	p.acceptWord("END-EVALUATE")
 	return e
+}
+
+func (p *Parser) isStatementStart(n int) bool {
+	t := p.peek(n)
+	return isWordToken(t) && verbs[t.Literal]
 }
 
 func (p *Parser) parseWhenAlt() ast.WhenAlt {
@@ -439,6 +507,34 @@ func (p *Parser) parsePerform(pos ast.Pos) ast.Stmt {
 	return s
 }
 
+func (p *Parser) parseUnstring(pos ast.Pos) ast.Stmt {
+	u := &ast.Unstring{Pos: pos, Src: p.parseOperand()}
+	p.expectWord("DELIMITED")
+	p.acceptWord("BY")
+	for {
+		d := ast.Delim{All: p.acceptWord("ALL")}
+		d.Value = p.parseOperand()
+		u.Delims = append(u.Delims, d)
+		if !p.acceptWord("OR") {
+			break
+		}
+	}
+	p.expectWord("INTO")
+	for p.cur().Type == token.IDENT && p.isOperandStart() {
+		u.Into = append(u.Into, p.parseRef())
+		p.accept(token.COMMA)
+	}
+	if len(u.Into) == 0 {
+		p.fail("esperado identificador após INTO, encontrado %s", p.describe(p.cur()))
+	}
+	if p.acceptWord("TALLYING") {
+		p.acceptWord("IN")
+		u.Tally = p.parseRef()
+	}
+	p.acceptWord("END-UNSTRING")
+	return u
+}
+
 func (p *Parser) parseInitialize(pos ast.Pos) ast.Stmt {
 	s := &ast.Initialize{Pos: pos, Targets: p.parseRefs()}
 	if !p.acceptWord("REPLACING") {
@@ -460,12 +556,19 @@ func (p *Parser) parseInitialize(pos ast.Pos) ast.Stmt {
 func (p *Parser) parseSet(pos ast.Pos) ast.Stmt {
 	s := &ast.Set{Pos: pos, Targets: p.parseRefs()}
 	p.expectWord("TO")
+	if p.isWord("TRUE") || p.isWord("FALSE") {
+		s.Bool = p.cur().Literal
+		p.pos++
+		return s
+	}
 	s.Value = p.parseOperand()
 	return s
 }
 
 func (p *Parser) parseSearch(pos ast.Pos) ast.Stmt {
-	s := &ast.Search{Pos: pos, Table: p.parseRef()}
+	s := &ast.Search{Pos: pos}
+	s.All = p.acceptWord("ALL")
+	s.Table = p.parseRef()
 	if p.acceptSeq("AT", "END") {
 		s.HasAtEnd = true
 		s.AtEnd = p.requireStatements("AT END")

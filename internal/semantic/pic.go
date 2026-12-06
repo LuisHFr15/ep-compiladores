@@ -14,6 +14,7 @@ const (
 	CatAlpha
 	CatAlnum
 	CatEdited
+	CatCond
 )
 
 type Pic struct {

@@ -19,12 +19,14 @@ type Display struct {
 type Accept struct {
 	Pos
 	Target *Ref
+	From   string
 }
 
 type Move struct {
 	Pos
-	Src     Expr
-	Targets []*Ref
+	Corresponding bool
+	Src           Expr
+	Targets       []*Ref
 }
 
 type Add struct {
@@ -79,6 +81,7 @@ type WhenAlt struct {
 	Value Expr
 	Class string
 	Neg   bool
+	Cond  Cond
 }
 
 type When struct {
@@ -89,6 +92,7 @@ type When struct {
 
 type Evaluate struct {
 	Pos
+	True     bool
 	Subject  Expr
 	Whens    []*When
 	Other    []Stmt
@@ -131,6 +135,7 @@ type Set struct {
 	Pos
 	Targets []*Ref
 	Value   Expr
+	Bool    string
 }
 
 type SearchWhen struct {
@@ -141,11 +146,27 @@ type SearchWhen struct {
 
 type Search struct {
 	Pos
+	All      bool
 	Table    *Ref
 	AtEnd    []Stmt
 	HasAtEnd bool
 	Whens    []*SearchWhen
 }
+
+type Delim struct {
+	Value Expr
+	All   bool
+}
+
+type Unstring struct {
+	Pos
+	Src    Expr
+	Delims []Delim
+	Into   []*Ref
+	Tally  *Ref
+}
+
+func (Unstring) stmtNode() {}
 
 type Region struct {
 	After  Expr

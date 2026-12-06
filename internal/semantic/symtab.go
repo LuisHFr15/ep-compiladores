@@ -24,6 +24,9 @@ type Symbol struct {
 	IsIndex  bool
 	Strides  []int
 	Rel      int
+	Conds    []*Symbol
+	Values   []ast.ValueRange
+	CondOf   *Symbol
 }
 
 func (s *Symbol) Total() int {
@@ -60,6 +63,9 @@ type Info struct {
 	Refs         map[*ast.Ref]*Symbol
 	DataSize     int
 	Diags        []diagnostic.Diagnostic
+	ReturnCode   *Symbol
+	UsesReturn   bool
+	allowCond    bool
 
 	byName     map[string][]*Symbol
 	fileByName map[string]*FileInfo
@@ -146,11 +152,38 @@ func (in *Info) buildData() {
 			}
 			offset += fi.RecSize
 		}
-		for _, list := range [][]*ast.DataItem{d.Working, d.Linkage} {
+		working := d.Working
+		if !in.declares("RETURN-CODE") {
+			rc := &ast.DataItem{Level: 77, Name: "RETURN-CODE", Pic: "S9(4)", Value: &ast.Value{Kind: ast.ValueFigurative, Text: "ZERO"}}
+			working = append([]*ast.DataItem{rc}, working...)
+		}
+		byRoot := map[string]*Symbol{}
+		for _, list := range [][]*ast.DataItem{working, d.Linkage} {
 			for _, it := range list {
 				sym := in.addItem(it, nil)
-				sym.Base = offset
-				offset += sym.Total()
+				if it.Redefines != "" {
+					target := byRoot[it.Redefines]
+					switch {
+					case target == nil:
+						in.errorf(it.Pos, "REDEFINES '%s': item redefinido não encontrado entre os itens de nível 01/77", it.Redefines)
+						sym.Base = offset
+						offset += sym.Total()
+					case sym.Total() > target.Total():
+						in.errorf(it.Pos, "'%s' é maior que o item redefinido '%s'", it.Name, it.Redefines)
+						sym.Base = target.Base
+					default:
+						sym.Base = target.Base
+					}
+				} else {
+					sym.Base = offset
+					offset += sym.Total()
+				}
+				if it.Name != "" {
+					byRoot[it.Name] = sym
+				}
+				if it.Name == "RETURN-CODE" && it.Pos.Line == 0 {
+					in.ReturnCode = sym
+				}
 			}
 		}
 	}
@@ -167,6 +200,23 @@ func (in *Info) buildData() {
 	in.DataSize = offset
 }
 
+func (in *Info) declares(name string) bool {
+	d := in.Program.Data
+	if d == nil {
+		return false
+	}
+	var walk func(items []*ast.DataItem) bool
+	walk = func(items []*ast.DataItem) bool {
+		for _, it := range items {
+			if it.Name == name || walk(it.Children) {
+				return true
+			}
+		}
+		return false
+	}
+	return walk(d.Working) || walk(d.Linkage)
+}
+
 func (in *Info) addItem(item *ast.DataItem, parent *Symbol) *Symbol {
 	sym := &Symbol{Name: item.Name, Item: item, Parent: parent, Occurs: item.Occurs}
 	if parent == nil {
@@ -178,9 +228,10 @@ func (in *Info) addItem(item *ast.DataItem, parent *Symbol) *Symbol {
 	in.Symbols = append(in.Symbols, sym)
 
 	switch item.Usage {
-	case "", "DISPLAY":
+	case "", "DISPLAY", "COMP", "COMP-3", "COMPUTATIONAL", "COMPUTATIONAL-3", "BINARY",
+		"COMP-5", "COMPUTATIONAL-5", "COMP-4", "COMPUTATIONAL-4", "PACKED-DECIMAL":
 	default:
-		in.errorf(item.Pos, "USAGE %s não suportado (apenas DISPLAY)", item.Usage)
+		in.errorf(item.Pos, "USAGE %s não suportado", item.Usage)
 	}
 
 	if item.Name != "" {
@@ -193,12 +244,39 @@ func (in *Info) addItem(item *ast.DataItem, parent *Symbol) *Symbol {
 	}
 	in.indexNames = append(in.indexNames, item.Indexes...)
 
-	rel := 0
+	rel, extent := 0, 0
 	for _, c := range item.Children {
 		cs := in.addItem(c, sym)
+		if c.Redefines != "" {
+			target := sym.child(c.Redefines)
+			if target == nil {
+				in.errorf(c.Pos, "REDEFINES '%s': item redefinido não encontrado no mesmo grupo", c.Redefines)
+			} else {
+				cs.Rel = target.Rel
+				if cs.Total() > target.Total() {
+					in.errorf(c.Pos, "'%s' é maior que o item redefinido '%s'", c.Name, c.Redefines)
+				}
+			}
+		} else {
+			cs.Rel = rel
+			rel += cs.Total()
+		}
 		sym.Children = append(sym.Children, cs)
-		cs.Rel = rel
-		rel += cs.Total()
+		if end := cs.Rel + cs.Total(); end > extent {
+			extent = end
+		}
+	}
+	rel = extent
+	for _, c := range item.Conds {
+		cs := &Symbol{Name: c.Name, Item: c, Parent: sym, Root: sym.Root, Cat: CatCond, CondOf: sym, Values: c.Values}
+		sym.Conds = append(sym.Conds, cs)
+		in.Symbols = append(in.Symbols, cs)
+		key := fmt.Sprintf("%p/%s", sym, c.Name)
+		if in.seen[key] {
+			in.errorf(c.Pos, "identificador '%s' declarado mais de uma vez no mesmo escopo", c.Name)
+		}
+		in.seen[key] = true
+		in.byName[c.Name] = append(in.byName[c.Name], cs)
 	}
 
 	switch {
@@ -235,6 +313,21 @@ func (in *Info) assignOffsets(sym *Symbol, parentOff int, strides []int) {
 	for _, c := range sym.Children {
 		in.assignOffsets(c, sym.Offset, sym.Strides)
 	}
+	for _, c := range sym.Conds {
+		c.Offset = sym.Offset
+		c.Strides = append([]int(nil), sym.Strides...)
+	}
+}
+
+func (s *Symbol) ChildByName(name string) *Symbol { return s.child(name) }
+
+func (s *Symbol) child(name string) *Symbol {
+	for _, c := range s.Children {
+		if c.Name == name {
+			return c
+		}
+	}
+	return nil
 }
 
 func (in *Info) checkValue(item *ast.DataItem, pic *Pic) {
