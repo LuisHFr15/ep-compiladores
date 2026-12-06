@@ -3,7 +3,7 @@
 	.align 2
 DATA:
 	.byte 32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
-	.byte 32,32,32,32,32,32,32,32,48,48,48,0
+	.byte 32,32,32,32,48,48,48,48,32,32,32,32,48,48,48,0
 	.align 2
 NC1:	.byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1
 	.align 2
@@ -71,13 +71,13 @@ main:
 	addiu $t1, $s0, 10
 	sw $t1, 20($t0)
 P0:
-	addiu $a1, $s0, 24
+	addiu $a1, $s0, 28
 	la $a0, NC1
 	li $a2, 3
 	li $a3, 0
 	jal rt_store
 F2:
-	addiu $a1, $s0, 24
+	addiu $a1, $s0, 28
 	la $a0, TN0
 	li $a2, 3
 	li $a3, 0
@@ -95,11 +95,11 @@ F3:
 	jal rt_f_open
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 F5:
-	addiu $a1, $s0, 24
+	addiu $a1, $s0, 28
 	la $a0, TN0
 	li $a2, 3
 	li $a3, 0
@@ -108,7 +108,7 @@ F5:
 	la $a1, TN0
 	la $a2, NC1
 	jal rt_add
-	addiu $a1, $s0, 24
+	addiu $a1, $s0, 28
 	la $a0, TN1
 	li $a2, 3
 	li $a3, 0
@@ -118,7 +118,7 @@ F4:
 	la $a0, S8
 	li $a1, 26
 	jal rt_print
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_print
 	jal rt_print_nl
@@ -129,13 +129,13 @@ F4:
 	jal rt_f_open
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, S9
 	li $a1, 20
 	jal rt_print
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_print
 	jal rt_print_nl
@@ -146,13 +146,13 @@ F4:
 	jal rt_f_open
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, S10
 	li $a1, 8
 	jal rt_print
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_print
 	jal rt_print_nl
@@ -163,13 +163,13 @@ F4:
 	jal rt_f_open
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, S11
 	li $a1, 16
 	jal rt_print
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_print
 	jal rt_print_nl
@@ -188,13 +188,13 @@ F4:
 	jal rt_f_write
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, S13
 	li $a1, 7
 	jal rt_print
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_print
 	jal rt_print_nl
@@ -202,13 +202,13 @@ F4:
 	jal rt_f_read
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, S14
 	li $a1, 16
 	jal rt_print
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_print
 	jal rt_print_nl
@@ -216,13 +216,13 @@ F4:
 	jal rt_f_close
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, S15
 	li $a1, 7
 	jal rt_print
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_print
 	jal rt_print_nl
@@ -230,13 +230,13 @@ F4:
 	jal rt_f_close
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, S16
 	li $a1, 15
 	jal rt_print
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_print
 	jal rt_print_nl
@@ -247,13 +247,13 @@ F4:
 	jal rt_f_open
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, S17
 	li $a1, 20
 	jal rt_print
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_print
 	jal rt_print_nl
@@ -272,14 +272,14 @@ F4:
 	jal rt_f_write
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, FCB0
 	jal rt_f_close
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, FCB0
@@ -289,7 +289,7 @@ F4:
 	jal rt_f_open
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, FCB0
@@ -298,13 +298,13 @@ F4:
 	jal rt_f_write
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, S19
 	li $a1, 16
 	jal rt_print
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_print
 	jal rt_print_nl
@@ -312,13 +312,13 @@ F4:
 	jal rt_f_read
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, S20
 	li $a1, 8
 	jal rt_print
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_print
 	la $a0, S21
@@ -332,13 +332,13 @@ F4:
 	jal rt_f_read
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, S22
 	li $a1, 8
 	jal rt_print
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_print
 	la $a0, S21
@@ -352,13 +352,13 @@ F4:
 	jal rt_f_read
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, S23
 	li $a1, 8
 	jal rt_print
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_print
 	jal rt_print_nl
@@ -366,13 +366,13 @@ F4:
 	jal rt_f_read
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, S24
 	li $a1, 8
 	jal rt_print
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_print
 	jal rt_print_nl
@@ -380,7 +380,7 @@ F4:
 	jal rt_f_close
 	la $t0, FCB0
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 20
+	addiu $a0, $s0, 24
 	li $a1, 2
 	jal rt_put_int
 	la $a0, FCB1
@@ -390,7 +390,7 @@ F4:
 	jal rt_f_open
 	la $t0, FCB1
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 22
+	addiu $a0, $s0, 26
 	li $a1, 2
 	jal rt_put_int
 	addiu $a0, $s0, 10
@@ -417,7 +417,7 @@ F4:
 	jal rt_f_write
 	la $t0, FCB1
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 22
+	addiu $a0, $s0, 26
 	li $a1, 2
 	jal rt_put_int
 	la $t0, FCB1
@@ -459,7 +459,7 @@ B28:
 	jal rt_f_write
 	la $t0, FCB1
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 22
+	addiu $a0, $s0, 26
 	li $a1, 2
 	jal rt_put_int
 	la $t0, FCB1
@@ -492,7 +492,7 @@ B34:
 	jal rt_f_write
 	la $t0, FCB1
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 22
+	addiu $a0, $s0, 26
 	li $a1, 2
 	jal rt_put_int
 	la $t0, FCB1
@@ -513,7 +513,7 @@ B38:
 	la $a0, S41
 	li $a1, 17
 	jal rt_print
-	addiu $a0, $s0, 22
+	addiu $a0, $s0, 26
 	li $a1, 2
 	jal rt_print
 	jal rt_print_nl
@@ -521,7 +521,7 @@ B38:
 	jal rt_f_close
 	la $t0, FCB1
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 22
+	addiu $a0, $s0, 26
 	li $a1, 2
 	jal rt_put_int
 	la $a0, FCB1
@@ -531,7 +531,7 @@ B38:
 	jal rt_f_open
 	la $t0, FCB1
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 22
+	addiu $a0, $s0, 26
 	li $a1, 2
 	jal rt_put_int
 	addiu $a0, $s0, 10
@@ -547,7 +547,7 @@ B38:
 	jal rt_f_readkey
 	la $t0, FCB1
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 22
+	addiu $a0, $s0, 26
 	li $a1, 2
 	jal rt_put_int
 	la $t0, FCB1
@@ -568,7 +568,7 @@ B43:
 	la $a0, S47
 	li $a1, 12
 	jal rt_print
-	addiu $a0, $s0, 22
+	addiu $a0, $s0, 26
 	li $a1, 2
 	jal rt_print
 	jal rt_print_nl
@@ -585,7 +585,7 @@ B43:
 	jal rt_f_readkey
 	la $t0, FCB1
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 22
+	addiu $a0, $s0, 26
 	li $a1, 2
 	jal rt_put_int
 	la $t0, FCB1
@@ -640,7 +640,7 @@ B48:
 	jal rt_f_write
 	la $t0, FCB1
 	lw $a2, 8($t0)
-	addiu $a0, $s0, 22
+	addiu $a0, $s0, 26
 	li $a1, 2
 	jal rt_put_int
 	jal rt_f_closeall
@@ -1011,6 +1011,90 @@ rrv_l:
 rrv_e:
         jr   $ra
 
+# rt_unstr_next() -> v0 = ponteiro do proximo campo (0 se acabou), v1 = tamanho
+# estado em RT_UNS: 0 origem, 4 tamanho, 8 posicao, 12 qtd delimitadores, 16.. (ponteiro, tamanho, todos) x4, 64 campos
+        .data
+        .align 2
+RT_UNS:   .space 68
+        .text
+rt_unstr_next:
+        la   $t9, RT_UNS
+        lw   $t0, 8($t9)
+        lw   $t1, 4($t9)
+        lw   $t2, 0($t9)
+        bge  $t0, $t1, rus_none
+        move $t3, $t0
+rus_i:
+        bge  $t3, $t1, rus_end
+        lw   $t4, 12($t9)
+        li   $t5, 0
+rus_d:
+        bge  $t5, $t4, rus_n
+        mul  $t6, $t5, 12
+        addu $t6, $t9, $t6
+        lw   $t7, 16($t6)
+        lw   $t8, 20($t6)
+        addu $a0, $t3, $t8
+        bgt  $a0, $t1, rus_nd
+        li   $a1, 0
+rus_c:
+        bge  $a1, $t8, rus_f
+        addu $a2, $t2, $t3
+        addu $a2, $a2, $a1
+        lbu  $a2, 0($a2)
+        addu $a3, $t7, $a1
+        lbu  $a3, 0($a3)
+        bne  $a2, $a3, rus_nd
+        addiu $a1, $a1, 1
+        j    rus_c
+rus_f:
+        addu $v0, $t2, $t0
+        subu $v1, $t3, $t0
+        addu $a0, $t3, $t8
+        lw   $a1, 24($t6)
+        beqz $a1, rus_s
+rus_a:
+        addu $a2, $a0, $t8
+        bgt  $a2, $t1, rus_s
+        li   $a1, 0
+rus_ac:
+        bge  $a1, $t8, rus_ay
+        addu $a2, $t2, $a0
+        addu $a2, $a2, $a1
+        lbu  $a2, 0($a2)
+        addu $a3, $t7, $a1
+        lbu  $a3, 0($a3)
+        bne  $a2, $a3, rus_s
+        addiu $a1, $a1, 1
+        j    rus_ac
+rus_ay:
+        addu $a0, $a0, $t8
+        j    rus_a
+rus_s:
+        sw   $a0, 8($t9)
+        lw   $a1, 64($t9)
+        addiu $a1, $a1, 1
+        sw   $a1, 64($t9)
+        jr   $ra
+rus_nd:
+        addiu $t5, $t5, 1
+        j    rus_d
+rus_n:
+        addiu $t3, $t3, 1
+        j    rus_i
+rus_end:
+        addu $v0, $t2, $t0
+        subu $v1, $t1, $t0
+        sw   $t1, 8($t9)
+        lw   $a1, 64($t9)
+        addiu $a1, $a1, 1
+        sw   $a1, 64($t9)
+        jr   $ra
+rus_none:
+        li   $v0, 0
+        li   $v1, 0
+        jr   $ra
+
 # ===== num =====
 # Num: byte 0 = sinal (0 +, 1 -), byte 1 = escala, bytes 4..43 = 40 digitos (indice 39 = menos significativo)
         .data
@@ -1018,6 +1102,7 @@ rrv_e:
 RT_SA:    .space 44
 RT_SB:    .space 44
 RT_SC:    .space 44
+RT_RND:   .space 44
 RT_SD:    .space 44
 RT_PROD:  .space 320
 RT_DVD:   .space 84
@@ -1806,6 +1891,46 @@ rld_n:
 
 # rt_store(a0=num, a1=addr, a2=size, a3=flags: bit9 nao grava em overflow, bit8 sinal, byte0 escala) -> v0 = overflow
 rt_store:
+        andi $t9, $a3, 2048
+        beqz $t9, rst_nr
+        lbu  $t0, 1($a0)
+        andi $t1, $a3, 255
+        subu $t2, $t0, $t1
+        blez $t2, rst_nr
+        la   $t8, RT_RND
+        li   $t3, 0
+rst_cp:
+        li   $t4, 44
+        bge  $t3, $t4, rst_cd
+        addu $t5, $a0, $t3
+        lbu  $t6, 0($t5)
+        addu $t5, $t8, $t3
+        sb   $t6, 0($t5)
+        addiu $t3, $t3, 1
+        j    rst_cp
+rst_cd:
+        move $a0, $t8
+        li   $t4, 40
+        subu $t3, $t4, $t2
+        bltz $t3, rst_nr
+        addu $t5, $a0, $t3
+        lbu  $t6, 4($t5)
+        li   $t7, 5
+        blt  $t6, $t7, rst_nr
+        addiu $t3, $t3, -1
+rst_inc:
+        bltz $t3, rst_nr
+        addu $t5, $a0, $t3
+        lbu  $t6, 4($t5)
+        addiu $t6, $t6, 1
+        li   $t7, 10
+        blt  $t6, $t7, rst_stc
+        sb   $zero, 4($t5)
+        addiu $t3, $t3, -1
+        j    rst_inc
+rst_stc:
+        sb   $t6, 4($t5)
+rst_nr:
         lbu  $t0, 1($a0)
         andi $t1, $a3, 255
         subu $t2, $t0, $t1

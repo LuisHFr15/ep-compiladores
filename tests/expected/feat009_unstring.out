@@ -1,0 +1,13 @@
+[AB   ][CD   ][EF   ]
+[AB   ][     ][EF   ]
+[AB   ][EF   ][#####]
+[AB   ][CD   ][     ]
+[ABCDE][K    ][#####]
+NUM: 012 345
+[A    ][B    ][C    ]
+[X    ][Y    ][Z    ]
+CAMPOS: 03
+[AB   ][CD   ][EF   ]
+[AB   ][#####][#####]
+[     ][AB   ][#####]
+[AB   ][CD   ][EF   ]
