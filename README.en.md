@@ -185,6 +185,7 @@ Validation programs live in `tests/input_programs/`: 7 `.cbl` programs from the 
 | `scripts/run-error-tests.sh` | Checks the inserted lexical errors (`tests/error_programs/`), the semantic errors (`tests/semantic_programs/`) and the rejection of the programs in `tests/rejected.txt`. |
 | `scripts/gen-reference.sh` | Regenerates `tests/expected/` with `cobc`, including the runtime-error cases in `tests/runtime_errors.txt` (output + error message + exit code). |
 | `scripts/scan-fontes.sh [-v]` | Compiles every source in `tests/codigo_fonte_cobol/` and lists the ones that pass; exits 1 if a program in `tests/fontes_alvo.txt` fails. |
+| `scripts/fuzz-fontes.py N PROGRAM...` | Differential fuzz: N random inputs per program, `cobc` × MARS; one output must be a prefix of the other. |
 | `scripts/smoke-fontes.sh [-v] [program]` | Runs each target source on `cobc` and on MARS (same input, own work folder) and compares output and exit code. Inputs in `tests/smoke/`. |
 
 Current result: **21/21** programs with output identical to GnuCOBOL (5 of them abort with the same message and exit code); **7/7** programs with lexical errors detected; **14/14** expected rejections; **2/2** accepted programs (free text and `COPY REPLACING`); **74 of 83** COBOL Dicas sources compile (the other 9: SQL/CICS, screen I/O, empty file and defects `cobc` also rejects); the smoke test runs 63 of them on both sides with no hangs, and the 4 remaining differences are ncurses and a time written to a file.

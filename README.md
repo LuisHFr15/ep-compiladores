@@ -183,6 +183,7 @@ Os programas de validação estão em `tests/input_programs/` (7 `.cbl` do repos
 | `scripts/run-error-tests.sh` | Confere os erros léxicos inseridos (`tests/error_programs/`), os erros semânticos (`tests/semantic_programs/`) e a rejeição dos programas de `tests/rejected.txt`. |
 | `scripts/gen-reference.sh` | Regenera `tests/expected/` com o `cobc`, inclusive os casos de erro de execução de `tests/runtime_errors.txt` (saída + mensagem de erro + código). |
 | `scripts/scan-fontes.sh [-v]` | Compila todos os fontes de `tests/codigo_fonte_cobol/` e lista quais passam; sai com 1 se um programa de `tests/fontes_alvo.txt` falhar. |
+| `scripts/fuzz-fontes.py N PROGRAMA...` | Fuzz diferencial: N entradas aleatórias por programa, `cobc` × MARS; a saída de um deve ser prefixo da do outro. |
 | `scripts/smoke-fontes.sh [-v] [programa]` | Roda cada fonte-alvo no `cobc` e no MARS (mesma entrada, pasta de trabalho própria) e compara saída e código de saída. Entradas em `tests/smoke/`. |
 
 Resultado atual: **21/21** programas com saída idêntica à do GnuCOBOL (5 deles abortam com a mesma mensagem e código de saída); **7/7** programas com erros léxicos detectados; **14/14** rejeições esperadas; **2/2** programas aceitos (texto livre e `COPY REPLACING`); **74 de 83** fontes do COBOL Dicas compilam (as outras 9: SQL/CICS, tela, arquivo vazio e defeitos que o próprio `cobc` rejeita); o smoke executa 63 dos fontes nos dois lados sem travamentos, e as 4 diferenças restantes são ncurses e uma hora gravada em arquivo.

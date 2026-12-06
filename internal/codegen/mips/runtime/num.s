@@ -764,6 +764,7 @@ rld_s:
         addiu $t0, $t0, 4
         li   $t1, 0
         li   $t6, 0
+        li   $t7, 0
 rld_l:
         bge  $t1, $a2, rld_n
         addu $t2, $a1, $t1
@@ -777,12 +778,10 @@ rld_l:
         addiu $t3, $t3, -64
         li   $t6, 1
 rld_d:
-        addiu $t3, $t3, -48
-        bltz $t3, rld_z
+        andi $t3, $t3, 15
         li   $t5, 9
         ble  $t3, $t5, rld_w
-rld_z:
-        li   $t3, 0
+        li   $t7, 1
 rld_w:
         addu $t2, $t0, $t1
         sb   $t3, 0($t2)
@@ -790,6 +789,22 @@ rld_w:
         j    rld_l
 rld_n:
         sb   $t6, 0($a0)
+        beqz $t7, rld_x
+        li   $t1, 39
+        li   $t2, 0
+rld_nl:
+        bltz $t1, rld_x
+        addu $t3, $a0, $t1
+        lbu  $t4, 4($t3)
+        addu $t4, $t4, $t2
+        li   $t5, 10
+        div  $t4, $t5
+        mflo $t2
+        mfhi $t4
+        sb   $t4, 4($t3)
+        addiu $t1, $t1, -1
+        j    rld_nl
+rld_x:
         jr   $ra
 
 # rt_store(a0=num, a1=addr, a2=size, a3=flags: bit9 nao grava em overflow, bit8 sinal, byte0 escala) -> v0 = overflow
