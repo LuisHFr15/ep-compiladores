@@ -182,7 +182,9 @@ Validation programs live in `tests/input_programs/`: 7 `.cbl` programs from the 
 | `scripts/run-mips-tests.sh [program]` | Compiles each program in `tests/programs.txt`, runs it on MARS and compares the output (and generated files) with `tests/expected/`. The `.asm` files go to `tests/asm/`. |
 | `scripts/run-tests.sh` | Runs the compiler on each program and writes the report to `tests/outputs/`. |
 | `scripts/run-error-tests.sh` | Checks the inserted lexical errors (`tests/error_programs/`), the semantic errors (`tests/semantic_programs/`) and the rejection of the programs in `tests/rejected.txt`. |
-| `scripts/gen-reference.sh` | Regenerates `tests/expected/` with `cobc`. |
+| `scripts/gen-reference.sh` | Regenerates `tests/expected/` with `cobc`, including the runtime-error cases in `tests/runtime_errors.txt` (output + error message + exit code). |
+| `scripts/scan-fontes.sh [-v]` | Compiles every source in `tests/codigo_fonte_cobol/` and lists the ones that pass; exits 1 if a program in `tests/fontes_alvo.txt` fails. |
+| `scripts/smoke-fontes.sh [-v] [program]` | Runs each target source on `cobc` and on MARS (same input, own work folder) and compares output and exit code. Inputs in `tests/smoke/`. |
 
 Current result: **7/7** programs with output identical to GnuCOBOL; **7/7** programs with lexical errors detected; **11/11** expected rejections; **2/2** accepted programs (free text and `COPY REPLACING`).
 
@@ -195,7 +197,8 @@ Current result: **7/7** programs with output identical to GnuCOBOL; **7/7** prog
 - The indexed file is simulated (up to 256 records) in its own format, not ISAM-compatible.
 - After an expanded `COPY`, line numbers in diagnostics are shifted.
 - `COPY ... REPLACING` accepts `==pseudo-text==` and words; `LEADING`/`TRAILING`, literal operands and quoted copybook names are not supported.
-- MARS blocks a file name after a failed read `OPEN`; the runtime works around it by prefixing `./` to the path.
+- MARS leaves a descriptor stuck (and blocks the name) when an `OPEN` fails; the runtime closes the stuck descriptor right after the failure.
+- A file error without `FILE STATUS` ends the program like GnuCOBOL (`libcob: error: ... (status = NN) for file X`, exit 1); MARS has a single output stream, so the message goes to standard output.
 
 ---
 

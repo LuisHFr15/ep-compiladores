@@ -180,7 +180,9 @@ Os programas de validação estão em `tests/input_programs/`: 7 programas `.cbl
 | `scripts/run-mips-tests.sh [programa]` | Compila cada programa de `tests/programs.txt`, roda no MARS e compara a saída (e os arquivos gerados) com `tests/expected/`. Os `.asm` ficam em `tests/asm/`. |
 | `scripts/run-tests.sh` | Roda o compilador em cada programa e grava o relatório em `tests/outputs/`. |
 | `scripts/run-error-tests.sh` | Confere os erros léxicos inseridos (`tests/error_programs/`), os erros semânticos (`tests/semantic_programs/`) e a rejeição dos programas de `tests/rejected.txt`. |
-| `scripts/gen-reference.sh` | Regenera `tests/expected/` com o `cobc`. |
+| `scripts/gen-reference.sh` | Regenera `tests/expected/` com o `cobc`, inclusive os casos de erro de execução de `tests/runtime_errors.txt` (saída + mensagem de erro + código). |
+| `scripts/scan-fontes.sh [-v]` | Compila todos os fontes de `tests/codigo_fonte_cobol/` e lista quais passam; sai com 1 se um programa de `tests/fontes_alvo.txt` falhar. |
+| `scripts/smoke-fontes.sh [-v] [programa]` | Roda cada fonte-alvo no `cobc` e no MARS (mesma entrada, pasta de trabalho própria) e compara saída e código de saída. Entradas em `tests/smoke/`. |
 
 Resultado atual: **7/7** programas com saída idêntica à do GnuCOBOL; **7/7** programas com erros léxicos detectados; **11/11** rejeições esperadas; **2/2** programas aceitos (texto livre e `COPY REPLACING`).
 
@@ -201,7 +203,8 @@ Resultado atual: **7/7** programas com saída idêntica à do GnuCOBOL; **7/7** 
 - O arquivo indexado é simulado (até 256 registros) e tem formato próprio, não compatível com ISAM.
 - Depois de um `COPY` expandido, a numeração das linhas nos diagnósticos fica deslocada.
 - `COPY ... REPLACING` aceita `==pseudo-texto==` e palavras; `LEADING`/`TRAILING`, literais como operando e nome de copybook entre aspas não são suportados.
-- O MARS bloqueia um nome de arquivo depois de um `OPEN` de leitura que falha; o runtime contorna prefixando `./` ao caminho.
+- O MARS deixa um descritor preso (e bloqueia o nome) quando um `OPEN` falha; o runtime fecha o descritor preso logo depois da falha.
+- Erro de arquivo sem `FILE STATUS` encerra o programa como o GnuCOBOL (`libcob: error: ... (status = NN) for file X`, saída 1); o MARS só tem uma saída, então a mensagem vai para a saída padrão.
 
 ---
 
