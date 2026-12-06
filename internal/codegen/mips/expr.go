@@ -190,6 +190,8 @@ func (g *gen) evalNum(e ast.Expr) string {
 			n = sym.Total()
 		}
 		return g.numConst(strconv.Itoa(n))
+	case *ast.FuncCall:
+		return g.numFunc(e)
 	case *ast.Neg:
 		x := g.evalNum(e.X)
 		t := g.newTmp()
@@ -219,6 +221,99 @@ func (g *gen) evalNum(e ast.Expr) string {
 	}
 	g.errf(e.Position(), "expressão não numérica em contexto aritmético")
 	return g.numConst("0")
+}
+
+func (g *gen) numFunc(e *ast.FuncCall) string {
+	t := g.newTmp()
+	switch e.Name {
+	case "MOD":
+		if len(e.Args) != 2 {
+			g.errf(e.Pos, "FUNCTION MOD exige 2 argumentos")
+			return g.numConst("0")
+		}
+		a := g.evalNum(e.Args[0])
+		b := g.evalNum(e.Args[1])
+		q := g.newTmp()
+		g.ins("li $a3, 0")
+		g.op3Keep("rt_div", q, a, b)
+		g.ins("or $s2, $s2, $v0")
+		m := g.newTmp()
+		g.op3("rt_mul", m, q, b)
+		g.op3("rt_sub", t, a, m)
+		done := g.newLabel("M")
+		g.ins("la $a0, %s", t)
+		g.call("rt_iszero")
+		g.ins("bnez $v0, %s", done)
+		g.ins("la $t9, %s", t)
+		g.ins("lbu $t0, 0($t9)")
+		g.ins("la $t9, %s", b)
+		g.ins("lbu $t1, 0($t9)")
+		g.ins("beq $t0, $t1, %s", done)
+		r2 := g.newTmp()
+		g.op3("rt_add", r2, t, b)
+		g.ins("la $a0, %s", t)
+		g.ins("la $a1, %s", r2)
+		g.call("rt_copy")
+		g.label(done)
+	case "INTEGER":
+		if len(e.Args) != 1 {
+			g.errf(e.Pos, "FUNCTION INTEGER exige 1 argumento")
+			return g.numConst("0")
+		}
+		x := g.evalNum(e.Args[0])
+		one := g.numConst("1")
+		g.ins("li $a3, 0")
+		g.op3Keep("rt_div", t, x, one)
+		done := g.newLabel("M")
+		g.ins("la $a0, %s", x)
+		g.ins("la $a1, %s", t)
+		g.call("rt_cmp")
+		g.ins("bgez $v0, %s", done)
+		r2 := g.newTmp()
+		g.op3("rt_sub", r2, t, one)
+		g.ins("la $a0, %s", t)
+		g.ins("la $a1, %s", r2)
+		g.call("rt_copy")
+		g.label(done)
+	case "ORD":
+		if len(e.Args) != 1 {
+			g.errf(e.Pos, "FUNCTION ORD exige 1 argumento")
+			return g.numConst("0")
+		}
+		s := g.strOf(e.Args[0])
+		g.loadStr("$t9", s)
+		g.ins("lbu $a1, 0($t9)")
+		g.ins("addiu $a1, $a1, 1")
+		g.ins("la $a0, %s", t)
+		g.ins("li $a2, 0")
+		g.call("rt_num_from_int")
+	case "LENGTH":
+		if len(e.Args) != 1 {
+			g.errf(e.Pos, "FUNCTION LENGTH exige 1 argumento")
+			return g.numConst("0")
+		}
+		return g.numConst(strconv.Itoa(g.strOf(e.Args[0]).size))
+	case "INTEGER-OF-DATE":
+		if len(e.Args) != 1 {
+			g.errf(e.Pos, "FUNCTION INTEGER-OF-DATE exige 1 argumento")
+			return g.numConst("0")
+		}
+		x := g.evalNum(e.Args[0])
+		g.ins("la $a0, %s", x)
+		g.call("rt_num_to_int")
+		g.ins("move $a0, $v0")
+		g.call("rt_int_of_date")
+		g.ins("move $a1, $v0")
+		g.ins("la $a0, %s", t)
+		g.ins("li $a2, 0")
+		g.call("rt_num_from_int")
+	case "RANDOM":
+		g.ins("la $a0, %s", t)
+		g.call("rt_random")
+	default:
+		g.errf(e.Pos, "função '%s' não suportada", e.Name)
+	}
+	return t
 }
 
 func (g *gen) op3Keep(fn, dst, a, b string) {
@@ -292,6 +387,8 @@ func (g *gen) cond(c ast.Cond, tl, fl string) {
 		g.cond(c.X, fl, tl)
 	case *ast.ClassCond:
 		g.classCond(c, tl, fl)
+	case *ast.CondName:
+		g.condName(c, tl, fl)
 	case *ast.Rel:
 		g.rel(c)
 		switch c.Op {
@@ -310,6 +407,48 @@ func (g *gen) cond(c ast.Cond, tl, fl string) {
 		}
 		g.ins("j %s", fl)
 	}
+}
+
+func valueExpr(pos ast.Pos, v *ast.Value) ast.Expr {
+	switch v.Kind {
+	case ast.ValueNumber:
+		return &ast.NumLit{Pos: pos, Text: v.Text}
+	case ast.ValueFigurative:
+		return &ast.Figurative{Pos: pos, Kind: v.Text}
+	}
+	return &ast.StrLit{Pos: pos, Value: v.Text}
+}
+
+func (g *gen) parentRef(cond *ast.Ref, sym *semantic.Symbol) *ast.Ref {
+	ref := &ast.Ref{Pos: cond.Pos, Name: sym.CondOf.Name, Subs: cond.Subs}
+	g.info.Refs[ref] = sym.CondOf
+	return ref
+}
+
+func (g *gen) condName(c *ast.CondName, tl, fl string) {
+	sym := g.symOf(c.Ref)
+	if sym == nil || sym.CondOf == nil {
+		return
+	}
+	var chain ast.Cond
+	add := func(x ast.Cond) {
+		if chain == nil {
+			chain = x
+			return
+		}
+		chain = &ast.Or{Pos: c.Pos, L: chain, R: x}
+	}
+	for _, r := range sym.Values {
+		parent := g.parentRef(c.Ref, sym)
+		if r.To == nil {
+			add(&ast.Rel{Pos: c.Pos, L: parent, Op: "=", R: valueExpr(c.Pos, r.From)})
+			continue
+		}
+		add(&ast.And{Pos: c.Pos,
+			L: &ast.Rel{Pos: c.Pos, L: parent, Op: ">=", R: valueExpr(c.Pos, r.From)},
+			R: &ast.Rel{Pos: c.Pos, L: g.parentRef(c.Ref, sym), Op: "<=", R: valueExpr(c.Pos, r.To)}})
+	}
+	g.cond(chain, tl, fl)
 }
 
 func (g *gen) classCond(c *ast.ClassCond, tl, fl string) {

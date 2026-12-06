@@ -2,6 +2,7 @@ package mips
 
 import (
 	"ep-compiladores/internal/ast"
+	"ep-compiladores/internal/semantic"
 )
 
 func (g *gen) search(s *ast.Search) {
@@ -12,6 +13,12 @@ func (g *gen) search(s *ast.Search) {
 	idx := g.info.ByName(tsym.Item.Indexes[0])
 	loop, atEnd, end := g.newLabel("Q"), g.newLabel("Q"), g.newLabel("Q")
 
+	if s.All {
+		g.addrReg("$a0", idx.Addr())
+		g.ins("li $a1, 9")
+		g.ins("li $a2, 1")
+		g.call("rt_put_int")
+	}
 	g.label(loop)
 	g.addrReg("$a0", idx.Addr())
 	g.ins("li $a1, 9")
@@ -134,4 +141,78 @@ func (g *gen) inspect(s *ast.Inspect) {
 	if c := s.Convert; c != nil {
 		g.insCall(s, insConvert, c.From, c.To, c.Region)
 	}
+}
+
+func (g *gen) unstring(s *ast.Unstring) {
+	g.tmp = 0
+	src := g.strOf(s.Src)
+	g.loadStr("$a0", src)
+	g.ins("la $t9, RT_UNS")
+	g.ins("sw $a0, 0($t9)")
+	g.ins("li $t0, %d", src.size)
+	g.ins("sw $t0, 4($t9)")
+	g.ins("sw $zero, 8($t9)")
+	g.ins("sw $zero, 64($t9)")
+	g.ins("li $t0, %d", len(s.Delims))
+	g.ins("sw $t0, 12($t9)")
+	for k, d := range s.Delims {
+		g.tmp = 0
+		ds := g.strOf(d.Value)
+		g.loadStr("$a0", ds)
+		g.ins("la $t9, RT_UNS")
+		g.ins("sw $a0, %d($t9)", 16+12*k)
+		g.ins("li $t0, %d", ds.size)
+		g.ins("sw $t0, %d($t9)", 20+12*k)
+		all := 0
+		if d.All {
+			all = 1
+		}
+		g.ins("li $t0, %d", all)
+		g.ins("sw $t0, %d($t9)", 24+12*k)
+	}
+	end := g.newLabel("U")
+	for _, t := range s.Into {
+		g.tmp = 0
+		sym := g.symOf(t)
+		if sym == nil {
+			continue
+		}
+		g.call("rt_unstr_next")
+		g.ins("beqz $v0, %s", end)
+		g.ins("move $s3, $v0")
+		g.ins("move $s4, $v1")
+		g.moveFromPtr(t, sym)
+	}
+	g.label(end)
+	if s.Tally != nil {
+		g.tmp = 0
+		n := g.newTmp()
+		g.ins("la $t9, RT_UNS")
+		g.ins("lw $a1, 64($t9)")
+		g.ins("la $a0, %s", n)
+		g.ins("li $a2, 0")
+		g.call("rt_num_from_int")
+		cur := g.evalNum(s.Tally)
+		sum := g.newTmp()
+		g.op3("rt_add", sum, cur, n)
+		g.storeNum(sum, s.Tally, 0)
+	}
+}
+
+func (g *gen) moveFromPtr(t *ast.Ref, sym *semantic.Symbol) {
+	if sym.Cat == semantic.CatNumeric && t.Start == nil {
+		n := g.newTmp()
+		g.ins("la $a0, %s", n)
+		g.ins("move $a1, $s3")
+		g.ins("move $a2, $s4")
+		g.ins("li $a3, %d", g.commaFlag())
+		g.call("rt_load_alnum")
+		g.storeNum(n, t, 0)
+		return
+	}
+	g.addrOf("$a0", t)
+	g.ins("li $a1, %d", g.refSize(t))
+	g.ins("move $a2, $s3")
+	g.ins("move $a3, $s4")
+	g.call("rt_move_alnum")
 }

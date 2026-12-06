@@ -17,9 +17,9 @@ var routineGroup = map[string]string{
 	"rt_load": "num", "rt_store": "num", "rt_add": "num", "rt_sub": "num", "rt_mul": "num",
 	"rt_div": "num", "rt_pow": "num", "rt_cmp": "num", "rt_neg": "num", "rt_num_to_int": "num",
 	"rt_num_from_int": "num", "rt_accept_num": "num", "rt_copy": "num", "rt_get_int": "num",
-	"rt_put_int": "num", "rt_load_alnum": "num", "rt_inspect": "inspect",
+	"rt_put_int": "num", "rt_load_alnum": "num", "rt_inspect": "inspect", "rt_unstr_next": "str",
 	"rt_f_open": "file", "rt_f_close": "file", "rt_f_read": "file", "rt_f_readkey": "file", "rt_f_write": "file", "rt_f_start": "file",
-	"rt_f_check": "file", "rt_f_closeall": "file",
+	"rt_f_check": "file", "rt_f_closeall": "file", "rt_clock": "clock", "rt_clock_put": "clock", "rt_int_of_date": "clock", "rt_random": "clock", "rt_iszero": "num",
 	"rt_edit": "edit",
 }
 
@@ -35,6 +35,7 @@ type gen struct {
 	maxTmp int
 	errs   []string
 
+	tz       int
 	inArith  bool
 	curLabel int
 	loops    []loopCtx
@@ -42,9 +43,10 @@ type gen struct {
 
 type loopCtx struct{ done, cycle string }
 
-func Generate(info *semantic.Info) (string, error) {
+func Generate(info *semantic.Info, tzOffset int) (string, error) {
 	g := &gen{
 		info: info,
+		tz:   tzOffset,
 		lits: map[string]string{},
 		nums: map[string]string{},
 		need: map[string]bool{"core": true},
@@ -111,6 +113,15 @@ func (g *gen) stopRun() {
 	if g.hasFiles() {
 		g.call("rt_f_closeall")
 	}
+	if g.info.UsesReturn && g.info.ReturnCode != nil {
+		g.addrReg("$a0", g.info.ReturnCode.Addr())
+		g.ins("li $a1, 4")
+		g.call("rt_get_int")
+		g.ins("move $a0, $v0")
+		g.ins("li $v0, 17")
+		g.ins("syscall")
+		return
+	}
 	g.ins("li $v0, 10")
 	g.ins("syscall")
 }
@@ -153,6 +164,9 @@ func (g *gen) assemble() string {
 		fmt.Fprintf(&b, "TN%d:\t.space 44\n", i)
 	}
 	b.WriteString(files)
+	if g.need["clock"] {
+		fmt.Fprintf(&b, "\t.align 2\nRT_TZ:\t.word %d\n", g.tz)
+	}
 	b.WriteString("\n\t.text\n\t.globl main\n")
 	b.WriteString(g.text.String())
 	b.WriteString("\n")
@@ -163,6 +177,9 @@ func (g *gen) assemble() string {
 	if need["file"] {
 		need["num"] = true
 		need["str"] = true
+	}
+	if need["clock"] {
+		need["num"] = true
 	}
 	b.WriteString(runtimeText(need))
 	return b.String()

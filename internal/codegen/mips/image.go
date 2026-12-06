@@ -39,6 +39,9 @@ func (g *gen) dataImage() string {
 }
 
 func (g *gen) initSym(img []byte, s *semantic.Symbol, base int) {
+	if s.Item != nil && s.Item.Redefines != "" {
+		return
+	}
 	n := s.Occurs
 	if n < 1 {
 		n = 1

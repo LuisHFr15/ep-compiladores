@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"ep-compiladores/internal/codegen/mips"
 	"ep-compiladores/internal/diagnostic"
@@ -93,7 +94,8 @@ func main() {
 		os.Exit(1)
 	}
 
-	asm, err := mips.Generate(info)
+	_, tz := time.Now().Zone()
+	asm, err := mips.Generate(info, tz)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "erro:", locateText(exp, err.Error()))
 		os.Exit(1)

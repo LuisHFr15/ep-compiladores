@@ -5,6 +5,7 @@
 RT_SA:    .space 44
 RT_SB:    .space 44
 RT_SC:    .space 44
+RT_RND:   .space 44
 RT_SD:    .space 44
 RT_PROD:  .space 320
 RT_DVD:   .space 84
@@ -793,6 +794,46 @@ rld_n:
 
 # rt_store(a0=num, a1=addr, a2=size, a3=flags: bit9 nao grava em overflow, bit8 sinal, byte0 escala) -> v0 = overflow
 rt_store:
+        andi $t9, $a3, 2048
+        beqz $t9, rst_nr
+        lbu  $t0, 1($a0)
+        andi $t1, $a3, 255
+        subu $t2, $t0, $t1
+        blez $t2, rst_nr
+        la   $t8, RT_RND
+        li   $t3, 0
+rst_cp:
+        li   $t4, 44
+        bge  $t3, $t4, rst_cd
+        addu $t5, $a0, $t3
+        lbu  $t6, 0($t5)
+        addu $t5, $t8, $t3
+        sb   $t6, 0($t5)
+        addiu $t3, $t3, 1
+        j    rst_cp
+rst_cd:
+        move $a0, $t8
+        li   $t4, 40
+        subu $t3, $t4, $t2
+        bltz $t3, rst_nr
+        addu $t5, $a0, $t3
+        lbu  $t6, 4($t5)
+        li   $t7, 5
+        blt  $t6, $t7, rst_nr
+        addiu $t3, $t3, -1
+rst_inc:
+        bltz $t3, rst_nr
+        addu $t5, $a0, $t3
+        lbu  $t6, 4($t5)
+        addiu $t6, $t6, 1
+        li   $t7, 10
+        blt  $t6, $t7, rst_stc
+        sb   $zero, 4($t5)
+        addiu $t3, $t3, -1
+        j    rst_inc
+rst_stc:
+        sb   $t6, 4($t5)
+rst_nr:
         lbu  $t0, 1($a0)
         andi $t1, $a3, 255
         subu $t2, $t0, $t1
