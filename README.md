@@ -199,9 +199,8 @@ Resultado atual: **7/7** programas com saída idêntica à do GnuCOBOL; **7/7** 
 ## Limitações
 
 - `**` só com expoente inteiro.
-- `PERFORM n TIMES`, `CALL`, `REDEFINES`, `COMP`/`COMP-3` e `SCREEN SECTION` não são suportados e geram erro claro.
+- `CALL`, `REDEFINES`, `COMP`/`COMP-3` e `SCREEN SECTION` não são suportados e geram erro claro.
 - O arquivo indexado é simulado (até 256 registros) e tem formato próprio, não compatível com ISAM.
-- Depois de um `COPY` expandido, a numeração das linhas nos diagnósticos fica deslocada.
 - `COPY ... REPLACING` aceita `==pseudo-texto==` e palavras; `LEADING`/`TRAILING`, literais como operando e nome de copybook entre aspas não são suportados.
 - O MARS deixa um descritor preso (e bloqueia o nome) quando um `OPEN` falha; o runtime fecha o descritor preso logo depois da falha.
 - Erro de arquivo sem `FILE STATUS` encerra o programa como o GnuCOBOL (`libcob: error: ... (status = NN) for file X`, saída 1); o MARS só tem uma saída, então a mensagem vai para a saída padrão.
