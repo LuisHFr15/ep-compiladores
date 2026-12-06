@@ -57,7 +57,7 @@ func (g *gen) fileData() (string, []string) {
 		if fi.Assign == nil {
 			plain = g.cstrLabel(fi.Select.Assign)
 		}
-		fmt.Fprintf(&b, "\t.align 2\n%s:\t.word -1, 0, 0, %d, %d, 0, %d, %d, %s, 0, 0, 0\n\t.word 0, %s, 0, %s\n\t.space 128\n",
+		fmt.Fprintf(&b, "\t.align 2\n%s:\t.word -1, 0, 0, %d, %d, 0, %d, %d, %s, 0, 0, 0\n\t.word 0, %s, 0, %s\n\t.space 256\n",
 			g.fcb(fi), orgCode(fi), fi.RecSize, keyOff, keyLen, tbl, plain, g.cstrLabel(fi.Select.Name))
 		if fi.Org == "INDEXED" {
 			fmt.Fprintf(&b, "%sTBL%d:\t.space %d\n", g.pfx, fi.Index, tableSlots*fi.RecSize)

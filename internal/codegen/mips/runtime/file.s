@@ -2,12 +2,41 @@
 # FCB: 0 fd, 4 modo (0 fechado,1 input,2 output,3 i-o,4 extend), 8 status, 12 org (1 seq,2 linha,3 indexado),
 #      16 tam registro, 20 area do registro, 24 deslocamento da chave, 28 tam da chave, 32 tabela,
 #      36 qtd, 40 posicao atual, 44 sujo, 48 livre, 52 nome do arquivo (texto),
-#      56 chegou ao fim (proximo READ da 46), 60 nome do SELECT (texto), 64 caminho (128 bytes)
+#      56 chegou ao fim (proximo READ da 46), 60 nome do SELECT (texto), 64 caminho (256 bytes)
         .data
         .align 2
 RT_F1:  .space 8
 RT_FNL: .byte 10
+RT_DDIR: .space 256
         .text
+
+# rt_args(a0=argc, a1=argv): o primeiro argumento do MARS (pa <pasta>) e a pasta dos arquivos de dados
+rt_args:
+        blez $a0, rar_e
+        lw   $t0, 0($a1)
+        la   $t1, RT_DDIR
+        li   $t2, 0
+rar_l:
+        lbu  $t3, 0($t0)
+        beqz $t3, rar_d
+        li   $t4, 120
+        bge  $t2, $t4, rar_d
+        sb   $t3, 0($t1)
+        addiu $t0, $t0, 1
+        addiu $t1, $t1, 1
+        addiu $t2, $t2, 1
+        j    rar_l
+rar_d:
+        beqz $t2, rar_e
+        lbu  $t3, -1($t1)
+        li   $t4, 47
+        beq  $t3, $t4, rar_z
+        sb   $t4, 0($t1)
+        addiu $t1, $t1, 1
+rar_z:
+        sb   $zero, 0($t1)
+rar_e:
+        jr   $ra
 
 # rt_f_open(a0=fcb, a1=nome, a2=tam nome, a3=modo)
 rt_f_open:
@@ -36,6 +65,19 @@ rfo_cp:
         move $t0, $t8
 rfo_nl:
         addiu $t3, $a0, 64
+        la   $t5, RT_DDIR
+        lbu  $t6, 0($t5)
+        beqz $t6, rfo_pd
+        lbu  $t7, 0($a1)
+        li   $t8, 47
+        beq  $t7, $t8, rfo_pd
+rfo_dc:
+        lbu  $t6, 0($t5)
+        beqz $t6, rfo_pd
+        sb   $t6, 0($t3)
+        addiu $t5, $t5, 1
+        addiu $t3, $t3, 1
+        j    rfo_dc
 rfo_pd:
         sw   $t3, 52($a0)
         li   $t4, 0
@@ -625,6 +667,15 @@ rfx_sd:
         bnez $t6, rfx_m0
         li   $t3, 1
 rfx_m0:
+        addiu $t2, $t9, 64
+        lbu  $t0, 0($t2)
+        bnez $t0, rfx_h
+        move $t2, $t4
+rfx_h:
+        move $t8, $t3
+        beq  $t2, $t4, rfx_h2
+        li   $t8, 1
+rfx_h2:
         move $t7, $t4
 rfx_pl:
         lbu  $a0, 0($t7)
@@ -639,11 +690,11 @@ rfx_pc:
         addiu $t7, $t7, 1
         j    rfx_pl
 rfx_pe:
-        beqz $t3, rfx_q
+        beqz $t8, rfx_q
         la   $a0, RTX_ARW
         li   $v0, 4
         syscall
-        move $a0, $t4
+        move $a0, $t2
         li   $v0, 4
         syscall
         la   $a0, RTX_CP

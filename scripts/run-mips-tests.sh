@@ -87,6 +87,30 @@ while read -r scenario name _; do
 	fi
 done < tests/runtime_errors.txt
 
+for name in BUSCA01A CAD0005A; do
+	[ -n "$only" ] && [ "$only" != "$name" ] && continue
+	total=$((total + 1))
+	asm="outputs/$name.asm"
+	work="$tmp/work_pa_$name"
+	mkdir -p "$work" "$tmp/vazio"
+	[ -d "tests/data/$name" ] && cp -R "tests/data/$name/." "$work/"
+	ok=1
+	for suffix in "" 2; do
+		in=/dev/null
+		[ -f "tests/stdin/$name.in$suffix" ] && in="$root/tests/stdin/$name.in$suffix"
+		[ -n "$suffix" ] && [ "$in" = /dev/null ] && continue
+		(cd "$tmp/vazio" && perl -e 'alarm shift; exec @ARGV' 120 java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar "$mars" nc me sm "$root/$asm" pa "$work" < "$in" > "$tmp/$name.pa$suffix" 2> /dev/null)
+		if ! cmp -s "$tmp/$name.pa$suffix" "tests/expected/$name.out$suffix"; then
+			ok=0
+			echo "[FALHA] $name com pasta de dados (pa): saida$suffix difere"
+		fi
+	done
+	if [ "$ok" -eq 1 ]; then
+		passed=$((passed + 1))
+		echo "[OK] $name (pasta de dados por pa, rodando de outra pasta)"
+	fi
+done
+
 echo
 echo "Resumo: $passed/$total programas com saida identica ao GnuCOBOL"
 [ "$passed" -eq "$total" ]

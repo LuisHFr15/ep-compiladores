@@ -1,15 +1,24 @@
 #!/usr/bin/env bash
-# Compila e executa um fonte de inputs/codigo_fonte_cobol no MARS, na pasta de trabalho com os arquivos
-# de partida de tests/smoke/<PROGRAMA>.data/. Uso: demo.sh [-i] <PROGRAMA> [pasta-de-trabalho]
+# Compila um fonte de inputs/codigo_fonte_cobol (o .asm vai para outputs/) e executa no MARS.
+# Uso: demo.sh [-i] [-d pasta-de-dados] <PROGRAMA>
+#   sem -d: copia os arquivos de partida de tests/smoke/<PROGRAMA>.data/ (e tests/data/<PROGRAMA>/)
+#           para /tmp/demo/<PROGRAMA> e usa essa pasta como pasta de dados
+#   com -d: usa a sua pasta de dados (os arquivos que o programa criar ou alterar ficam nela)
 #   sem -i: usa a entrada de tests/smoke/<PROGRAMA>.in (ou tests/stdin/<PROGRAMA>.in)
 #   com -i: le do teclado
 set -u
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 interativo=0
-[ "${1:-}" = "-i" ] && { interativo=1; shift; }
-nome="${1:?uso: demo.sh [-i] <PROGRAMA> [pasta-de-trabalho]}"
-work="${2:-/tmp/demo/$nome}"
+dados=""
+while [ $# -gt 0 ]; do
+	case "$1" in
+	-i) interativo=1; shift ;;
+	-d) dados="${2:?uso: demo.sh [-i] [-d pasta-de-dados] <PROGRAMA>}"; shift 2 ;;
+	*) break ;;
+	esac
+done
+nome="${1:?uso: demo.sh [-i] [-d pasta-de-dados] <PROGRAMA>}"
 
 src=""
 for ext in cbl cob; do
@@ -18,10 +27,17 @@ done
 [ -n "$src" ] || { echo "fonte nao encontrado: $nome"; exit 1; }
 
 cd "$root" && go build -o /tmp/cobolc-demo ./cmd/cobolc || exit 1
-rm -rf "$work"
-mkdir -p "$work"
-[ -d "tests/smoke/$nome.data" ] && cp -R "tests/smoke/$nome.data/." "$work/"
-[ -d "tests/data/$nome" ] && cp -R "tests/data/$nome/." "$work/"
+
+if [ -z "$dados" ]; then
+	work="/tmp/demo/$nome"
+	rm -rf "$work"
+	mkdir -p "$work"
+	[ -d "tests/smoke/$nome.data" ] && cp -R "tests/smoke/$nome.data/." "$work/"
+	[ -d "tests/data/$nome" ] && cp -R "tests/data/$nome/." "$work/"
+else
+	mkdir -p "$dados"
+	work="$(cd "$dados" && pwd)"
+fi
 
 asm="$root/outputs/$nome.asm"
 /tmp/cobolc-demo -I "$root/inputs/codigo_fonte_cobol" -asm "$asm" "$src" | grep -E 'Resultado|Subprograma|^\[E\]'
@@ -32,13 +48,12 @@ in=/dev/null
 [ -f "tests/stdin/$nome.in" ] && in="$root/tests/stdin/$nome.in"
 [ -f "tests/smoke/$nome.in" ] && in="$root/tests/smoke/$nome.in"
 
-echo "--- executando no MARS (pasta de trabalho: $work)"
-cd "$work" || exit 1
-mars=(java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar "$root/tools/mars/Mars4_5.jar" nc me sm "$asm")
+echo "--- executando no MARS (pasta de dados: $work)"
+mars=(java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar "$root/tools/mars/Mars4_5.jar" nc me sm "$asm" pa "$work")
 if [ "$interativo" -eq 1 ]; then
 	"${mars[@]}"
 else
 	"${mars[@]}" < "$in"
 fi
-echo "--- saida $?; arquivos na pasta:"
+echo "--- saida $?; arquivos na pasta de dados:"
 ls -A "$work"

@@ -19,7 +19,7 @@ var routineGroup = map[string]string{
 	"rt_num_from_int": "num", "rt_accept_num": "num", "rt_copy": "num", "rt_get_int": "num",
 	"rt_put_int": "num", "rt_load_alnum": "num", "rt_inspect": "inspect", "rt_unstr_next": "str", "rt_memcpy": "str", "rt_module_missing": "str",
 	"rt_f_open": "file", "rt_f_close": "file", "rt_f_read": "file", "rt_f_readkey": "file", "rt_f_write": "file", "rt_f_start": "file",
-	"rt_f_check": "file", "rt_f_closeall": "file", "rt_clock": "clock", "rt_clock_put": "clock", "rt_int_of_date": "clock", "rt_random": "clock", "rt_iszero": "num",
+	"rt_f_check": "file", "rt_f_closeall": "file", "rt_args": "file", "rt_clock": "clock", "rt_clock_put": "clock", "rt_int_of_date": "clock", "rt_random": "clock", "rt_iszero": "num",
 	"rt_edit": "edit",
 }
 
@@ -133,6 +133,9 @@ func (g *gen) unitReturn(u int) string { return unitPrefix(u) + "RET" }
 
 func (g *gen) program() {
 	g.label("main")
+	if g.anyFiles() {
+		g.call("rt_args")
+	}
 	for u := range g.units {
 		g.beginUnit(u)
 		g.ins("la $s0, %s", g.dataLabel())
