@@ -23,8 +23,10 @@ mkdir -p "$work"
 [ -d "tests/smoke/$nome.data" ] && cp -R "tests/smoke/$nome.data/." "$work/"
 [ -d "tests/data/$nome" ] && cp -R "tests/data/$nome/." "$work/"
 
-/tmp/cobolc-demo -I "$root/inputs/codigo_fonte_cobol" -asm "$work/$nome.asm" "$src" | grep -E 'Resultado|Subprograma|^\[E\]'
-[ -f "$work/$nome.asm" ] || exit 1
+asm="$root/outputs/$nome.asm"
+/tmp/cobolc-demo -I "$root/inputs/codigo_fonte_cobol" -asm "$asm" "$src" | grep -E 'Resultado|Subprograma|^\[E\]'
+[ -f "$asm" ] || exit 1
+echo "--- .asm gerado em $asm"
 
 in=/dev/null
 [ -f "tests/stdin/$nome.in" ] && in="$root/tests/stdin/$nome.in"
@@ -32,11 +34,11 @@ in=/dev/null
 
 echo "--- executando no MARS (pasta de trabalho: $work)"
 cd "$work" || exit 1
-mars=(java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar "$root/tools/mars/Mars4_5.jar" nc me sm "$work/$nome.asm")
+mars=(java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar "$root/tools/mars/Mars4_5.jar" nc me sm "$asm")
 if [ "$interativo" -eq 1 ]; then
 	"${mars[@]}"
 else
 	"${mars[@]}" < "$in"
 fi
 echo "--- saida $?; arquivos na pasta:"
-ls -A "$work" | grep -v '\.asm$'
+ls -A "$work"

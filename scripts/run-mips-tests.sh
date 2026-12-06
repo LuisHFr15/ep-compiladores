@@ -8,7 +8,7 @@ trap 'rm -rf "$tmp"' EXIT
 
 cd "$root"
 go build -o "$tmp/cobolc" ./cmd/cobolc || exit 1
-mkdir -p tests/asm
+mkdir -p outputs
 
 only="${1:-}"
 total=0
@@ -19,7 +19,7 @@ while read -r name opts; do
 	[ -n "$only" ] && [ "$only" != "$name" ] && continue
 	total=$((total + 1))
 	src="$(ls tests/input_programs/"$name".cob tests/input_programs/"$name".cbl tests/feature_programs/"$name".cob 2>/dev/null | head -1)"
-	asm="tests/asm/$name.asm"
+	asm="outputs/$name.asm"
 
 	if ! "$tmp/cobolc" -asm "$asm" "$src" > "$tmp/$name.compile" 2>&1; then
 		echo "[FALHA] $name: erro de compilacao"
@@ -66,7 +66,7 @@ while read -r scenario name _; do
 	[ -n "$only" ] && [ "$only" != "$scenario" ] && continue
 	total=$((total + 1))
 	src="$(ls tests/input_programs/"$name".cob tests/input_programs/"$name".cbl tests/feature_programs/"$name".cob 2>/dev/null | head -1)"
-	asm="tests/asm/$scenario.asm"
+	asm="outputs/$scenario.asm"
 	if ! "$tmp/cobolc" -asm "$asm" "$src" > "$tmp/$scenario.compile" 2>&1; then
 		echo "[FALHA] $scenario: erro de compilacao"
 		continue

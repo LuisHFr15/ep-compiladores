@@ -34,7 +34,7 @@ type unit struct {
 
 func main() {
 	output := flag.String("o", "", "arquivo .txt para salvar o relatório (tokens e erros)")
-	asmOut := flag.String("asm", "", "arquivo .asm de saída (padrão: <nome>.asm)")
+	asmOut := flag.String("asm", "", "arquivo .asm de saída; sem pasta, grava em outputs/ (padrão: outputs/<nome>.asm)")
 	debug := flag.Bool("debug", false, "inclui as linhas de depuração (coluna 7 = D)")
 	tokens := flag.Bool("tokens", false, "imprime o fluxo de tokens no terminal")
 	var includes dirList
@@ -85,15 +85,23 @@ func main() {
 		fmt.Fprintln(os.Stderr, "erro:", locateText(main.exp, err.Error()))
 		os.Exit(1)
 	}
-	target := *asmOut
-	if target == "" {
-		base := filepath.Base(path)
-		target = strings.TrimSuffix(base, filepath.Ext(base)) + ".asm"
-	}
+	target := asmTarget(path, *asmOut)
 	if err := write(target, asm); err != nil {
 		fmt.Fprintln(os.Stderr, "erro ao gravar assembly:", err)
 		os.Exit(1)
 	}
+}
+
+func asmTarget(path, flagValue string) string {
+	name := flagValue
+	if name == "" {
+		base := filepath.Base(path)
+		name = strings.TrimSuffix(base, filepath.Ext(base)) + ".asm"
+	}
+	if filepath.Base(name) == name {
+		return filepath.Join("outputs", name)
+	}
+	return name
 }
 
 func compile(path string, includes []string, debug bool) (*unit, error) {
