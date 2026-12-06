@@ -8,13 +8,16 @@
 RT_F1:  .space 8
 RT_FNL: .byte 10
 RT_DDIR: .space 256
+RT_DARG: .space 128
         .text
 
-# rt_args(a0=argc, a1=argv): o primeiro argumento do MARS (pa <pasta>) e a pasta dos arquivos de dados
+# rt_args(a0=argc, a1=argv): o primeiro argumento do MARS (pa <pasta>) e a pasta dos arquivos de dados;
+# o texto original fica em RT_DARG (um OPEN INPUT sem o arquivo na pasta tenta o argumento como caminho do arquivo)
 rt_args:
         blez $a0, rar_e
         lw   $t0, 0($a1)
         la   $t1, RT_DDIR
+        la   $t5, RT_DARG
         li   $t2, 0
 rar_l:
         lbu  $t3, 0($t0)
@@ -22,11 +25,14 @@ rar_l:
         li   $t4, 120
         bge  $t2, $t4, rar_d
         sb   $t3, 0($t1)
+        sb   $t3, 0($t5)
         addiu $t0, $t0, 1
         addiu $t1, $t1, 1
+        addiu $t5, $t5, 1
         addiu $t2, $t2, 1
         j    rar_l
 rar_d:
+        sb   $zero, 0($t5)
         beqz $t2, rar_e
         lbu  $t3, -1($t1)
         li   $t4, 47
@@ -119,7 +125,8 @@ rfo_op:
         syscall
         lw   $a0, 4($sp)
         lw   $a3, 8($sp)
-        bltz $v0, rfo_err
+        bltz $v0, rfo_t2
+rfo_su:
         sw   $v0, 0($a0)
         sw   $a3, 4($a0)
         sw   $zero, 8($a0)
@@ -180,6 +187,21 @@ rfo_idxo:
         li   $t0, -1
         sw   $t0, 0($a0)
         j    rfo_ret
+rfo_t2:
+        li   $t0, 1
+        bne  $a3, $t0, rfo_err
+        la   $t1, RT_DARG
+        lbu  $t2, 0($t1)
+        beqz $t2, rfo_err
+        jal  rt_f_unleak
+        la   $a0, RT_DARG
+        li   $a1, 0
+        li   $a2, 0
+        li   $v0, 13
+        syscall
+        lw   $a0, 4($sp)
+        lw   $a3, 8($sp)
+        bgez $v0, rfo_su
 rfo_err:
         jal  rt_f_unleak
         lw   $a0, 4($sp)

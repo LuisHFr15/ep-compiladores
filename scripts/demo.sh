@@ -20,6 +20,11 @@ while [ $# -gt 0 ]; do
 done
 nome="${1:?uso: demo.sh [-i] [-d pasta-de-dados] <PROGRAMA>}"
 
+if [ -n "$dados" ]; then
+	mkdir -p "$dados"
+	dados="$(cd "$dados" && pwd)"
+fi
+
 src=""
 for ext in cbl cob; do
 	[ -f "$root/inputs/codigo_fonte_cobol/$nome.$ext" ] && src="$root/inputs/codigo_fonte_cobol/$nome.$ext"
@@ -35,8 +40,7 @@ if [ -z "$dados" ]; then
 	[ -d "tests/smoke/$nome.data" ] && cp -R "tests/smoke/$nome.data/." "$work/"
 	[ -d "tests/data/$nome" ] && cp -R "tests/data/$nome/." "$work/"
 else
-	mkdir -p "$dados"
-	work="$(cd "$dados" && pwd)"
+	work="$dados"
 fi
 
 asm="$root/outputs/$nome.asm"

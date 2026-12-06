@@ -77,13 +77,13 @@ java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar Mars4_5.jar nc
 
 `me` sends MARS messages to stderr; without it MARS appends an empty line to the output.
 
-**Data files in another folder:** the file name is fixed in the COBOL (`'CADASTRO2.dat'`). To let the program find (and write) its files in any folder, without `cd`, pass the folder after the `.asm` with `pa`:
+**Data files in another folder:** the file name is fixed in the COBOL (`'CADASTRO2.dat'`). To let the program find (and write) its files in any folder, without `cd`, pass the folder (or the path of the file itself) after the `.asm` with `pa`:
 
 ```bash
 java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar Mars4_5.jar nc me sm outputs/BUSCA01A.asm pa tests/data/BUSCA01A < input.txt
 ```
 
-A relative name in the COBOL is looked up in that folder (which must exist); an absolute name is unchanged; without `pa` the current folder is used. It matches GnuCOBOL's `COB_FILE_PATH`. Details and the shortcut `scripts/demo.sh -d <folder> PROGRAM` are in `docs/como-rodar.md`.
+A relative name in the COBOL is looked up in that folder (which must exist); an absolute name is unchanged; without `pa` the current folder is used. For files the program only **reads**, `pa` also accepts the file path (`pa /anywhere/clients.dat`, any name); to write, pass the folder. It matches GnuCOBOL's `COB_FILE_PATH`. Details and the shortcut `scripts/demo.sh -d <folder> PROGRAM` are in `docs/como-rodar.md`.
 
 ---
 

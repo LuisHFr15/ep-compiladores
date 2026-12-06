@@ -87,6 +87,19 @@ while read -r scenario name _; do
 	fi
 done < tests/runtime_errors.txt
 
+if [ -z "$only" ] || [ "$only" = BUSCA01A ]; then
+	total=$((total + 1))
+	mkdir -p "$tmp/vazio" "$tmp/arq_unico"
+	cp tests/data/BUSCA01A/CADASTRO2.dat "$tmp/arq_unico/clientes.dat"
+	(cd "$tmp/vazio" && perl -e 'alarm shift; exec @ARGV' 120 java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar "$mars" nc me sm "$root/outputs/BUSCA01A.asm" pa "$tmp/arq_unico/clientes.dat" < "$root/tests/stdin/BUSCA01A.in" > "$tmp/BUSCA01A.pa_arq" 2> /dev/null)
+	if cmp -s "$tmp/BUSCA01A.pa_arq" tests/expected/BUSCA01A.out; then
+		passed=$((passed + 1))
+		echo "[OK] BUSCA01A (pa com o caminho do arquivo, com outro nome)"
+	else
+		echo "[FALHA] BUSCA01A com pa apontando para o arquivo: saida difere"
+	fi
+fi
+
 for name in BUSCA01A CAD0005A; do
 	[ -n "$only" ] && [ "$only" != "$name" ] && continue
 	total=$((total + 1))

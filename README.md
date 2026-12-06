@@ -75,13 +75,13 @@ java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar Mars4_5.jar nc
 
 `me` manda as mensagens do MARS para o stderr; sem isso, ele acrescenta uma linha em branco ao fim da saída.
 
-**Arquivos de dados em outra pasta:** o nome do arquivo está fixo no COBOL (`'CADASTRO2.dat'`). Para o programa achar (e gravar) os arquivos numa pasta qualquer, sem dar `cd`, passe a pasta depois do `.asm` com `pa`:
+**Arquivos de dados em outra pasta:** o nome do arquivo está fixo no COBOL (`'CADASTRO2.dat'`). Para o programa achar (e gravar) os arquivos numa pasta qualquer, sem dar `cd`, passe a pasta (ou o caminho do próprio arquivo) depois do `.asm` com `pa`:
 
 ```bash
 java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar Mars4_5.jar nc me sm outputs/BUSCA01A.asm pa tests/data/BUSCA01A < entrada.txt
 ```
 
-Nome relativo no COBOL é procurado nessa pasta (que precisa existir); nome absoluto não muda; sem `pa`, vale a pasta atual. Equivale ao `COB_FILE_PATH` do GnuCOBOL. Detalhes e o atalho `scripts/demo.sh -d <pasta> PROGRAMA` em `docs/como-rodar.md`.
+Nome relativo no COBOL é procurado nessa pasta (que precisa existir); nome absoluto não muda; sem `pa`, vale a pasta atual. Para quem só **lê**, `pa` também aceita o caminho do arquivo (`pa /qualquer/lugar/clientes.dat`, com qualquer nome); para gravar, passe a pasta. Equivale ao `COB_FILE_PATH` do GnuCOBOL. Detalhes e o atalho `scripts/demo.sh -d <pasta> PROGRAMA` em `docs/como-rodar.md`.
 
 ---
 
