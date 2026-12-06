@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compila e executa um fonte de tests/codigo_fonte_cobol no MARS, na pasta de trabalho com os arquivos
+# Compila e executa um fonte de inputs/codigo_fonte_cobol no MARS, na pasta de trabalho com os arquivos
 # de partida de tests/smoke/<PROGRAMA>.data/. Uso: demo.sh [-i] <PROGRAMA> [pasta-de-trabalho]
 #   sem -i: usa a entrada de tests/smoke/<PROGRAMA>.in (ou tests/stdin/<PROGRAMA>.in)
 #   com -i: le do teclado
@@ -13,7 +13,7 @@ work="${2:-/tmp/demo/$nome}"
 
 src=""
 for ext in cbl cob; do
-	[ -f "$root/tests/codigo_fonte_cobol/$nome.$ext" ] && src="$root/tests/codigo_fonte_cobol/$nome.$ext"
+	[ -f "$root/inputs/codigo_fonte_cobol/$nome.$ext" ] && src="$root/inputs/codigo_fonte_cobol/$nome.$ext"
 done
 [ -n "$src" ] || { echo "fonte nao encontrado: $nome"; exit 1; }
 
@@ -23,7 +23,7 @@ mkdir -p "$work"
 [ -d "tests/smoke/$nome.data" ] && cp -R "tests/smoke/$nome.data/." "$work/"
 [ -d "tests/data/$nome" ] && cp -R "tests/data/$nome/." "$work/"
 
-/tmp/cobolc-demo -I "$root/tests/codigo_fonte_cobol" -asm "$work/$nome.asm" "$src" | grep -E 'Resultado|Subprograma|^\[E\]'
+/tmp/cobolc-demo -I "$root/inputs/codigo_fonte_cobol" -asm "$work/$nome.asm" "$src" | grep -E 'Resultado|Subprograma|^\[E\]'
 [ -f "$work/$nome.asm" ] || exit 1
 
 in=/dev/null

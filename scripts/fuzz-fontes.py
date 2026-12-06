@@ -4,7 +4,7 @@
 # Uso: scripts/fuzz-fontes.py <n-entradas-por-programa> PROGRAMA...
 import os, random, subprocess, sys, shutil, tempfile, concurrent.futures as cf
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC=ROOT+'/tests/codigo_fonte_cobol'
+SRC=ROOT+'/inputs/codigo_fonte_cobol'
 MARS=ROOT+'/tools/mars/Mars4_5.jar'
 POOL=['0','1','2','3','5','7','10','15','99','100','101','102','103','12345','0,5','1,50','10,25','10.5','3.14','-3','+7','  8','9999999999','abc','ABC','S','N','s','n','','  ','X','1','2','/','+','-','*','12abc','1,2,3','00000','50,00','7,25','4','6','8','9','CPF','11222333000181','52998224725','529.982.247-25']
 def sh(cmd, inp, cwd, tmo):

@@ -2,7 +2,7 @@
 set -u
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-dir="${FONTES_DIR:-$root/tests/codigo_fonte_cobol}"
+dir="${FONTES_DIR:-$root/inputs/codigo_fonte_cobol}"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 

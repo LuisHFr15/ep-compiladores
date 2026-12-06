@@ -168,13 +168,13 @@ Também são verificados: identificador não declarado, subscritos faltando ou s
 | Linhas `D` ignoradas; `-debug` as inclui | Padrão COBOL. |
 | Saídas de referência do **GnuCOBOL** (dialeto padrão do `cobc`) | Fonte de verdade para `DISPLAY` de campos numéricos (ponto decimal e sinal na frente), `ACCEPT` numérico e arquivos. O dialeto `-std=ibm` não serve: deixa o armazenamento sem `VALUE` com bytes nulos. |
 | `CAD0005A` com o conflito de merge resolvido | O fonte tinha `<<<<<<< HEAD`/`=======`/`>>>>>>>` nas linhas 97–101; ficou o lado `HEAD` (os dois lados eram o mesmo `DISPLAY`, mudava só um espaço). O erro continua coberto por `tests/lexical_programs/lex002_conflito_merge.cob`. |
-| `COPY002A.cpy` original | Substitui o copybook que tinha sido inferido do uso; vem do repositório COBOL Dicas (`tests/codigo_fonte_cobol`). |
+| `COPY002A.cpy` original | Substitui o copybook que tinha sido inferido do uso; vem do repositório COBOL Dicas (`inputs/codigo_fonte_cobol`). |
 
 ---
 
 ## Testes
 
-Os programas de validação estão em `tests/input_programs/` (7 `.cbl` do repositório COBOL Dicas e seus copybooks) e `tests/feature_programs/` (programas curtos por recurso). Os fontes do COBOL Dicas completos ficam em `tests/codigo_fonte_cobol/`. Entradas em `tests/stdin/` e `tests/smoke/`, fixtures em `tests/data/` e `tests/smoke/<PROGRAMA>.data/`, saídas esperadas (geradas pelo GnuCOBOL) em `tests/expected/`.
+Os programas de validação estão em `tests/input_programs/` (7 `.cbl` do repositório COBOL Dicas e seus copybooks) e `tests/feature_programs/` (programas curtos por recurso). Os fontes do COBOL Dicas completos ficam em `inputs/codigo_fonte_cobol/`. Entradas em `tests/stdin/` e `tests/smoke/`, fixtures em `tests/data/` e `tests/smoke/<PROGRAMA>.data/`, saídas esperadas (geradas pelo GnuCOBOL) em `tests/expected/`.
 
 | Script | O que faz |
 |---|---|
@@ -182,7 +182,7 @@ Os programas de validação estão em `tests/input_programs/` (7 `.cbl` do repos
 | `scripts/run-tests.sh` | Roda o compilador em cada programa e grava o relatório em `tests/outputs/`. |
 | `scripts/run-error-tests.sh` | Confere os erros léxicos inseridos (`tests/error_programs/`), os erros semânticos (`tests/semantic_programs/`) e a rejeição dos programas de `tests/rejected.txt`. |
 | `scripts/gen-reference.sh` | Regenera `tests/expected/` com o `cobc`, inclusive os casos de erro de execução de `tests/runtime_errors.txt` (saída + mensagem de erro + código). |
-| `scripts/scan-fontes.sh [-v]` | Compila todos os fontes de `tests/codigo_fonte_cobol/` e lista quais passam; sai com 1 se um programa de `tests/fontes_alvo.txt` falhar. |
+| `scripts/scan-fontes.sh [-v]` | Compila todos os fontes de `inputs/codigo_fonte_cobol/` e lista quais passam; sai com 1 se um programa de `tests/fontes_alvo.txt` falhar. |
 | `scripts/fuzz-fontes.py N PROGRAMA...` | Fuzz diferencial: N entradas aleatórias por programa, `cobc` × MARS; a saída de um deve ser prefixo da do outro. |
 | `scripts/smoke-fontes.sh [-v] [programa]` | Roda cada fonte-alvo no `cobc` e no MARS (mesma entrada, pasta de trabalho própria) e compara saída e código de saída. Entradas em `tests/smoke/`. |
 

@@ -5,7 +5,7 @@
 set -u
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-dir="$root/tests/codigo_fonte_cobol"
+dir="$root/inputs/codigo_fonte_cobol"
 mars="$root/tools/mars/Mars4_5.jar"
 
 srcof() {
