@@ -14,21 +14,21 @@ S12:	.byte 83,69,77,32,69,83,84,79,85,82,79
 S13:	.byte 68,69,80,79,73,83,58,32
 S14:	.byte 32
 S15:	.byte 49,50,44,53
-S20:	.byte 32,32,45,51,44,50,53
-S25:	.byte 43,55
-S30:	.byte 49,46,50,51,52,44,53
-S35:	.byte 65,66,67
-S40:	.byte 32,48,48,55,32
-S49:	.byte 57,57,57,57,57,57,57,57,44,57,57,57,57
-S54:	.byte 45,48,44,48,48,48,49
-S59:	.byte 65,67,67,69,80,84,32,49,58,32
-S60:	.byte 65,67,67,69,80,84,32,50,58,32
-S61:	.byte 65,67,67,69,80,84,32,51,58,32
-S62:	.byte 65,67,67,69,80,84,32,52,58,32
-S63:	.byte 65,67,67,69,80,84,32,53,58,32
-S64:	.byte 65,67,67,69,80,84,32,54,58,32
-S66:	.byte 91
-S67:	.byte 93,32
+S21:	.byte 32,32,45,51,44,50,53
+S27:	.byte 43,55
+S33:	.byte 49,46,50,51,52,44,53
+S39:	.byte 65,66,67
+S45:	.byte 32,48,48,55,32
+S56:	.byte 57,57,57,57,57,57,57,57,44,57,57,57,57
+S62:	.byte 45,48,44,48,48,48,49
+S68:	.byte 65,67,67,69,80,84,32,49,58,32
+S69:	.byte 65,67,67,69,80,84,32,50,58,32
+S70:	.byte 65,67,67,69,80,84,32,51,58,32
+S71:	.byte 65,67,67,69,80,84,32,52,58,32
+S72:	.byte 65,67,67,69,80,84,32,53,58,32
+S73:	.byte 65,67,67,69,80,84,32,54,58,32
+S75:	.byte 91
+S76:	.byte 93,32
 	.align 2
 TN0:	.space 44
 TN1:	.space 44
@@ -216,7 +216,7 @@ Z8:
 	li $a1, 14
 	li $a3, 4
 	jal rt_move_alnum
-	la $t0, R19
+	la $t0, R20
 	la $t1, E1
 	lw $t2, RT_PSP
 	li $t4, 8192
@@ -228,17 +228,19 @@ Z8:
 	addiu $t2, $t2, 8
 	sw $t2, RT_PSP
 	j P1
-R19:
+R20:
+F19:
+F18:
 	addiu $a0, $s0, 21
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
-	la $a2, S20
+	la $a2, S21
 	lw $a0, 0($sp)
 	addiu $sp, $sp, 4
 	li $a1, 14
 	li $a3, 7
 	jal rt_move_alnum
-	la $t0, R24
+	la $t0, R26
 	la $t1, E1
 	lw $t2, RT_PSP
 	li $t4, 8192
@@ -250,17 +252,19 @@ R19:
 	addiu $t2, $t2, 8
 	sw $t2, RT_PSP
 	j P1
-R24:
+R26:
+F25:
+F24:
 	addiu $a0, $s0, 21
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
-	la $a2, S25
+	la $a2, S27
 	lw $a0, 0($sp)
 	addiu $sp, $sp, 4
 	li $a1, 14
 	li $a3, 2
 	jal rt_move_alnum
-	la $t0, R29
+	la $t0, R32
 	la $t1, E1
 	lw $t2, RT_PSP
 	li $t4, 8192
@@ -272,17 +276,19 @@ R24:
 	addiu $t2, $t2, 8
 	sw $t2, RT_PSP
 	j P1
-R29:
+R32:
+F31:
+F30:
 	addiu $a0, $s0, 21
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
-	la $a2, S30
+	la $a2, S33
 	lw $a0, 0($sp)
 	addiu $sp, $sp, 4
 	li $a1, 14
 	li $a3, 7
 	jal rt_move_alnum
-	la $t0, R34
+	la $t0, R38
 	la $t1, E1
 	lw $t2, RT_PSP
 	li $t4, 8192
@@ -294,37 +300,17 @@ R29:
 	addiu $t2, $t2, 8
 	sw $t2, RT_PSP
 	j P1
-R34:
+R38:
+F37:
+F36:
 	addiu $a0, $s0, 21
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
-	la $a2, S35
+	la $a2, S39
 	lw $a0, 0($sp)
 	addiu $sp, $sp, 4
 	li $a1, 14
 	li $a3, 3
-	jal rt_move_alnum
-	la $t0, R39
-	la $t1, E1
-	lw $t2, RT_PSP
-	li $t4, 8192
-	bge $t2, $t4, rt_perf_overflow
-	la $t3, RT_PSTK
-	addu $t3, $t3, $t2
-	sw $t0, 0($t3)
-	sw $t1, 4($t3)
-	addiu $t2, $t2, 8
-	sw $t2, RT_PSP
-	j P1
-R39:
-	addiu $a0, $s0, 21
-	addiu $sp, $sp, -4
-	sw $a0, 0($sp)
-	la $a2, S40
-	lw $a0, 0($sp)
-	addiu $sp, $sp, 4
-	li $a1, 14
-	li $a3, 5
 	jal rt_move_alnum
 	la $t0, R44
 	la $t1, E1
@@ -339,11 +325,18 @@ R39:
 	sw $t2, RT_PSP
 	j P1
 R44:
+F43:
+F42:
 	addiu $a0, $s0, 21
+	addiu $sp, $sp, -4
+	sw $a0, 0($sp)
+	la $a2, S45
+	lw $a0, 0($sp)
+	addiu $sp, $sp, 4
 	li $a1, 14
-	li $a2, 32
-	jal rt_fill
-	la $t0, R48
+	li $a3, 5
+	jal rt_move_alnum
+	la $t0, R50
 	la $t1, E1
 	lw $t2, RT_PSP
 	li $t4, 8192
@@ -355,17 +348,38 @@ R44:
 	addiu $t2, $t2, 8
 	sw $t2, RT_PSP
 	j P1
-R48:
+R50:
+F49:
+F48:
+	addiu $a0, $s0, 21
+	li $a1, 14
+	li $a2, 32
+	jal rt_fill
+	la $t0, R55
+	la $t1, E1
+	lw $t2, RT_PSP
+	li $t4, 8192
+	bge $t2, $t4, rt_perf_overflow
+	la $t3, RT_PSTK
+	addu $t3, $t3, $t2
+	sw $t0, 0($t3)
+	sw $t1, 4($t3)
+	addiu $t2, $t2, 8
+	sw $t2, RT_PSP
+	j P1
+R55:
+F54:
+F53:
 	addiu $a0, $s0, 21
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
-	la $a2, S49
+	la $a2, S56
 	lw $a0, 0($sp)
 	addiu $sp, $sp, 4
 	li $a1, 14
 	li $a3, 13
 	jal rt_move_alnum
-	la $t0, R53
+	la $t0, R61
 	la $t1, E1
 	lw $t2, RT_PSP
 	li $t4, 8192
@@ -377,17 +391,19 @@ R48:
 	addiu $t2, $t2, 8
 	sw $t2, RT_PSP
 	j P1
-R53:
+R61:
+F60:
+F59:
 	addiu $a0, $s0, 21
 	addiu $sp, $sp, -4
 	sw $a0, 0($sp)
-	la $a2, S54
+	la $a2, S62
 	lw $a0, 0($sp)
 	addiu $sp, $sp, 4
 	li $a1, 14
 	li $a3, 7
 	jal rt_move_alnum
-	la $t0, R58
+	la $t0, R67
 	la $t1, E1
 	lw $t2, RT_PSP
 	li $t4, 8192
@@ -399,12 +415,14 @@ R53:
 	addiu $t2, $t2, 8
 	sw $t2, RT_PSP
 	j P1
-R58:
+R67:
+F66:
+F65:
 	addiu $a0, $s0, 35
 	li $a1, 11
 	li $a2, 1284
 	jal rt_accept_num
-	la $a0, S59
+	la $a0, S68
 	li $a1, 10
 	jal rt_print
 	addiu $a0, $s0, 35
@@ -416,7 +434,7 @@ R58:
 	li $a1, 4
 	li $a2, 1025
 	jal rt_accept_num
-	la $a0, S60
+	la $a0, S69
 	li $a1, 10
 	jal rt_print
 	addiu $a0, $s0, 46
@@ -428,7 +446,7 @@ R58:
 	li $a1, 5
 	li $a2, 1280
 	jal rt_accept_num
-	la $a0, S61
+	la $a0, S70
 	li $a1, 10
 	jal rt_print
 	addiu $a0, $s0, 50
@@ -440,7 +458,7 @@ R58:
 	li $a1, 11
 	li $a2, 1284
 	jal rt_accept_num
-	la $a0, S62
+	la $a0, S71
 	li $a1, 10
 	jal rt_print
 	addiu $a0, $s0, 35
@@ -452,7 +470,7 @@ R58:
 	li $a1, 11
 	li $a2, 1284
 	jal rt_accept_num
-	la $a0, S63
+	la $a0, S72
 	li $a1, 10
 	jal rt_print
 	addiu $a0, $s0, 35
@@ -464,7 +482,7 @@ R58:
 	li $a1, 5
 	li $a2, 1280
 	jal rt_accept_num
-	la $a0, S64
+	la $a0, S73
 	li $a1, 10
 	jal rt_print
 	addiu $a0, $s0, 50
@@ -474,19 +492,20 @@ R58:
 	jal rt_print_nl
 	li $v0, 10
 	syscall
+X0:
 E0:
 	lw $t2, RT_PSP
-	beqz $t2, K65
+	beqz $t2, K74
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	lw $t4, -4($t3)
 	la $t5, E0
-	bne $t4, $t5, K65
+	bne $t4, $t5, K74
 	lw $t4, -8($t3)
 	addiu $t2, $t2, -8
 	sw $t2, RT_PSP
 	jr $t4
-K65:
+K74:
 P1:
 	addiu $a1, $s0, 21
 	la $a0, TN0
@@ -518,13 +537,13 @@ P1:
 	li $a2, 5
 	li $a3, 256
 	jal rt_store
-	la $a0, S66
+	la $a0, S75
 	li $a1, 1
 	jal rt_print
 	addiu $a0, $s0, 21
 	li $a1, 14
 	jal rt_print
-	la $a0, S67
+	la $a0, S76
 	li $a1, 2
 	jal rt_print
 	addiu $a0, $s0, 35
@@ -546,19 +565,20 @@ P1:
 	li $a2, 1280
 	jal rt_print_num
 	jal rt_print_nl
+X1:
 E1:
 	lw $t2, RT_PSP
-	beqz $t2, K68
+	beqz $t2, K77
 	la $t3, RT_PSTK
 	addu $t3, $t3, $t2
 	lw $t4, -4($t3)
 	la $t5, E1
-	bne $t4, $t5, K68
+	bne $t4, $t5, K77
 	lw $t4, -8($t3)
 	addiu $t2, $t2, -8
 	sw $t2, RT_PSP
 	jr $t4
-K68:
+K77:
 	li $v0, 10
 	syscall
 

@@ -7,3 +7,4 @@ feat001_refmod_varying
 CAD0005A
 feat002_numericos
 feat003_arquivos nofiles
+feat006_sintaxe

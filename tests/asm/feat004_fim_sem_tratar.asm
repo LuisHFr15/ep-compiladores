@@ -92,6 +92,7 @@ P0:
 	jal rt_f_closeall
 	li $v0, 10
 	syscall
+X0:
 E0:
 	lw $t2, RT_PSP
 	beqz $t2, K5
