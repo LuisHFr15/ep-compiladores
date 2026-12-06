@@ -88,6 +88,10 @@ func (g *gen) applyValue(dst []byte, s *semantic.Symbol, v *ast.Value) {
 		for i := range dst {
 			dst[i] = b
 		}
+	case v.Kind == ast.ValueAll && len(v.Text) > 0:
+		for i := range dst {
+			dst[i] = v.Text[i%len(v.Text)]
+		}
 	case s.Cat == semantic.CatNumeric && v.Kind == ast.ValueNumber:
 		copy(dst, numField(v.Text, s.Pic))
 	default:

@@ -244,7 +244,7 @@ func (in *Info) checkValue(item *ast.DataItem, pic *Pic) {
 	}
 	numeric := pic.Cat == CatNumeric
 	switch {
-	case numeric && v.Kind == ast.ValueString:
+	case numeric && (v.Kind == ast.ValueString || v.Kind == ast.ValueAll):
 		in.errorf(item.Pos, "VALUE alfanumérico em item numérico '%s'", item.Name)
 	case numeric && v.Kind == ast.ValueFigurative && v.Text != "ZERO":
 		in.errorf(item.Pos, "VALUE %s inválido em item numérico '%s'", v.Text, item.Name)

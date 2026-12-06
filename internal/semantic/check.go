@@ -112,6 +112,9 @@ func (in *Info) stmt(s ast.Stmt) {
 				in.errorf(s.Thru.Pos, "THRU '%s' precede o parágrafo inicial '%s'", s.Thru.Text, s.Target.Text)
 			}
 		}
+		if s.Times != nil {
+			in.expr(s.Times)
+		}
 		if s.Varying != nil {
 			in.ref(s.Varying.Var, false)
 			in.expr(s.Varying.From)

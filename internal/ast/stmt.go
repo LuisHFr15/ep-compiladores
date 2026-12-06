@@ -104,6 +104,7 @@ type Perform struct {
 	Pos
 	Target  *Name
 	Thru    *Name
+	Times   Expr
 	Varying *Varying
 	Until   Cond
 	Body    []Stmt
@@ -118,7 +119,11 @@ type StopRun struct{ Pos }
 
 type Goback struct{ Pos }
 
-type Exit struct{ Pos }
+type Exit struct {
+	Pos
+	Kind  string
+	Cycle bool
+}
 
 type Continue struct{ Pos }
 

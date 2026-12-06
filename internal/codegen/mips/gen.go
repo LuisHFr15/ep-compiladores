@@ -35,8 +35,12 @@ type gen struct {
 	maxTmp int
 	errs   []string
 
-	inArith bool
+	inArith  bool
+	curLabel int
+	loops    []loopCtx
 }
+
+type loopCtx struct{ done, cycle string }
 
 func Generate(info *semantic.Info) (string, error) {
 	g := &gen{
@@ -85,6 +89,7 @@ func (g *gen) call(name string) {
 
 func (g *gen) stmtLabelP(idx int) string { return fmt.Sprintf("P%d", idx) }
 func (g *gen) stmtLabelE(idx int) string { return fmt.Sprintf("E%d", idx) }
+func (g *gen) stmtLabelX(idx int) string { return fmt.Sprintf("X%d", idx) }
 
 func (g *gen) program() {
 	g.label("main")
@@ -92,7 +97,9 @@ func (g *gen) program() {
 	g.fileInit()
 	for idx, l := range g.info.Labels {
 		g.label(g.stmtLabelP(idx))
+		g.curLabel = idx
 		g.stmts(l.Body)
+		g.label(g.stmtLabelX(idx))
 		if g.info.SectionEnd(idx) == idx && l.Name != "" {
 			g.endCheck(idx)
 		}

@@ -110,7 +110,7 @@ func (g *gen) statusIs(fi *semantic.FileInfo) {
 }
 
 func (g *gen) open(s *ast.Open) {
-	for _, it := range s.Items {
+	for n, it := range s.Items {
 		fi := g.info.FileByName(it.File.Text)
 		if fi == nil || fi.FD == nil {
 			continue
@@ -129,12 +129,14 @@ func (g *gen) open(s *ast.Open) {
 		g.need["file"] = true
 		g.call("rt_f_open")
 		g.fileStatus(fi)
-		g.fileCheck(fi, nil, nil)
+		if n == len(s.Items)-1 {
+			g.fileCheck(fi, nil, nil)
+		}
 	}
 }
 
 func (g *gen) closeFiles(s *ast.Close) {
-	for _, f := range s.Files {
+	for n, f := range s.Files {
 		fi := g.info.FileByName(f.Text)
 		if fi == nil || fi.FD == nil {
 			continue
@@ -143,7 +145,9 @@ func (g *gen) closeFiles(s *ast.Close) {
 		g.need["file"] = true
 		g.call("rt_f_close")
 		g.fileStatus(fi)
-		g.fileCheck(fi, nil, nil)
+		if n == len(s.Files)-1 {
+			g.fileCheck(fi, nil, nil)
+		}
 	}
 }
 

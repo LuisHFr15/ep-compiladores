@@ -43,7 +43,9 @@ func (g *gen) stmt(s ast.Stmt) {
 		g.ins("j %s", g.stmtLabelP(g.info.LabelIndex[s.Target.Text]))
 	case *ast.StopRun, *ast.Goback:
 		g.stopRun()
-	case *ast.Exit, *ast.Continue:
+	case *ast.Exit:
+		g.exit(s)
+	case *ast.Continue:
 	case *ast.Set:
 		g.set(s)
 	case *ast.Search:
@@ -441,17 +443,53 @@ func (g *gen) evaluate(s *ast.Evaluate) {
 	g.label(endL)
 }
 
+func (g *gen) exit(s *ast.Exit) {
+	switch s.Kind {
+	case "PERFORM":
+		if n := len(g.loops); n > 0 {
+			target := g.loops[n-1].done
+			if s.Cycle {
+				target = g.loops[n-1].cycle
+			}
+			g.ins("j %s", target)
+			return
+		}
+		g.errf(s.Pos, "EXIT PERFORM fora de um PERFORM em linha")
+	case "PARAGRAPH":
+		g.ins("j %s", g.stmtLabelX(g.curLabel))
+	case "SECTION":
+		g.ins("j %s", g.stmtLabelX(g.info.SectionEnd(g.curLabel)))
+	case "PROGRAM":
+		g.stopRun()
+	}
+}
+
 func (g *gen) perform(s *ast.Perform) {
 	if s.Varying != nil {
 		g.tmp = 0
 		g.storeNum(g.evalNum(s.Varying.From), s.Varying.Var, 0)
 	}
-	test, body, done := g.newLabel("F"), g.newLabel("F"), g.newLabel("F")
+	test, body, done, cycle := g.newLabel("F"), g.newLabel("F"), g.newLabel("F"), g.newLabel("F")
+	if s.Times != nil {
+		g.tmp = 0
+		g.ins("addiu $sp, $sp, -4")
+		g.ins("la $a0, %s", g.evalNum(s.Times))
+		g.call("rt_num_to_int")
+		g.ins("sw $v0, 0($sp)")
+		g.label(test)
+		g.ins("lw $t0, 0($sp)")
+		g.ins("blez $t0, %s", done)
+		g.ins("addiu $t0, $t0, -1")
+		g.ins("sw $t0, 0($sp)")
+	}
 	if s.Until != nil {
 		g.label(test)
 		g.tmp = 0
 		g.cond(s.Until, done, body)
 		g.label(body)
+	}
+	if s.Target == nil {
+		g.loops = append(g.loops, loopCtx{done: done, cycle: cycle})
 	}
 	if s.Target != nil {
 		idx := g.info.LabelIndex[s.Target.Text]
@@ -476,7 +514,9 @@ func (g *gen) perform(s *ast.Perform) {
 		g.label(ret)
 	} else {
 		g.stmts(s.Body)
+		g.loops = g.loops[:len(g.loops)-1]
 	}
+	g.label(cycle)
 	if s.Varying != nil {
 		g.tmp = 0
 		cur := g.evalNum(s.Varying.Var)
@@ -485,9 +525,12 @@ func (g *gen) perform(s *ast.Perform) {
 		g.op3("rt_add", t, cur, by)
 		g.storeNum(t, s.Varying.Var, 0)
 	}
-	if s.Until != nil {
+	if s.Until != nil || s.Times != nil {
 		g.ins("j %s", test)
-		g.label(done)
+	}
+	g.label(done)
+	if s.Times != nil {
+		g.ins("addiu $sp, $sp, 4")
 	}
 }
 

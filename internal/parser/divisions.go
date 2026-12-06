@@ -253,6 +253,13 @@ func (p *Parser) parseDataItem() *ast.DataItem {
 }
 
 func (p *Parser) parseValue() *ast.Value {
+	if p.isWord("ALL") {
+		p.pos++
+		if cur := p.cur(); cur.Type == token.STRING {
+			p.pos++
+			return &ast.Value{Kind: ast.ValueAll, Text: unquote(cur.Literal)}
+		}
+	}
 	cur := p.cur()
 	switch {
 	case cur.Type == token.NUMBER:

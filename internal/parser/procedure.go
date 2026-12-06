@@ -20,7 +20,7 @@ var stopWords = map[string]bool{
 	"REMAINDER": true, "ON": true, "NOT": true, "AT": true, "WHEN": true,
 	"WITH": true, "UNTIL": true, "INVALID": true, "ROUNDED": true, "ELSE": true,
 	"END": true, "THEN": true, "KEY": true, "INDEXED": true, "OTHER": true,
-	"REPLACING": true,
+	"REPLACING": true, "SIZE": true,
 }
 
 func (p *Parser) isVerb() bool {
@@ -163,7 +163,17 @@ func (p *Parser) parseStatement() ast.Stmt {
 	case "GOBACK":
 		return &ast.Goback{Pos: pos}
 	case "EXIT":
-		return &ast.Exit{Pos: pos}
+		e := &ast.Exit{Pos: pos}
+		for _, k := range []string{"PERFORM", "PARAGRAPH", "SECTION", "PROGRAM"} {
+			if p.acceptWord(k) {
+				e.Kind = k
+				break
+			}
+		}
+		if e.Kind == "PERFORM" {
+			e.Cycle = p.acceptWord("CYCLE")
+		}
+		return e
 	case "CONTINUE":
 		return &ast.Continue{Pos: pos}
 	case "SET":
@@ -244,12 +254,12 @@ func (p *Parser) parseBranch(words ...string) *ast.Branch {
 	not := append([]string{"NOT"}, words...)
 	for {
 		switch {
-		case p.acceptSeq(words...):
+		case p.acceptSeq(words...) || (words[0] == "ON" && p.acceptSeq(words[1:]...)):
 			if b == nil {
 				b = &ast.Branch{}
 			}
 			b.On = p.requireStatements(strings.Join(words, " "))
-		case p.acceptSeq(not...):
+		case p.acceptSeq(not...) || (words[0] == "ON" && p.acceptSeq(append([]string{"NOT"}, words[1:]...)...)):
 			if b == nil {
 				b = &ast.Branch{}
 			}
@@ -386,15 +396,24 @@ func (p *Parser) parseWhenAlt() ast.WhenAlt {
 	return ast.WhenAlt{Op: "=", Value: p.parseOperand()}
 }
 
+func (p *Parser) atTimes() bool {
+	t := p.cur()
+	return t.Type == token.NUMBER || (t.Type == token.IDENT && p.isWordAt(1, "TIMES"))
+}
+
 func (p *Parser) parsePerform(pos ast.Pos) ast.Stmt {
 	s := &ast.Perform{Pos: pos}
-	if p.cur().Type == token.IDENT && !p.isWord("UNTIL") && !p.isWord("VARYING") {
+	if p.cur().Type == token.IDENT && !p.isWord("UNTIL") && !p.isWord("VARYING") && !p.atTimes() {
 		target := p.expectIdent("nome de parágrafo")
 		s.Target = &target
 		if p.acceptWord("THRU") || p.acceptWord("THROUGH") {
 			thru := p.expectIdent("nome de parágrafo")
 			s.Thru = &thru
 		}
+	}
+	if p.atTimes() {
+		s.Times = p.parseOperand()
+		p.expectWord("TIMES")
 	}
 	if p.acceptWord("VARYING") {
 		v := &ast.Varying{Var: p.parseRef()}
@@ -411,8 +430,8 @@ func (p *Parser) parsePerform(pos ast.Pos) ast.Stmt {
 		s.Until = p.parseCond()
 	}
 	if s.Target == nil {
-		if s.Until == nil {
-			p.fail("PERFORM em linha exige UNTIL ou VARYING; esperado nome de parágrafo, encontrado %s", p.describe(p.cur()))
+		if s.Until == nil && s.Times == nil {
+			p.fail("PERFORM em linha exige UNTIL, VARYING ou TIMES; esperado nome de parágrafo, encontrado %s", p.describe(p.cur()))
 		}
 		s.Body = p.requireStatements("PERFORM")
 		p.expectWord("END-PERFORM")
@@ -553,18 +572,22 @@ func (p *Parser) parseInspect(pos ast.Pos) ast.Stmt {
 	return nil
 }
 
+func (p *Parser) atOpenMode() bool {
+	return p.isWord("INPUT") || p.isWord("OUTPUT") || p.isWord("I-O") || p.isWord("EXTEND")
+}
+
 func (p *Parser) parseOpen(pos ast.Pos) ast.Stmt {
 	o := &ast.Open{Pos: pos}
 	for {
 		mode := p.cur().Literal
-		if !(p.isWord("INPUT") || p.isWord("OUTPUT") || p.isWord("I-O") || p.isWord("EXTEND")) {
+		if !p.atOpenMode() {
 			if len(o.Items) == 0 {
 				p.fail("esperado INPUT, OUTPUT, I-O ou EXTEND, encontrado %s", p.describe(p.cur()))
 			}
 			return o
 		}
 		p.pos++
-		for p.cur().Type == token.IDENT && p.isOperandStart() {
+		for p.cur().Type == token.IDENT && p.isOperandStart() && !p.atOpenMode() {
 			n := p.expectIdent("nome de arquivo")
 			o.Items = append(o.Items, ast.OpenItem{Mode: mode, File: &n})
 		}

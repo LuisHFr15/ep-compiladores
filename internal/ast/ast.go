@@ -59,6 +59,7 @@ const (
 	ValueNumber ValueKind = iota
 	ValueString
 	ValueFigurative
+	ValueAll
 )
 
 type Value struct {
