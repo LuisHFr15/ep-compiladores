@@ -586,7 +586,7 @@ func (p *Parser) parseClose(pos ast.Pos) ast.Stmt {
 func (p *Parser) parseRead(pos ast.Pos) ast.Stmt {
 	file := p.expectIdent("nome de arquivo")
 	r := &ast.Read{Pos: pos, File: &file}
-	p.acceptWord("NEXT")
+	r.Next = p.acceptWord("NEXT")
 	p.acceptWord("RECORD")
 	if p.acceptWord("INTO") {
 		r.Into = p.parseRef()

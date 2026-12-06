@@ -61,6 +61,32 @@ while read -r name opts; do
 	fi
 done < tests/programs.txt
 
+while read -r scenario name _; do
+	[ -z "$scenario" ] && continue
+	[ -n "$only" ] && [ "$only" != "$scenario" ] && continue
+	total=$((total + 1))
+	src="$(ls tests/input_programs/"$name".cob tests/input_programs/"$name".cbl tests/feature_programs/"$name".cob 2>/dev/null | head -1)"
+	asm="tests/asm/$scenario.asm"
+	if ! "$tmp/cobolc" -asm "$asm" "$src" > "$tmp/$scenario.compile" 2>&1; then
+		echo "[FALHA] $scenario: erro de compilacao"
+		continue
+	fi
+	work="$tmp/work_$scenario"
+	mkdir -p "$work"
+	[ -d "tests/data/$scenario" ] && cp -R "tests/data/$scenario/." "$work/"
+	in=/dev/null
+	[ -f "tests/stdin/$scenario.in" ] && in="$root/tests/stdin/$scenario.in"
+	(cd "$work" && perl -e 'alarm shift; exec @ARGV' 120 java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar "$mars" nc me sm "$root/$asm" < "$in" > "$tmp/$scenario.out" 2> "$tmp/$scenario.err")
+	code=$?
+	if cmp -s "$tmp/$scenario.out" "tests/expected/$scenario.out" && [ "$code" = "$(cat "tests/expected/$scenario.code")" ]; then
+		passed=$((passed + 1))
+		echo "[OK] $scenario (aborta com saida $code)"
+	else
+		echo "[FALHA] $scenario: saida ou codigo ($code) diferem"
+		diff <(cat -v "tests/expected/$scenario.out") <(cat -v "$tmp/$scenario.out") | head -8
+	fi
+done < tests/runtime_errors.txt
+
 echo
 echo "Resumo: $passed/$total programas com saida identica ao GnuCOBOL"
 [ "$passed" -eq "$total" ]

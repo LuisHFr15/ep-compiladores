@@ -866,81 +866,15 @@ rt_accept_num:
         sw   $a2, 12($sp)
         jal  rt_readline
         lw   $a1, 8($sp)
-        lw   $a2, 12($sp)
         move $t9, $v0
         ble  $t9, $a1, ran_n
         move $t9, $a1
 ran_n:
         la   $a0, RT_SC
-        jal  rt_num_clear
-        la   $t0, RT_INBUF
-        li   $t1, 0
-        li   $t2, 0
-        li   $t3, 0
-        li   $t4, 0
-        li   $t8, 46
-        andi $t5, $a2, 1024
-        beqz $t5, ran_s
-        li   $t8, 44
-ran_s:
-        bge  $t1, $t9, ran_p
-        lbu  $t5, 0($t0)
-        li   $t6, 45
-        bne  $t5, $t6, ran_pl
-        li   $t2, 1
-        addiu $t1, $t1, 1
-        j    ran_l
-ran_pl:
-        li   $t6, 43
-        bne  $t5, $t6, ran_l
-        addiu $t1, $t1, 1
-ran_l:
-        bge  $t1, $t9, ran_p
-        addu $t5, $t0, $t1
-        lbu  $t5, 0($t5)
-        beq  $t5, $t8, ran_dp
-        li   $t6, 48
-        blt  $t5, $t6, ran_p
-        li   $t6, 57
-        bgt  $t5, $t6, ran_p
-        li   $t6, 40
-        bge  $t3, $t6, ran_nx
-        la   $t7, RT_EDITB
-        addu $t7, $t7, $t3
-        addiu $t5, $t5, -48
-        sb   $t5, 0($t7)
-        addiu $t3, $t3, 1
-        beqz $t4, ran_nx
-        addiu $t4, $t4, 1
-        j    ran_nx
-ran_dp:
-        bnez $t4, ran_p
-        li   $t4, 1
-ran_nx:
-        addiu $t1, $t1, 1
-        j    ran_l
-ran_p:
-        la   $a0, RT_SC
-        beqz $t4, ran_nf
-        addiu $t4, $t4, -1
-ran_nf:
-        sb   $t4, 1($a0)
-        sb   $t2, 0($a0)
-        li   $t5, 0
-ran_cp:
-        bge  $t5, $t3, ran_st
-        la   $t7, RT_EDITB
-        addu $t7, $t7, $t5
-        lbu  $t6, 0($t7)
-        li   $t7, 40
-        subu $t7, $t7, $t3
-        addu $t7, $t7, $t5
-        addu $t7, $a0, $t7
-        sb   $t6, 4($t7)
-        addiu $t5, $t5, 1
-        j    ran_cp
-ran_st:
-        jal  rt_fixzero
+        la   $a1, RT_INBUF
+        move $a2, $t9
+        lw   $a3, 12($sp)
+        jal  rt_load_alnum
         la   $a0, RT_SC
         lw   $a1, 4($sp)
         lw   $a2, 8($sp)
@@ -950,6 +884,84 @@ ran_st:
         lw   $ra, 0($sp)
         addiu $sp, $sp, 24
         jr   $ra
+
+# rt_load_alnum(a0=num, a1=texto, a2=tam, a3=flags: bit10 virgula decimal)
+# converte texto em numero como o MOVE alfanumerico -> numerico do GnuCOBOL:
+# ignora espacos, aceita sinal, digitos e um separador decimal; para no primeiro outro caractere
+rt_load_alnum:
+        li   $t0, 0
+rla_c:
+        li   $t1, 44
+        bge  $t0, $t1, rla_k
+        addu $t2, $a0, $t0
+        sw   $zero, 0($t2)
+        addiu $t0, $t0, 4
+        j    rla_c
+rla_k:
+        li   $t8, 46
+        li   $t9, 44
+        andi $t0, $a3, 1024
+        beqz $t0, rla_i
+        li   $t8, 44
+        li   $t9, 46
+rla_i:
+        addu $t7, $a1, $a2
+        move $t0, $a1
+        li   $t5, 0
+        li   $t6, 0
+        li   $t4, 0
+        addiu $t3, $a0, 4
+rla_sp:
+        bge  $t0, $t7, rla_f
+        lbu  $t1, 0($t0)
+        li   $t2, 32
+        bne  $t1, $t2, rla_sg
+        addiu $t0, $t0, 1
+        j    rla_sp
+rla_sg:
+        li   $t2, 43
+        beq  $t1, $t2, rla_pl
+        li   $t2, 45
+        bne  $t1, $t2, rla_l
+        li   $t5, 1
+rla_pl:
+        addiu $t0, $t0, 1
+rla_l:
+        bge  $t0, $t7, rla_f
+        lbu  $t1, 0($t0)
+        addiu $t0, $t0, 1
+        li   $t2, 48
+        blt  $t1, $t2, rla_nd
+        li   $t2, 57
+        bgt  $t1, $t2, rla_nd
+        li   $a2, 0
+rla_sh:
+        li   $a3, 39
+        bge  $a2, $a3, rla_sd
+        addu $v0, $t3, $a2
+        lbu  $a3, 1($v0)
+        sb   $a3, 0($v0)
+        addiu $a2, $a2, 1
+        j    rla_sh
+rla_sd:
+        addiu $t1, $t1, -48
+        sb   $t1, 39($t3)
+        beqz $t6, rla_l
+        addiu $t4, $t4, 1
+        j    rla_l
+rla_nd:
+        bne  $t1, $t8, rla_ns
+        bnez $t6, rla_f
+        li   $t6, 1
+        j    rla_l
+rla_ns:
+        li   $t2, 32
+        beq  $t1, $t2, rla_l
+        beq  $t1, $t9, rla_l
+rla_f:
+        sb   $t5, 0($a0)
+        sb   $t4, 1($a0)
+        j    rt_fixzero
 
 # rt_get_int(a0=addr, a1=size) -> v0 = valor dos digitos ASCII
 rt_get_int:

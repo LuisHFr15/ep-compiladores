@@ -204,6 +204,7 @@ type Close struct {
 type Read struct {
 	Pos
 	File    *Name
+	Next    bool
 	Into    *Ref
 	Key     *Ref
 	AtEnd   *Branch

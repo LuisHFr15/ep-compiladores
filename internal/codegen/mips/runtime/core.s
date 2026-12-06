@@ -4,7 +4,17 @@
 RT_INBUF: .space 264
 RT_PSTK:  .space 8192
 RT_PSP:   .word 0
+RT_POV:   .asciiz "libcob: error: stack overflow, possible PERFORM depth exceeded\n"
         .text
+
+# rt_perf_overflow(): PERFORM aninhado alem do limite da pilha
+rt_perf_overflow:
+        la   $a0, RT_POV
+        li   $v0, 4
+        syscall
+        li   $a0, 1
+        li   $v0, 17
+        syscall
 
 # rt_print(a0=addr, a1=len)
 rt_print:

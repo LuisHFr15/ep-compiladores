@@ -148,8 +148,20 @@ func (g *gen) loadNum(dst string, r *ast.Ref) {
 		size = g.refSize(r)
 	}
 	g.ins("li $a2, %d", size)
+	if r.Start != nil || sym.Cat == semantic.CatAlnum || sym.Cat == semantic.CatAlpha {
+		g.ins("li $a3, %d", g.commaFlag())
+		g.call("rt_load_alnum")
+		return
+	}
 	g.ins("li $a3, %d", flags)
 	g.call("rt_load")
+}
+
+func (g *gen) commaFlag() int {
+	if g.info.DecimalComma {
+		return 0x400
+	}
+	return 0
 }
 
 func (g *gen) op3(fn, dst, a, b string) {
@@ -199,6 +211,7 @@ func (g *gen) evalNum(e ast.Expr) string {
 		case "/":
 			g.ins("li $a3, %d", divScale)
 			g.op3Keep("rt_div", t, l, r)
+			g.ins("or $s2, $s2, $v0")
 		case "**":
 			g.op3("rt_pow", t, l, r)
 		}

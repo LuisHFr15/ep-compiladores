@@ -42,8 +42,7 @@ func (g *gen) stmt(s ast.Stmt) {
 	case *ast.GoTo:
 		g.ins("j %s", g.stmtLabelP(g.info.LabelIndex[s.Target.Text]))
 	case *ast.StopRun, *ast.Goback:
-		g.ins("li $v0, 10")
-		g.ins("syscall")
+		g.stopRun()
 	case *ast.Exit, *ast.Continue:
 	case *ast.Set:
 		g.set(s)
@@ -167,7 +166,18 @@ func (g *gen) move(src ast.Expr, t *ast.Ref) {
 		g.ins("li $a3, %d", flags)
 		g.call("rt_edit")
 	case dst.Cat == semantic.CatNumeric:
-		g.errf(t.Pos, "MOVE de literal alfanumérico para item numérico '%s' não suportado", t.Name)
+		lit, ok := src.(*ast.StrLit)
+		if !ok {
+			g.errf(t.Pos, "MOVE para o item numérico '%s' não suportado com esta origem", t.Name)
+			return
+		}
+		n := g.newTmp()
+		g.ins("la $a0, %s", n)
+		g.ins("la $a1, %s", g.strLabel(lit.Value))
+		g.ins("li $a2, %d", len([]byte(lit.Value)))
+		g.ins("li $a3, %d", g.commaFlag())
+		g.call("rt_load_alnum")
+		g.storeNum(n, t, 0)
 	default:
 		g.moveAlnum(src, t, dst)
 	}
@@ -201,6 +211,14 @@ func (g *gen) storeNum(num string, t *ast.Ref, extra int) {
 		g.errf(t.Pos, "destino '%s' não é numérico", t.Name)
 		return
 	}
+	skip := ""
+	if g.inArith {
+		skip = g.newLabel("Q")
+		if extra != 0 {
+			g.ins("or $s1, $s1, $s2")
+		}
+		g.ins("bnez $s2, %s", skip)
+	}
 	g.addrOf("$a1", t)
 	g.ins("la $a0, %s", num)
 	g.ins("li $a2, %d", sym.Pic.Size)
@@ -209,16 +227,23 @@ func (g *gen) storeNum(num string, t *ast.Ref, extra int) {
 	if extra != 0 {
 		g.ins("or $s1, $s1, $v0")
 	}
+	if skip != "" {
+		g.label(skip)
+	}
 }
 
 func (g *gen) withSize(size *ast.Branch, body func(extra int)) {
+	g.ins("li $s2, 0")
+	g.inArith = true
 	if size == nil {
 		body(0)
+		g.inArith = false
 		return
 	}
 	notL, endL := g.newLabel("Z"), g.newLabel("Z")
 	g.ins("li $s1, 0")
 	body(0x200)
+	g.inArith = false
 	g.ins("beqz $s1, %s", notL)
 	g.stmts(size.On)
 	g.ins("j %s", endL)
@@ -360,9 +385,7 @@ func (g *gen) divide(s *ast.Divide) {
 			q := g.newTmp()
 			g.ins("li $a3, %d", sym.Pic.Scale)
 			g.op3Keep("rt_div", q, x, y)
-			if extra != 0 {
-				g.ins("or $s1, $s1, $v0")
-			}
+			g.ins("or $s2, $s2, $v0")
 			g.storeNum(q, t, extra)
 			if i == 0 && s.Remainder != nil {
 				m := g.newTmp()
@@ -441,6 +464,8 @@ func (g *gen) perform(s *ast.Perform) {
 		g.ins("la $t0, %s", ret)
 		g.ins("la $t1, %s", g.stmtLabelE(end))
 		g.ins("lw $t2, RT_PSP")
+		g.ins("li $t4, 8192")
+		g.ins("bge $t2, $t4, rt_perf_overflow")
 		g.ins("la $t3, RT_PSTK")
 		g.ins("addu $t3, $t3, $t2")
 		g.ins("sw $t0, 0($t3)")

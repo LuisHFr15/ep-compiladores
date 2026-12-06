@@ -17,8 +17,9 @@ var routineGroup = map[string]string{
 	"rt_load": "num", "rt_store": "num", "rt_add": "num", "rt_sub": "num", "rt_mul": "num",
 	"rt_div": "num", "rt_pow": "num", "rt_cmp": "num", "rt_neg": "num", "rt_num_to_int": "num",
 	"rt_num_from_int": "num", "rt_accept_num": "num", "rt_copy": "num", "rt_get_int": "num",
-	"rt_put_int": "num", "rt_inspect": "inspect",
+	"rt_put_int": "num", "rt_load_alnum": "num", "rt_inspect": "inspect",
 	"rt_f_open": "file", "rt_f_close": "file", "rt_f_read": "file", "rt_f_readkey": "file", "rt_f_write": "file", "rt_f_start": "file",
+	"rt_f_check": "file", "rt_f_closeall": "file",
 	"rt_edit": "edit",
 }
 
@@ -33,6 +34,8 @@ type gen struct {
 	tmp    int
 	maxTmp int
 	errs   []string
+
+	inArith bool
 }
 
 func Generate(info *semantic.Info) (string, error) {
@@ -94,8 +97,24 @@ func (g *gen) program() {
 			g.endCheck(idx)
 		}
 	}
+	g.stopRun()
+}
+
+func (g *gen) stopRun() {
+	if g.hasFiles() {
+		g.call("rt_f_closeall")
+	}
 	g.ins("li $v0, 10")
 	g.ins("syscall")
+}
+
+func (g *gen) hasFiles() bool {
+	for _, fi := range g.info.Files {
+		if fi.Select != nil && fi.FD != nil {
+			return true
+		}
+	}
+	return false
 }
 
 func (g *gen) endCheck(idx int) {
@@ -117,6 +136,7 @@ func (g *gen) endCheck(idx int) {
 }
 
 func (g *gen) assemble() string {
+	files := g.fileData()
 	var b strings.Builder
 	b.WriteString("# gerado por cobolc\n\t.data\n\t.align 2\n")
 	b.WriteString(g.dataImage())
@@ -125,7 +145,7 @@ func (g *gen) assemble() string {
 	for i := 0; i < g.maxTmp; i++ {
 		fmt.Fprintf(&b, "TN%d:\t.space 44\n", i)
 	}
-	b.WriteString(g.fileData())
+	b.WriteString(files)
 	b.WriteString("\n\t.text\n\t.globl main\n")
 	b.WriteString(g.text.String())
 	b.WriteString("\n")
