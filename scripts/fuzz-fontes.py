@@ -10,9 +10,9 @@ POOL=['0','1','2','3','5','7','10','15','99','100','101','102','103','12345','0,
 def sh(cmd, inp, cwd, tmo):
     try:
         p=subprocess.run(cmd,input=inp,cwd=cwd,capture_output=True,timeout=tmo)
-        return p.stdout[:300000], p.returncode
+        return p.stdout[:300000], p.returncode, p.stderr
     except subprocess.TimeoutExpired as e:
-        return (e.stdout or b'')[:300000], 124
+        return (e.stdout or b'')[:300000], 124, b''
 def deps(name):
     seen=[name]; q=[name]
     import re
@@ -54,10 +54,13 @@ def one(name, n, seed):
             for dd in (ROOT+'/tests/smoke/'+name+'.data', ROOT+'/tests/data/'+name):
                 if os.path.isdir(dd):
                     for f in os.listdir(dd): shutil.copy(dd+'/'+f, w)
-        ref,rc=sh([tmp+'/ref.bin'],inp,tmp+'/ref'+str(k),8)
-        mars,mc=sh(['java','-Dfile.encoding=ISO-8859-1','-Dstdout.encoding=ISO-8859-1','-jar',MARS,'nc','me','sm',tmp+'/p.asm'],inp,tmp+'/mars'+str(k),60)
+        ref,rc,_=sh([tmp+'/ref.bin'],inp,tmp+'/ref'+str(k),8)
+        mars,mc,merr=sh(['java','-Dfile.encoding=ISO-8859-1','-Dstdout.encoding=ISO-8859-1','-jar',MARS,'nc','me','sm',tmp+'/p.asm'],inp,tmp+'/mars'+str(k),60)
         a=ref; b=mars
         ok = a.startswith(b) or b.startswith(a)
+        if (b'Exception' in merr and b'readString' not in merr) or b'Error in' in merr:
+            bad.append((lines, '', 'MARS: '+merr.decode('latin-1')[:200], rc, mc))
+            continue
         if not ok:
             i=0
             while i<min(len(a),len(b)) and a[i]==b[i]: i+=1

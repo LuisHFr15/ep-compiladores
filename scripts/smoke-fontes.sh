@@ -82,7 +82,9 @@ run_one() {
 		fi
 	done
 
-	if [ "$mc" = 142 ]; then
+	if grep -vE 'readString' "$tmp/$name.mars.err" 2> /dev/null | grep -qE 'Exception|Error in'; then
+		echo "[CRASH-MARS] $name: $(grep -m1 -E 'Exception|Error in' "$tmp/$name.mars.err" | cut -c1-100)"
+	elif [ "$mc" = 142 ]; then
 		echo "[TRAVOU] $name: o MARS passou do limite de tempo (cobc: saida $rc)"
 	elif [ "$rc" = 142 ]; then
 		echo "[REF-TRAVA] $name: o cobc tambem nao termina com esta entrada"
@@ -121,8 +123,8 @@ export root dir mars
 printf '%s\n' $names | xargs -P 4 -I{} bash "$0" --one {} "$tmp" "$verbose" | tee "$res"
 
 echo
-for k in OK DIFERE TRAVOU REF-TRAVA NAO-COMPILA SEM-REF; do
+for k in OK DIFERE TRAVOU CRASH-MARS REF-TRAVA NAO-COMPILA SEM-REF; do
 	printf '%s: %s   ' "$k" "$(grep -c "^\[$k\]" "$res")"
 done
 echo
-[ "$(grep -cE '^\[(DIFERE|TRAVOU|NAO-COMPILA)\]' "$res")" -eq 0 ]
+[ "$(grep -cE '^\[(DIFERE|TRAVOU|NAO-COMPILA|CRASH-MARS)\]' "$res")" -eq 0 ]

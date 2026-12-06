@@ -1,0 +1,133 @@
+Arquivo: tests/feature_programs/feat013_formato_livre.cob
+
+=== Fluxo de tokens (112) ===
+#      LINHA  COL   TIPO             LEXEMA
+1      1      7     KEYWORD          IDENTIFICATION
+2      1      22    KEYWORD          DIVISION
+3      1      30    PERIOD           .
+4      2      7     KEYWORD          PROGRAM-ID
+5      2      17    PERIOD           .
+6      2      19    STRING           "FEAT013"
+7      2      28    PERIOD           .
+8      4      7     KEYWORD          DATA
+9      4      12    KEYWORD          DIVISION
+10     4      20    PERIOD           .
+11     5      7     IDENT            WORKING-STORAGE
+12     5      23    KEYWORD          SECTION
+13     5      30    PERIOD           .
+14     6      7     NUMBER           01
+15     6      11    IDENT            WRK-V
+16     6      38    KEYWORD          PIC
+17     6      42    PICTURE-STRING   S9(7)V99
+18     6      50    PERIOD           .
+19     7      7     NUMBER           01
+20     7      11    IDENT            WRK-M1
+21     7      38    KEYWORD          PIC
+22     7      42    PICTURE-STRING   ----,--9.99
+23     7      53    PERIOD           .
+24     8      7     NUMBER           01
+25     8      11    IDENT            WRK-M2
+26     8      38    KEYWORD          PIC
+27     8      42    PICTURE-STRING   ---,---,--9.99
+28     8      56    PERIOD           .
+29     9      7     NUMBER           01
+30     9      11    IDENT            WRK-M3
+31     9      38    KEYWORD          PIC
+32     9      42    PICTURE-STRING   ++,++9.99
+33     9      51    PERIOD           .
+34     10     7     NUMBER           01
+35     10     11    IDENT            WRK-M4
+36     10     38    KEYWORD          PIC
+37     10     42    PICTURE-STRING   -ZZ,ZZ9.99
+38     10     52    PERIOD           .
+39     11     7     KEYWORD          PROCEDURE
+40     11     17    KEYWORD          DIVISION
+41     11     25    PERIOD           .
+42     12     7     IDENT            0000-PRINCIPAL
+43     12     21    PERIOD           .
+44     13     11    KEYWORD          MOVE
+45     13     16    NUMBER           1234.5
+46     13     23    IDENT            TO
+47     13     26    IDENT            WRK-V
+48     14     11    KEYWORD          PERFORM
+49     14     19    IDENT            0100-MOSTRAR
+50     15     11    KEYWORD          MOVE
+51     15     16    NUMBER           -1234.5
+52     15     24    IDENT            TO
+53     15     27    IDENT            WRK-V
+54     16     11    KEYWORD          PERFORM
+55     16     19    IDENT            0100-MOSTRAR
+56     17     11    KEYWORD          MOVE
+57     17     16    NUMBER           0
+58     17     18    IDENT            TO
+59     17     21    IDENT            WRK-V
+60     18     11    KEYWORD          PERFORM
+61     18     19    IDENT            0100-MOSTRAR
+62     19     11    KEYWORD          MOVE
+63     19     16    NUMBER           -0.07
+64     19     22    IDENT            TO
+65     19     25    IDENT            WRK-V
+66     20     11    KEYWORD          PERFORM
+67     20     19    IDENT            0100-MOSTRAR
+68     21     11    KEYWORD          MOVE
+69     21     16    NUMBER           99999
+70     21     22    IDENT            TO
+71     21     25    IDENT            WRK-V
+72     22     11    KEYWORD          PERFORM
+73     22     19    IDENT            0100-MOSTRAR
+74     23     11    KEYWORD          MOVE
+75     23     16    NUMBER           -1234567.89
+76     23     28    IDENT            TO
+77     23     31    IDENT            WRK-V
+78     24     11    KEYWORD          PERFORM
+79     24     19    IDENT            0100-MOSTRAR
+80     25     11    KEYWORD          STOP
+81     25     16    KEYWORD          RUN
+82     25     19    PERIOD           .
+83     26     7     IDENT            0100-MOSTRAR
+84     26     19    PERIOD           .
+85     27     11    KEYWORD          MOVE
+86     27     16    IDENT            WRK-V
+87     27     22    IDENT            TO
+88     27     25    IDENT            WRK-M1
+89     28     11    KEYWORD          MOVE
+90     28     16    IDENT            WRK-V
+91     28     22    IDENT            TO
+92     28     25    IDENT            WRK-M2
+93     29     11    KEYWORD          MOVE
+94     29     16    IDENT            WRK-V
+95     29     22    IDENT            TO
+96     29     25    IDENT            WRK-M3
+97     30     11    KEYWORD          MOVE
+98     30     16    IDENT            WRK-V
+99     30     22    IDENT            TO
+100    30     25    IDENT            WRK-M4
+101    31     11    KEYWORD          DISPLAY
+102    31     19    STRING           "["
+103    31     23    IDENT            WRK-M1
+104    31     30    STRING           "]["
+105    31     35    IDENT            WRK-M2
+106    31     42    STRING           "]["
+107    31     47    IDENT            WRK-M3
+108    31     54    STRING           "]["
+109    31     59    IDENT            WRK-M4
+110    31     66    STRING           "]"
+111    31     69    PERIOD           .
+112    32     1     EOF              
+
+=== Erros de COPY (0) ===
+nenhum
+
+=== Erros léxicos (0) ===
+nenhum
+
+=== Erros sintáticos (0) ===
+nenhum
+
+=== Erros semânticos (0) ===
+nenhum
+
+=== Identificação (§3.1) ===
+PROGRAM-ID: FEAT013
+
+Resultado: SUCESSO

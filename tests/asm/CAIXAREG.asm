@@ -2066,6 +2066,7 @@ rld_s:
         addiu $t0, $t0, 4
         li   $t1, 0
         li   $t6, 0
+        li   $t7, 0
 rld_l:
         bge  $t1, $a2, rld_n
         addu $t2, $a1, $t1
@@ -2079,12 +2080,10 @@ rld_l:
         addiu $t3, $t3, -64
         li   $t6, 1
 rld_d:
-        addiu $t3, $t3, -48
-        bltz $t3, rld_z
+        andi $t3, $t3, 15
         li   $t5, 9
         ble  $t3, $t5, rld_w
-rld_z:
-        li   $t3, 0
+        li   $t7, 1
 rld_w:
         addu $t2, $t0, $t1
         sb   $t3, 0($t2)
@@ -2092,6 +2091,22 @@ rld_w:
         j    rld_l
 rld_n:
         sb   $t6, 0($a0)
+        beqz $t7, rld_x
+        li   $t1, 39
+        li   $t2, 0
+rld_nl:
+        bltz $t1, rld_x
+        addu $t3, $a0, $t1
+        lbu  $t4, 4($t3)
+        addu $t4, $t4, $t2
+        li   $t5, 10
+        div  $t4, $t5
+        mflo $t2
+        mfhi $t4
+        sb   $t4, 4($t3)
+        addiu $t1, $t1, -1
+        j    rld_nl
+rld_x:
         jr   $ra
 
 # rt_store(a0=num, a1=addr, a2=size, a3=flags: bit9 nao grava em overflow, bit8 sinal, byte0 escala) -> v0 = overflow
@@ -2217,6 +2232,10 @@ ran_n:
         la   $a1, RT_INBUF
         move $a2, $t9
         lw   $a3, 12($sp)
+        andi $a3, $a3, 1279
+        lw   $t0, 8($sp)
+        sll  $t0, $t0, 16
+        or   $a3, $a3, $t0
         jal  rt_load_alnum
         la   $a0, RT_SC
         lw   $a1, 4($sp)
@@ -2228,9 +2247,9 @@ ran_n:
         addiu $sp, $sp, 24
         jr   $ra
 
-# rt_load_alnum(a0=num, a1=texto, a2=tam, a3=flags: bit10 virgula decimal)
-# converte texto em numero como o MOVE alfanumerico -> numerico do GnuCOBOL:
-# ignora espacos, aceita sinal, digitos e um separador decimal; para no primeiro outro caractere
+# rt_load_alnum(a0=num, a1=texto, a2=tam, a3=flags: bit10 virgula, bits 0-7 escala do destino, bits 16-23 tamanho do destino)
+# converte texto em numero como o MOVE alfanumerico -> numerico do GnuCOBOL: ignora espacos, aceita sinal,
+# digitos e um separador decimal; caractere invalido antes de preencher o campo zera o resultado
 rt_load_alnum:
         li   $t0, 0
 rla_c:
@@ -2248,62 +2267,115 @@ rla_k:
         li   $t8, 44
         li   $t9, 46
 rla_i:
+        andi $v1, $a3, 255
+        srl  $t0, $a3, 16
+        andi $t0, $t0, 255
+        bnez $t0, rla_z
+        li   $t0, 38
+rla_z:
+        sb   $v1, 1($a0)
+        subu $v0, $t0, $v1
         addu $t7, $a1, $a2
-        move $t0, $a1
+        move $t1, $a1
         li   $t5, 0
-        li   $t6, 0
-        li   $t4, 0
-        addiu $t3, $a0, 4
 rla_sp:
-        bge  $t0, $t7, rla_f
-        lbu  $t1, 0($t0)
-        li   $t2, 32
-        bne  $t1, $t2, rla_sg
-        addiu $t0, $t0, 1
+        bge  $t1, $t7, rla_pre
+        lbu  $t2, 0($t1)
+        li   $t3, 32
+        beq  $t2, $t3, rla_spn
+        li   $t3, 9
+        bne  $t2, $t3, rla_sg
+rla_spn:
+        addiu $t1, $t1, 1
         j    rla_sp
 rla_sg:
-        li   $t2, 43
-        beq  $t1, $t2, rla_pl
-        li   $t2, 45
-        bne  $t1, $t2, rla_l
+        li   $t3, 43
+        beq  $t2, $t3, rla_pl
+        li   $t3, 45
+        bne  $t2, $t3, rla_pre
         li   $t5, 1
 rla_pl:
-        addiu $t0, $t0, 1
-rla_l:
-        bge  $t0, $t7, rla_f
-        lbu  $t1, 0($t0)
-        addiu $t0, $t0, 1
-        li   $t2, 48
-        blt  $t1, $t2, rla_nd
-        li   $t2, 57
-        bgt  $t1, $t2, rla_nd
-        li   $a2, 0
-rla_sh:
-        li   $a3, 39
-        bge  $a2, $a3, rla_sd
-        addu $v0, $t3, $a2
-        lbu  $a3, 1($v0)
-        sb   $a3, 0($v0)
-        addiu $a2, $a2, 1
-        j    rla_sh
-rla_sd:
-        addiu $t1, $t1, -48
-        sb   $t1, 39($t3)
-        beqz $t6, rla_l
+        addiu $t1, $t1, 1
+rla_pre:
+        li   $t4, 0
+        move $t2, $t1
+rla_pc:
+        bge  $t2, $t7, rla_pd
+        lbu  $t3, 0($t2)
+        beq  $t3, $t8, rla_pd
+        li   $a2, 48
+        blt  $t3, $a2, rla_pn
+        li   $a2, 57
+        bgt  $t3, $a2, rla_pn
         addiu $t4, $t4, 1
-        j    rla_l
+rla_pn:
+        addiu $t2, $t2, 1
+        j    rla_pc
+rla_pd:
+        ble  $t4, $v0, rla_st
+        subu $t2, $t4, $v0
+        li   $t6, 0
+rla_sk:
+        blez $t2, rla_lp
+rla_s2:
+        lbu  $t3, 0($t1)
+        addiu $t1, $t1, 1
+        li   $a2, 48
+        blt  $t3, $a2, rla_s2
+        li   $a2, 57
+        bgt  $t3, $a2, rla_s2
+        addiu $t2, $t2, -1
+        j    rla_sk
+rla_st:
+        subu $t6, $v0, $t4
+rla_lp:
+        li   $t2, 0
+rla_ml:
+        bge  $t1, $t7, rla_fin
+        bge  $t6, $t0, rla_fin
+        lbu  $t3, 0($t1)
+        li   $a2, 48
+        blt  $t3, $a2, rla_nd
+        li   $a2, 57
+        bgt  $t3, $a2, rla_nd
+        li   $a3, 40
+        subu $a3, $a3, $t0
+        addu $a3, $a3, $t6
+        addu $a3, $a3, $a0
+        addiu $t3, $t3, -48
+        sb   $t3, 4($a3)
+        addiu $t6, $t6, 1
+        addiu $t1, $t1, 1
+        j    rla_ml
 rla_nd:
-        bne  $t1, $t8, rla_ns
-        bnez $t6, rla_f
-        li   $t6, 1
-        j    rla_l
+        bne  $t3, $t8, rla_ns
+        bnez $t2, rla_bad
+        li   $t2, 1
+        addiu $t1, $t1, 1
+        j    rla_ml
 rla_ns:
-        li   $t2, 32
-        beq  $t1, $t2, rla_l
-        beq  $t1, $t9, rla_l
-rla_f:
+        li   $a2, 32
+        beq  $t3, $a2, rla_sk3
+        li   $a2, 9
+        beq  $t3, $a2, rla_sk3
+        beq  $t3, $t9, rla_sk3
+rla_bad:
+        li   $t3, 0
+rla_zl:
+        li   $a2, 40
+        bge  $t3, $a2, rla_zd
+        addu $a3, $a0, $t3
+        sb   $zero, 4($a3)
+        addiu $t3, $t3, 1
+        j    rla_zl
+rla_zd:
+        li   $t5, 0
+        j    rla_fin
+rla_sk3:
+        addiu $t1, $t1, 1
+        j    rla_ml
+rla_fin:
         sb   $t5, 0($a0)
-        sb   $t4, 1($a0)
         j    rt_fixzero
 
 # rt_get_int(a0=addr, a1=size) -> v0 = valor dos digitos ASCII
@@ -2363,6 +2435,7 @@ re_1:
         sw   $t9, 24($sp)
         andi $t0, $a3, 65535
         sw   $t0, 28($sp)
+        sw   $zero, 40($sp)
         li   $t1, 0
         li   $t2, 0
         li   $t3, 0
@@ -2379,6 +2452,11 @@ re_p1:
         beq  $t5, $t6, re_dg
         j    re_nd
 re_dg:
+        li   $t6, 57
+        bne  $t5, $t6, re_dg2
+        li   $t7, 1
+        sw   $t7, 40($sp)
+re_dg2:
         bnez $t4, re_df
         addiu $t2, $t2, 1
         j    re_nd
@@ -2398,6 +2476,36 @@ re_p1d:
         move $a2, $t6
         move $a3, $t3
         jal  rt_store
+        lw   $t6, 32($sp)
+        li   $t1, 0
+        li   $t5, 1
+re_az:
+        bge  $t1, $t6, re_azd
+        la   $t2, RT_EDITB
+        addu $t2, $t2, $t1
+        lbu  $t3, 0($t2)
+        li   $t4, 48
+        beq  $t3, $t4, re_azn
+        li   $t5, 0
+        j    re_azd
+re_azn:
+        addiu $t1, $t1, 1
+        j    re_az
+re_azd:
+        beqz $t5, re_nzs
+        lw   $t6, 40($sp)
+        bnez $t6, re_nzs
+        lw   $a1, 8($sp)
+        lw   $t0, 28($sp)
+        li   $t1, 0
+        li   $t3, 32
+re_bl:
+        bge  $t1, $t0, re_ret
+        addu $t2, $a1, $t1
+        sb   $t3, 0($t2)
+        addiu $t1, $t1, 1
+        j    re_bl
+re_nzs:
         lw   $t0, 4($sp)
         lbu  $t7, 0($t0)
         beqz $t7, re_ng
@@ -2519,6 +2627,30 @@ re_out:
         addiu $t1, $t1, 1
         j    re_w
 re_done:
+        lw   $t0, 16($sp)
+        srl  $t1, $t0, 17
+        andi $t1, $t1, 1
+        beqz $t1, re_ret
+        lw   $a1, 8($sp)
+        lw   $t2, 28($sp)
+        lbu  $t3, 0($a1)
+        li   $t4, 32
+        beq  $t3, $t4, re_ret
+        li   $t5, 1
+re_f1:
+        bge  $t5, $t2, re_ret
+        addu $t6, $a1, $t5
+        lbu  $t7, 0($t6)
+        bne  $t7, $t4, re_f2
+        addiu $t5, $t5, 1
+        j    re_f1
+re_f2:
+        addiu $t5, $t5, -1
+        beqz $t5, re_ret
+        addu $t6, $a1, $t5
+        sb   $t3, 0($t6)
+        sb   $t4, 0($a1)
+re_ret:
         lw   $ra, 0($sp)
         addiu $sp, $sp, 48
         jr   $ra

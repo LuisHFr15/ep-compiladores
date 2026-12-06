@@ -1,0 +1,69 @@
+Arquivo: tests/semantic_programs/sem006_tela.cob
+
+=== Fluxo de tokens (47) ===
+#      LINHA  COL   TIPO             LEXEMA
+1      1      8     KEYWORD          IDENTIFICATION
+2      1      23    KEYWORD          DIVISION
+3      1      31    PERIOD           .
+4      2      8     KEYWORD          PROGRAM-ID
+5      2      18    PERIOD           .
+6      2      20    IDENT            SEM006
+7      2      26    PERIOD           .
+8      3      8     KEYWORD          DATA
+9      3      13    KEYWORD          DIVISION
+10     3      21    PERIOD           .
+11     4      8     IDENT            WORKING-STORAGE
+12     4      24    KEYWORD          SECTION
+13     4      31    PERIOD           .
+14     5      8     NUMBER           01
+15     5      12    IDENT            WRK-NOME
+16     5      37    KEYWORD          PIC
+17     5      41    PICTURE-STRING   X(10)
+18     5      46    PERIOD           .
+19     6      8     IDENT            SCREEN
+20     6      15    KEYWORD          SECTION
+21     6      22    PERIOD           .
+22     7      8     NUMBER           01
+23     7      12    IDENT            TELA
+24     7      16    PERIOD           .
+25     8      12    NUMBER           05
+26     8      15    IDENT            LINE
+27     8      20    NUMBER           1
+28     8      22    IDENT            COLUMN
+29     8      29    NUMBER           1
+30     8      31    IDENT            VALUE
+31     8      37    STRING           'NOME:'
+32     8      44    PERIOD           .
+33     9      8     KEYWORD          PROCEDURE
+34     9      18    KEYWORD          DIVISION
+35     9      26    PERIOD           .
+36     10     12    KEYWORD          DISPLAY
+37     10     20    STRING           'NOME'
+38     10     27    IDENT            AT
+39     10     30    NUMBER           0101
+40     11     12    KEYWORD          ACCEPT
+41     11     19    IDENT            WRK-NOME
+42     11     28    IDENT            AT
+43     11     31    NUMBER           0201
+44     12     12    KEYWORD          STOP
+45     12     17    KEYWORD          RUN
+46     12     20    PERIOD           .
+47     13     1     EOF              
+
+=== Erros de COPY (0) ===
+nenhum
+
+=== Erros léxicos (0) ===
+nenhum
+
+=== Erros sintáticos (2) ===
+[E] linha 6, col 8: SCREEN SECTION não é suportada pelo cobolc (entrada e saída por tela)
+[E] linha 10, col 27: posicionamento e cor de tela (AT) não são suportados pelo cobolc
+
+=== Erros semânticos (0) ===
+nenhum
+
+=== Identificação (§3.1) ===
+PROGRAM-ID: SEM006
+
+Resultado: FALHA (2 erros sintáticos)
