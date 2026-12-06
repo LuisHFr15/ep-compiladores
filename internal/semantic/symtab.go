@@ -365,7 +365,7 @@ func (in *Info) buildFiles() {
 		default:
 			in.errorf(sel.Pos, "organização '%s' não suportada no arquivo '%s'", sel.Organization, sel.Name)
 		}
-		if sel.AssignIsName {
+		if sel.AssignIsName && len(in.byName[sel.Assign]) > 0 {
 			fi.Assign = in.lookup(&ast.Ref{Pos: sel.Pos, Name: sel.Assign})
 		}
 		if sel.Status != nil {

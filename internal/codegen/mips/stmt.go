@@ -238,6 +238,9 @@ func (g *gen) move(src ast.Expr, t *ast.Ref) {
 		if g.info.DecimalComma {
 			flags |= 1 << 16
 		}
+		if dst.Pic.Float {
+			flags |= 1 << 17
+		}
 		g.ins("li $a3, %d", flags)
 		g.call("rt_edit")
 	case dst.Cat == semantic.CatNumeric:

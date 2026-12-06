@@ -177,6 +177,30 @@ re_out:
         addiu $t1, $t1, 1
         j    re_w
 re_done:
+        lw   $t0, 16($sp)
+        srl  $t1, $t0, 17
+        andi $t1, $t1, 1
+        beqz $t1, re_ret
+        lw   $a1, 8($sp)
+        lw   $t2, 28($sp)
+        lbu  $t3, 0($a1)
+        li   $t4, 32
+        beq  $t3, $t4, re_ret
+        li   $t5, 1
+re_f1:
+        bge  $t5, $t2, re_ret
+        addu $t6, $a1, $t5
+        lbu  $t7, 0($t6)
+        bne  $t7, $t4, re_f2
+        addiu $t5, $t5, 1
+        j    re_f1
+re_f2:
+        addiu $t5, $t5, -1
+        beqz $t5, re_ret
+        addu $t6, $a1, $t5
+        sb   $t3, 0($t6)
+        sb   $t4, 0($a1)
+re_ret:
         lw   $ra, 0($sp)
         addiu $sp, $sp, 48
         jr   $ra
