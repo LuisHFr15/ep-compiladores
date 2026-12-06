@@ -96,9 +96,14 @@ func (g *gen) displayItem(e ast.Expr) {
 		switch {
 		case sym.IsIndex:
 			g.call("rt_print_index")
-		case sym.Cat == semantic.CatNumeric && sym.Pic.Signed && e.Start == nil:
+		case sym.Cat == semantic.CatNumeric && e.Start == nil && (sym.Pic.Signed || sym.Pic.Scale > 0):
+			flags := flagsOf(sym)
+			if g.info.DecimalComma {
+				flags |= 0x400
+			}
 			g.ins("li $a1, %d", sym.ElemSize)
-			g.call("rt_print_signed")
+			g.ins("li $a2, %d", flags)
+			g.call("rt_print_num")
 		default:
 			g.ins("li $a1, %d", g.refSize(e))
 			g.call("rt_print")

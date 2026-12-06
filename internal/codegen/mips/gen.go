@@ -10,7 +10,7 @@ import (
 )
 
 var routineGroup = map[string]string{
-	"rt_print": "core", "rt_print_nl": "core", "rt_print_signed": "core", "rt_print_index": "core",
+	"rt_print": "core", "rt_print_nl": "core", "rt_print_signed": "core", "rt_print_index": "core", "rt_print_num": "core",
 	"rt_readline": "core", "rt_exit": "core",
 	"rt_move_alnum": "str", "rt_fill": "str", "rt_cmp_alnum": "str", "rt_cmp_fill": "str",
 	"rt_upper": "str", "rt_reverse": "str", "rt_accept_alnum": "str", "rt_is_numeric": "str",
