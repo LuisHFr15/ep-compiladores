@@ -1,4 +1,3 @@
-PROG024A copybook 'COD001A'
 sem001_move_alfabetico MOVE inválido
 sem002_identificadores mais de uma vez
 sem002_identificadores ambígua
