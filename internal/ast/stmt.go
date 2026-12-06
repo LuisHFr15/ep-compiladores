@@ -153,6 +153,21 @@ type Search struct {
 	Whens    []*SearchWhen
 }
 
+type CallArg struct {
+	Mode  string
+	Value Expr
+}
+
+type Call struct {
+	Pos
+	Target    Expr
+	Args      []CallArg
+	Returning *Ref
+	Except    *Branch
+}
+
+func (Call) stmtNode() {}
+
 type Delim struct {
 	Value Expr
 	All   bool

@@ -65,6 +65,7 @@ type Info struct {
 	Diags        []diagnostic.Diagnostic
 	ReturnCode   *Symbol
 	UsesReturn   bool
+	Calls        []string
 	allowCond    bool
 
 	byName     map[string][]*Symbol
@@ -84,6 +85,9 @@ func (in *Info) errorf(pos ast.Pos, format string, args ...any) {
 }
 
 func Analyze(prog *ast.Program) *Info {
+	if prog.Data == nil {
+		prog.Data = &ast.DataDivision{}
+	}
 	in := &Info{
 		Program:    prog,
 		LabelIndex: map[string]int{},
@@ -154,7 +158,7 @@ func (in *Info) buildData() {
 		}
 		working := d.Working
 		if !in.declares("RETURN-CODE") {
-			rc := &ast.DataItem{Level: 77, Name: "RETURN-CODE", Pic: "S9(4)", Value: &ast.Value{Kind: ast.ValueFigurative, Text: "ZERO"}}
+			rc := &ast.DataItem{Level: 77, Name: "RETURN-CODE", Pic: "S9(9)", Value: &ast.Value{Kind: ast.ValueFigurative, Text: "ZERO"}}
 			working = append([]*ast.DataItem{rc}, working...)
 		}
 		byRoot := map[string]*Symbol{}

@@ -179,6 +179,19 @@ func (in *Info) stmt(s ast.Stmt) {
 			in.cond(w.Cond)
 			in.stmts(w.Body)
 		}
+	case *ast.Call:
+		if lit, ok := s.Target.(*ast.StrLit); ok {
+			in.Calls = append(in.Calls, lit.Value)
+		} else {
+			in.errorf(s.Pos, "CALL dinâmico (nome em item de dados) não é suportado pelo cobolc")
+		}
+		for _, a := range s.Args {
+			in.expr(a.Value)
+		}
+		if s.Returning != nil {
+			in.ref(s.Returning, false)
+		}
+		in.branch(s.Except)
 	case *ast.Unstring:
 		in.expr(s.Src)
 		for _, d := range s.Delims {

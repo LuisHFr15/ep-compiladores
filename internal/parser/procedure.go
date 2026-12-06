@@ -13,7 +13,7 @@ var verbs = map[string]bool{
 	"PERFORM": true, "GO": true, "STOP": true, "EXIT": true, "CONTINUE": true,
 	"GOBACK": true, "SET": true, "SEARCH": true, "INSPECT": true, "OPEN": true,
 	"CLOSE": true, "READ": true, "WRITE": true, "START": true, "INITIALIZE": true,
-	"UNSTRING": true, "EXEC": true, "EXECUTE": true,
+	"UNSTRING": true, "EXEC": true, "EXECUTE": true, "CALL": true,
 }
 
 var stopWords = map[string]bool{
@@ -22,6 +22,7 @@ var stopWords = map[string]bool{
 	"WITH": true, "UNTIL": true, "INVALID": true, "ROUNDED": true, "ELSE": true,
 	"END": true, "THEN": true, "KEY": true, "INDEXED": true, "OTHER": true,
 	"REPLACING": true, "SIZE": true, "TALLYING": true, "DELIMITED": true, "POINTER": true,
+	"RETURNING": true, "USING": true, "EXCEPTION": true,
 }
 
 func (p *Parser) isVerb() bool {
@@ -213,6 +214,8 @@ func (p *Parser) parseStatement() ast.Stmt {
 		return p.parseInitialize(pos)
 	case "UNSTRING":
 		return p.parseUnstring(pos)
+	case "CALL":
+		return p.parseCall(pos)
 	case "OPEN":
 		return p.parseOpen(pos)
 	case "CLOSE":
@@ -505,6 +508,47 @@ func (p *Parser) parsePerform(pos ast.Pos) ast.Stmt {
 		p.expectWord("END-PERFORM")
 	}
 	return s
+}
+
+func (p *Parser) parseCall(pos ast.Pos) ast.Stmt {
+	c := &ast.Call{Pos: pos, Target: p.parseOperand()}
+	if p.acceptWord("USING") {
+		mode := "REFERENCE"
+		for {
+			if p.acceptWord("BY") {
+				switch {
+				case p.acceptWord("REFERENCE"):
+					mode = "REFERENCE"
+				case p.acceptWord("CONTENT"):
+					mode = "CONTENT"
+				case p.acceptWord("VALUE"):
+					mode = "VALUE"
+				default:
+					p.fail("esperado REFERENCE, CONTENT ou VALUE depois de BY, encontrado %s", p.describe(p.cur()))
+				}
+				continue
+			}
+			if p.acceptWord("REFERENCE") {
+				mode = "REFERENCE"
+				continue
+			}
+			if p.acceptWord("CONTENT") {
+				mode = "CONTENT"
+				continue
+			}
+			if !p.isOperandStart() {
+				break
+			}
+			c.Args = append(c.Args, ast.CallArg{Mode: mode, Value: p.parseOperand()})
+			p.accept(token.COMMA)
+		}
+	}
+	if p.acceptWord("RETURNING") {
+		c.Returning = p.parseRef()
+	}
+	c.Except = p.parseBranch("ON", "EXCEPTION")
+	p.acceptWord("END-CALL")
+	return c
 }
 
 func (p *Parser) parseUnstring(pos ast.Pos) ast.Stmt {

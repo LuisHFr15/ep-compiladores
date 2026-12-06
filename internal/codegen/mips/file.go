@@ -10,7 +10,7 @@ import (
 
 const tableSlots = 256
 
-func (g *gen) fcb(fi *semantic.FileInfo) string { return fmt.Sprintf("FCB%d", fi.Index) }
+func (g *gen) fcb(fi *semantic.FileInfo) string { return fmt.Sprintf("%sFCB%d", g.pfx, fi.Index) }
 
 func (g *gen) fileInit() {
 	for _, fi := range g.info.Files {
@@ -37,7 +37,7 @@ func (g *gen) cstrLabel(s string) string {
 	return g.bytesLabel("N", append([]byte(s), 0))
 }
 
-func (g *gen) fileData() string {
+func (g *gen) fileData() (string, []string) {
 	var b strings.Builder
 	var fcbs []string
 	for _, fi := range g.info.Files {
@@ -51,7 +51,7 @@ func (g *gen) fileData() string {
 		}
 		tbl := "0"
 		if fi.Org == "INDEXED" {
-			tbl = fmt.Sprintf("TBL%d", fi.Index)
+			tbl = fmt.Sprintf("%sTBL%d", g.pfx, fi.Index)
 		}
 		plain := "0"
 		if fi.Assign == nil {
@@ -60,11 +60,10 @@ func (g *gen) fileData() string {
 		fmt.Fprintf(&b, "\t.align 2\n%s:\t.word -1, 0, 0, %d, %d, 0, %d, %d, %s, 0, 0, 0\n\t.word 0, %s, 0, %s\n\t.space 128\n",
 			g.fcb(fi), orgCode(fi), fi.RecSize, keyOff, keyLen, tbl, plain, g.cstrLabel(fi.Select.Name))
 		if fi.Org == "INDEXED" {
-			fmt.Fprintf(&b, "TBL%d:\t.space %d\n", fi.Index, tableSlots*fi.RecSize)
+			fmt.Fprintf(&b, "%sTBL%d:\t.space %d\n", g.pfx, fi.Index, tableSlots*fi.RecSize)
 		}
 	}
-	fmt.Fprintf(&b, "\t.align 2\nFCBTAB:\t.word %s0\n", strings.Join(fcbs, ", ")+commaIf(len(fcbs) > 0))
-	return b.String()
+	return b.String(), fcbs
 }
 
 func commaIf(ok bool) string {

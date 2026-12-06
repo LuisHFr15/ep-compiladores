@@ -45,8 +45,12 @@ func (g *gen) stmt(s ast.Stmt) {
 		g.perform(s)
 	case *ast.GoTo:
 		g.ins("j %s", g.stmtLabelP(g.info.LabelIndex[s.Target.Text]))
-	case *ast.StopRun, *ast.Goback:
+	case *ast.StopRun:
 		g.stopRun()
+	case *ast.Goback:
+		g.goback()
+	case *ast.Call:
+		g.callStmt(s)
 	case *ast.Exit:
 		g.exit(s)
 	case *ast.Continue:
@@ -541,7 +545,7 @@ func (g *gen) exit(s *ast.Exit) {
 	case "SECTION":
 		g.ins("j %s", g.stmtLabelX(g.info.SectionEnd(g.curLabel)))
 	case "PROGRAM":
-		g.stopRun()
+		g.exitProgram()
 	}
 }
 

@@ -20,7 +20,7 @@ func (g *gen) dataImage() string {
 		g.initSym(img, root, root.Base)
 	}
 	var b strings.Builder
-	b.WriteString("DATA:\n")
+	b.WriteString(g.dataLabel() + ":\n")
 	for i := 0; i < len(img); i += 16 {
 		end := i + 16
 		if end > len(img) {
