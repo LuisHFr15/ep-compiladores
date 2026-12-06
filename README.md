@@ -199,7 +199,10 @@ Resultado atual: **7/7** programas com saída idêntica à do GnuCOBOL; **7/7** 
 ## Limitações
 
 - `**` só com expoente inteiro.
-- `CALL`, `REDEFINES`, `COMP`/`COMP-3` e `SCREEN SECTION` não são suportados e geram erro claro.
+- `CALL`, `SCREEN SECTION`, `EXEC SQL/CICS`, `CRT STATUS` e `AT`/`LINE`/`COLUMN` não são suportados e geram erro claro.
+- `COMP`, `COMP-3` e `BINARY` são tratados como `DISPLAY` decimal (muda só o tamanho em memória).
+- `ACCEPT ... FROM DATE/TIME` usa o fuso do computador que compilou (deslocamento fixo, sem horário de verão).
+- `SEARCH ALL` percorre a tabela em sequência (mesmo resultado para chaves únicas); `FUNCTION RANDOM` não reproduz a sequência do GnuCOBOL.
 - O arquivo indexado é simulado (até 256 registros) e tem formato próprio, não compatível com ISAM.
 - `COPY ... REPLACING` aceita `==pseudo-texto==` e palavras; `LEADING`/`TRAILING`, literais como operando e nome de copybook entre aspas não são suportados.
 - O MARS deixa um descritor preso (e bloqueia o nome) quando um `OPEN` falha; o runtime fecha o descritor preso logo depois da falha.
