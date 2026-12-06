@@ -49,15 +49,15 @@ Se qualquer fase tiver erro, o programa mostra a lista (linha, coluna e mensagem
 
 ```bash
 go build -o cobolc ./cmd/cobolc
-./cobolc -asm saida.asm tests/input_programs/CAIXAREG.cbl
-java -jar Mars4_5.jar nc sm saida.asm
+./cobolc tests/input_programs/CAIXAREG.cbl            # grava outputs/CAIXAREG.asm
+java -jar Mars4_5.jar nc sm outputs/CAIXAREG.asm
 ```
 
-Se `-asm` não for informado, o arquivo é gravado como `<nome do fonte>.asm` na pasta atual.
+O `.asm` é gravado em `outputs/<nome do fonte>.asm` (na pasta de onde você roda). `-asm nome.asm`, sem pasta, também vai para `outputs/`; com pasta (`-asm /tmp/x.asm`) fica onde você mandar.
 
 | Flag | Descrição |
 |---|---|
-| `-asm <arquivo.asm>` | Destino do código MIPS. |
+| `-asm <arquivo.asm>` | Destino do código MIPS (sem pasta, grava em `outputs/`). |
 | `-o <arquivo.txt>` | Grava o relatório completo (fluxo de tokens, erros de COPY, léxicos, sintáticos e semânticos). É gravado mesmo com erros. |
 | `-tokens` | Imprime o fluxo de tokens no terminal (por padrão só aparecem os erros e o resultado). |
 | `-I <pasta>` | Pasta extra para procurar copybooks e subprogramas (pode repetir). |
@@ -74,6 +74,14 @@ java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar Mars4_5.jar nc
 ```
 
 `me` manda as mensagens do MARS para o stderr; sem isso, ele acrescenta uma linha em branco ao fim da saída.
+
+**Arquivos de dados em outra pasta:** o nome do arquivo está fixo no COBOL (`'CADASTRO2.dat'`). Para o programa achar (e gravar) os arquivos numa pasta qualquer, sem dar `cd`, passe a pasta depois do `.asm` com `pa`:
+
+```bash
+java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar Mars4_5.jar nc me sm outputs/BUSCA01A.asm pa tests/data/BUSCA01A < entrada.txt
+```
+
+Nome relativo no COBOL é procurado nessa pasta (que precisa existir); nome absoluto não muda; sem `pa`, vale a pasta atual. Equivale ao `COB_FILE_PATH` do GnuCOBOL. Detalhes e o atalho `scripts/demo.sh -d <pasta> PROGRAMA` em `docs/como-rodar.md`.
 
 ---
 
@@ -178,7 +186,7 @@ Os programas de validação estão em `tests/input_programs/` (7 `.cbl` do repos
 
 | Script | O que faz |
 |---|---|
-| `scripts/run-mips-tests.sh [programa]` | Compila cada programa de `tests/programs.txt`, roda no MARS e compara a saída (e os arquivos gerados) com `tests/expected/`. Os `.asm` ficam em `tests/asm/`. |
+| `scripts/run-mips-tests.sh [programa]` | Compila cada programa de `tests/programs.txt`, roda no MARS e compara a saída (e os arquivos gerados) com `tests/expected/`; também roda `BUSCA01A` e `CAD0005A` de uma pasta vazia com `pa <pasta de dados>`. Os `.asm` ficam em `outputs/`. |
 | `scripts/run-tests.sh` | Roda o compilador em cada programa e grava o relatório em `tests/outputs/`. |
 | `scripts/run-error-tests.sh` | Confere os erros léxicos inseridos (`tests/error_programs/`), os erros semânticos (`tests/semantic_programs/`) e a rejeição dos programas de `tests/rejected.txt`. |
 | `scripts/gen-reference.sh` | Regenera `tests/expected/` com o `cobc`, inclusive os casos de erro de execução de `tests/runtime_errors.txt` (saída + mensagem de erro + código). |
@@ -223,10 +231,12 @@ Resultado atual: **21/21** programas com saída idêntica à do GnuCOBOL (5 dele
 │   ├── ast/  codegen/mips/  diagnostic/  lexer/  parser/
 │   ├── preprocess/  report/  semantic/  source/  token/
 │   └── codegen/mips/runtime/   # rotinas MIPS (core, str, num, edit, inspect, file)
-├── scripts/                 # run-mips-tests, run-tests, run-error-tests, gen-reference
+├── scripts/                 # run-mips-tests, run-tests, run-error-tests, gen-reference, scan/smoke/fuzz, demo
+├── inputs/codigo_fonte_cobol/   # fontes COBOL do professor
+├── outputs/                 # .asm gerados (ignorados pelo git)
 ├── examples/hello.cbl
 └── tests/
-    ├── input_programs/  stdin/  data/  expected/  asm/  outputs/
+    ├── input_programs/  stdin/  data/  smoke/  expected/  outputs/
     └── error_programs/  error_outputs/  semantic_programs/  rejected.txt  programs.txt
 ```
 
