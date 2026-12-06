@@ -372,21 +372,24 @@ I54:
 	jal rt_print
 	addiu $a0, $s0, 0
 	li $a1, 8
-	jal rt_print
+	li $a2, 1026
+	jal rt_print_num
 	jal rt_print_nl
 	la $a0, S62
 	li $a1, 10
 	jal rt_print
 	addiu $a0, $s0, 8
 	li $a1, 8
-	jal rt_print
+	li $a2, 1026
+	jal rt_print_num
 	jal rt_print_nl
 	la $a0, S63
 	li $a1, 10
 	jal rt_print
 	addiu $a0, $s0, 16
 	li $a1, 8
-	jal rt_print
+	li $a2, 1026
+	jal rt_print_num
 	jal rt_print_nl
 	la $a0, S64
 	li $a1, 13
@@ -397,7 +400,8 @@ I54:
 	jal rt_print
 	addiu $a0, $s0, 26
 	li $a1, 12
-	jal rt_print
+	li $a2, 1028
+	jal rt_print_num
 	jal rt_print_nl
 	addiu $a1, $s0, 26
 	la $a0, TN0
@@ -428,7 +432,8 @@ I54:
 	jal rt_print
 	addiu $a0, $s0, 26
 	li $a1, 12
-	jal rt_print
+	li $a2, 1028
+	jal rt_print_num
 	jal rt_print_nl
 	j I56
 I55:
@@ -661,6 +666,59 @@ rl_e:
 rt_exit:
         li   $v0, 10
         syscall
+
+# rt_print_num(a0=addr, a1=size, a2=flags: byte0 escala, bit8 sinal, bit10 virgula)
+# imprime como o GnuCOBOL: sinal na frente (se houver) e ponto decimal na posicao da escala
+rt_print_num:
+        move $t0, $a0
+        move $t1, $a1
+        andi $t2, $a2, 255
+        li   $t3, 0
+        andi $t4, $a2, 256
+        beqz $t4, rpn_ns
+        addu $t5, $t0, $t1
+        lbu  $t5, -1($t5)
+        li   $t6, 112
+        blt  $t5, $t6, rpn_sg
+        li   $t3, 1
+rpn_sg:
+        li   $a0, 43
+        beqz $t3, rpn_ps
+        li   $a0, 45
+rpn_ps:
+        li   $v0, 11
+        syscall
+rpn_ns:
+        subu $t7, $t1, $t2
+        li   $t8, 0
+rpn_l:
+        bge  $t8, $t1, rpn_e
+        beqz $t2, rpn_d
+        bne  $t8, $t7, rpn_d
+        li   $a0, 46
+        andi $t9, $a2, 1024
+        beqz $t9, rpn_pd
+        li   $a0, 44
+rpn_pd:
+        li   $v0, 11
+        syscall
+rpn_d:
+        addu $t9, $t0, $t8
+        lbu  $a0, 0($t9)
+        addiu $t6, $t1, -1
+        bne  $t8, $t6, rpn_o
+        andi $t5, $a2, 256
+        beqz $t5, rpn_o
+        li   $t5, 112
+        blt  $a0, $t5, rpn_o
+        addiu $a0, $a0, -64
+rpn_o:
+        li   $v0, 11
+        syscall
+        addiu $t8, $t8, 1
+        j    rpn_l
+rpn_e:
+        jr   $ra
 
 # ===== str =====
         .text
