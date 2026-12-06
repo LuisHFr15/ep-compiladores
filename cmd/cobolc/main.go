@@ -5,9 +5,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strconv"
 	"strings"
 
 	"ep-compiladores/internal/codegen/mips"
+	"ep-compiladores/internal/diagnostic"
 	"ep-compiladores/internal/lexer"
 	"ep-compiladores/internal/parser"
 	"ep-compiladores/internal/preprocess"
@@ -50,12 +53,24 @@ func main() {
 
 	res := &report.Result{Path: path, Copy: exp.Diags}
 	res.Stream = lexer.New(text, *debug).Tokenize()
+	locate := func(ds []diagnostic.Diagnostic) {
+		for i := range ds {
+			file, line := exp.Locate(ds[i].Line)
+			if file != "" {
+				ds[i].Message = "(" + file + ") " + ds[i].Message
+			}
+			ds[i].Line = line
+		}
+	}
+	locate(res.Stream.Diagnostics)
 
 	var info *semantic.Info
 	if len(res.Copy) == 0 && !res.Stream.HasErrors() {
 		res.Program, res.Syntax = parser.New(res.Stream.Tokens).ParseProgram()
+		locate(res.Syntax)
 		if len(res.Syntax) == 0 {
 			info = semantic.Analyze(res.Program)
+			locate(info.Diags)
 			res.Semantic = info.Diags
 		}
 	}
@@ -80,7 +95,7 @@ func main() {
 
 	asm, err := mips.Generate(info)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "erro:", err)
+		fmt.Fprintln(os.Stderr, "erro:", locateText(exp, err.Error()))
 		os.Exit(1)
 	}
 	target := *asmOut
@@ -92,6 +107,19 @@ func main() {
 		fmt.Fprintln(os.Stderr, "erro ao gravar assembly:", err)
 		os.Exit(1)
 	}
+}
+
+var lineRef = regexp.MustCompile(`linha (\d+),`)
+
+func locateText(exp *preprocess.Expander, msg string) string {
+	return lineRef.ReplaceAllStringFunc(msg, func(m string) string {
+		n, _ := strconv.Atoi(lineRef.FindStringSubmatch(m)[1])
+		file, line := exp.Locate(n)
+		if file != "" {
+			return "linha " + strconv.Itoa(line) + " (" + file + "),"
+		}
+		return "linha " + strconv.Itoa(line) + ","
+	})
 }
 
 func write(path, data string) error {
