@@ -3,7 +3,7 @@
 # Uso: demo.sh [-i] [-d pasta-de-dados] <PROGRAMA>
 #   sem -d: copia os arquivos de partida de tests/smoke/<PROGRAMA>.data/ (e tests/data/<PROGRAMA>/)
 #           para /tmp/demo/<PROGRAMA> e usa essa pasta como pasta de dados
-#   com -d: usa a sua pasta de dados (os arquivos que o programa criar ou alterar ficam nela)
+#   com -d: usa a sua pasta de dados, ou o seu arquivo de dados (o que o programa criar ou alterar fica ali, nao numa copia)
 #   sem -i: usa a entrada de tests/smoke/<PROGRAMA>.in (ou tests/stdin/<PROGRAMA>.in)
 #   com -i: le do teclado
 set -u
@@ -21,8 +21,12 @@ done
 nome="${1:?uso: demo.sh [-i] [-d pasta-de-dados] <PROGRAMA>}"
 
 if [ -n "$dados" ]; then
-	mkdir -p "$dados"
-	dados="$(cd "$dados" && pwd)"
+	if [ -f "$dados" ]; then
+		dados="$(cd "$(dirname "$dados")" && pwd)/$(basename "$dados")"
+	else
+		mkdir -p "$dados"
+		dados="$(cd "$dados" && pwd)"
+	fi
 fi
 
 src=""
@@ -59,5 +63,11 @@ if [ "$interativo" -eq 1 ]; then
 else
 	"${mars[@]}" < "$in"
 fi
-echo "--- saida $?; arquivos na pasta de dados:"
-ls -A "$work"
+code=$?
+if [ -f "$work" ]; then
+	echo "--- saida $code; arquivo de dados: $work; arquivos na mesma pasta:"
+	ls -A "$(dirname "$work")"
+else
+	echo "--- saida $code; arquivos na pasta de dados:"
+	ls -A "$work"
+fi
