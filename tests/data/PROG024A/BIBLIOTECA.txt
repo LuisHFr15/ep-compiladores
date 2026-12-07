@@ -1,0 +1,8 @@
+EMPRESTAR |15/10/2025|00002|O CORTICO                               |ALUISIO AZEVEDO     |N|15/10/2025|          
+EMPRESTAR |20/10/2025|00014|A HORA DA ESTRELA                       |CLARICE LISPECTOR   |N|20/10/2025|          
+EMPRESTAR |02/11/2025|00011|GRANDE SERTAO VEREDAS                   |GUIMARAES ROSA      |N|02/11/2025|          
+CADASTRAR |06/12/2026|01313|teste                                   |teste               |S|          |
+DEVOLVER  |06/12/2026|00002|O CORTICO                               |ALUISIO AZEVEDO     |S|06/12/2026|06/12/2026
+EMPRESTAR |06/12/2026|00002|O CORTICO                               |ALUISIO AZEVEDO     |N|06/12/2026|
+EMPRESTAR |06/12/2026|00003|VIDAS SECAS                             |GRACILIANO RAMOS    |N|06/12/2026|
+DEVOLVER  |06/12/2026|00003|VIDAS SECAS                             |GRACILIANO RAMOS    |S|06/12/2026|06/12/2026
