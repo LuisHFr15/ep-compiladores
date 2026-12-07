@@ -9,39 +9,91 @@ RT_F1:  .space 8
 RT_FNL: .byte 10
 RT_DDIR: .space 256
 RT_DARG: .space 128
+        .align 2
+RT_DBP: .word 0
+RT_DFILE: .word 0
         .text
 
-# rt_args(a0=argc, a1=argv): o primeiro argumento do MARS (pa <pasta>) e a pasta dos arquivos de dados;
-# o texto original fica em RT_DARG (um OPEN INPUT sem o arquivo na pasta tenta o argumento como caminho do arquivo)
+# rt_args(a0=argc, a1=argv): o primeiro argumento do MARS (pa) e a pasta dos arquivos de dados ou o proprio arquivo.
+# RT_DARG: texto do argumento; RT_DBP: nome base dele (0 se vazio); RT_DFILE: 1 se o argumento abre como arquivo;
+# RT_DDIR: pasta onde os nomes relativos do COBOL sao procurados (a pasta passada, ou a pasta do arquivo passado)
 rt_args:
-        blez $a0, rar_e
+        blez $a0, rar_x
+        addiu $sp, $sp, -8
+        sw   $ra, 0($sp)
         lw   $t0, 0($a1)
-        la   $t1, RT_DDIR
         la   $t5, RT_DARG
+        move $t6, $t5
         li   $t2, 0
 rar_l:
         lbu  $t3, 0($t0)
         beqz $t3, rar_d
         li   $t4, 120
         bge  $t2, $t4, rar_d
-        sb   $t3, 0($t1)
         sb   $t3, 0($t5)
-        addiu $t0, $t0, 1
-        addiu $t1, $t1, 1
         addiu $t5, $t5, 1
+        li   $t4, 47
+        bne  $t3, $t4, rar_n
+        move $t6, $t5
+rar_n:
+        addiu $t0, $t0, 1
         addiu $t2, $t2, 1
         j    rar_l
 rar_d:
         sb   $zero, 0($t5)
-        beqz $t2, rar_e
+        beqz $t2, rar_r
+        lbu  $t3, 0($t6)
+        beqz $t3, rar_p
+        sw   $t6, RT_DBP
+rar_p:
+        la   $a0, RT_DARG
+        li   $a1, 0
+        li   $a2, 0
+        li   $v0, 13
+        syscall
+        bltz $v0, rar_nf
+        move $a0, $v0
+        li   $v0, 16
+        syscall
+        li   $t0, 1
+        sw   $t0, RT_DFILE
+        la   $t0, RT_DARG
+        la   $t1, RT_DDIR
+        lw   $t6, RT_DBP
+rar_dd:
+        beq  $t0, $t6, rar_dz
+        lbu  $t3, 0($t0)
+        beqz $t3, rar_dz
+        sb   $t3, 0($t1)
+        addiu $t0, $t0, 1
+        addiu $t1, $t1, 1
+        j    rar_dd
+rar_dz:
+        sb   $zero, 0($t1)
+        j    rar_r
+rar_nf:
+        jal  rt_f_unleak
+        la   $t0, RT_DARG
+        la   $t1, RT_DDIR
+rar_fd:
+        lbu  $t3, 0($t0)
+        beqz $t3, rar_fe
+        sb   $t3, 0($t1)
+        addiu $t0, $t0, 1
+        addiu $t1, $t1, 1
+        j    rar_fd
+rar_fe:
         lbu  $t3, -1($t1)
         li   $t4, 47
-        beq  $t3, $t4, rar_z
+        beq  $t3, $t4, rar_fz
         sb   $t4, 0($t1)
         addiu $t1, $t1, 1
-rar_z:
+rar_fz:
         sb   $zero, 0($t1)
-rar_e:
+rar_r:
+        lw   $ra, 0($sp)
+        addiu $sp, $sp, 8
+rar_x:
         jr   $ra
 
 # rt_f_open(a0=fcb, a1=nome, a2=tam nome, a3=modo)
@@ -67,8 +119,44 @@ rfo_trim:
         j    rfo_trim
 rfo_cp:
         li   $t8, 120
-        ble  $t0, $t8, rfo_nl
+        ble  $t0, $t8, rfo_a0
         move $t0, $t8
+rfo_a0:
+        lbu  $t7, 0($a1)
+        li   $t8, 47
+        beq  $t7, $t8, rfo_nl
+        lw   $t5, RT_DBP
+        beqz $t5, rfo_sg
+        li   $t4, 0
+rfo_mc:
+        bge  $t4, $t0, rfo_me
+        addu $t6, $a1, $t4
+        lbu  $t6, 0($t6)
+        addu $t7, $t5, $t4
+        lbu  $t7, 0($t7)
+        bne  $t6, $t7, rfo_sg
+        addiu $t4, $t4, 1
+        j    rfo_mc
+rfo_me:
+        addu $t7, $t5, $t4
+        lbu  $t7, 0($t7)
+        beqz $t7, rfo_al
+rfo_sg:
+        lw   $t5, RT_DFILE
+        beqz $t5, rfo_nl
+        la   $t5, FCBTAB
+        lw   $t5, 4($t5)
+        bnez $t5, rfo_nl
+rfo_al:
+        addiu $t3, $a0, 64
+        la   $t5, RT_DARG
+rfo_ac:
+        lbu  $t6, 0($t5)
+        sb   $t6, 0($t3)
+        addiu $t3, $t3, 1
+        beqz $t6, rfo_pd
+        addiu $t5, $t5, 1
+        j    rfo_ac
 rfo_nl:
         addiu $t3, $a0, 64
         la   $t5, RT_DDIR
@@ -125,7 +213,7 @@ rfo_op:
         syscall
         lw   $a0, 4($sp)
         lw   $a3, 8($sp)
-        bltz $v0, rfo_t2
+        bltz $v0, rfo_err
 rfo_su:
         sw   $v0, 0($a0)
         sw   $a3, 4($a0)
@@ -187,21 +275,6 @@ rfo_idxo:
         li   $t0, -1
         sw   $t0, 0($a0)
         j    rfo_ret
-rfo_t2:
-        li   $t0, 1
-        bne  $a3, $t0, rfo_err
-        la   $t1, RT_DARG
-        lbu  $t2, 0($t1)
-        beqz $t2, rfo_err
-        jal  rt_f_unleak
-        la   $a0, RT_DARG
-        li   $a1, 0
-        li   $a2, 0
-        li   $v0, 13
-        syscall
-        lw   $a0, 4($sp)
-        lw   $a3, 8($sp)
-        bgez $v0, rfo_su
 rfo_err:
         jal  rt_f_unleak
         lw   $a0, 4($sp)
