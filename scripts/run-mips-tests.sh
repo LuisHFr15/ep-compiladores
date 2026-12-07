@@ -124,6 +124,48 @@ for name in BUSCA01A CAD0005A; do
 	fi
 done
 
+for modo in igual renomeado; do
+	[ -n "$only" ] && [ "$only" != CAD0005A ] && continue
+	total=$((total + 1))
+	work="$tmp/work_arq_$modo"
+	mkdir -p "$work" "$tmp/vazio"
+	arq="$work/CADAGENDA.dat"
+	[ "$modo" = renomeado ] && arq="$work/agenda_renomeada.dat"
+	cp tests/data/CAD0005A/CADAGENDA.dat "$arq"
+	ok=1
+	for suffix in "" 2; do
+		in=/dev/null
+		[ -f "tests/stdin/CAD0005A.in$suffix" ] && in="$root/tests/stdin/CAD0005A.in$suffix"
+		[ -n "$suffix" ] && [ "$in" = /dev/null ] && continue
+		(cd "$tmp/vazio" && perl -e 'alarm shift; exec @ARGV' 120 java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar "$mars" nc me sm "$root/outputs/CAD0005A.asm" pa "$arq" < "$in" > "$tmp/CAD0005A.arq$suffix" 2> /dev/null)
+		if ! cmp -s "$tmp/CAD0005A.arq$suffix" "tests/expected/CAD0005A.out$suffix"; then
+			ok=0
+			echo "[FALHA] CAD0005A gravando no arquivo passado ($modo): saida$suffix difere"
+		fi
+	done
+	if [ "$(ls -A "$work" | wc -l | tr -d ' ')" != 1 ]; then
+		ok=0
+		echo "[FALHA] CAD0005A ($modo): apareceu arquivo alem do passado: $(ls -A "$work" | tr '\n' ' ')"
+	fi
+	if [ "$ok" -eq 1 ]; then
+		passed=$((passed + 1))
+		echo "[OK] CAD0005A (pa com o arquivo, nome $modo: le e regrava o proprio arquivo)"
+	fi
+done
+
+if [ -z "$only" ] || [ "$only" = CAD0004A ]; then
+	total=$((total + 1))
+	work="$tmp/work_arq_CAD0004A"
+	mkdir -p "$work" "$tmp/vazio"
+	(cd "$tmp/vazio" && perl -e 'alarm shift; exec @ARGV' 120 java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar "$mars" nc me sm "$root/outputs/CAD0004A.asm" pa "$work/CADASTRO.dat" < "$root/tests/stdin/CAD0004A.in" > "$tmp/CAD0004A.arq" 2> /dev/null)
+	if cmp -s "$tmp/CAD0004A.arq" tests/expected/CAD0004A.out && cmp -s "$work/CADASTRO.dat" tests/expected/CAD0004A.files/CADASTRO.dat && [ "$(ls -A "$work" | wc -l | tr -d ' ')" = 1 ]; then
+		passed=$((passed + 1))
+		echo "[OK] CAD0004A (pa com o caminho do arquivo a criar: grava nele)"
+	else
+		echo "[FALHA] CAD0004A com pa apontando para o arquivo a criar: saida ou arquivo difere"
+	fi
+fi
+
 echo
 echo "Resumo: $passed/$total programas com saida identica ao GnuCOBOL"
 [ "$passed" -eq "$total" ]
