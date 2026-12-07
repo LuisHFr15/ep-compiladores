@@ -81,7 +81,7 @@ java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar Mars4_5.jar nc
 java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar Mars4_5.jar nc me sm outputs/BUSCA01A.asm pa tests/data/BUSCA01A < entrada.txt
 ```
 
-Nome relativo no COBOL é procurado nessa pasta (que precisa existir); nome absoluto não muda; sem `pa`, vale a pasta atual. Para quem só **lê**, `pa` também aceita o caminho do arquivo (`pa /qualquer/lugar/clientes.dat`, com qualquer nome); para gravar, passe a pasta. Equivale ao `COB_FILE_PATH` do GnuCOBOL. Detalhes e o atalho `scripts/demo.sh -d <pasta> PROGRAMA` em `docs/como-rodar.md`.
+Nome relativo no COBOL é procurado nessa pasta (que precisa existir); nome absoluto não muda; sem `pa`, vale a pasta atual. O que o programa criar ou regravar também fica nela. `pa` aceita ainda o caminho do **arquivo** (`pa /qualquer/lugar/ESTOQUE.dat`): o programa lê e grava nesse arquivo quando ele tem o nome do COBOL ou quando o programa usa um arquivo só (então qualquer nome serve); os outros arquivos do programa ficam na pasta dele. Equivale ao `COB_FILE_PATH` do GnuCOBOL. Detalhes e o atalho `scripts/demo.sh -d <pasta ou arquivo> PROGRAMA` em `docs/como-rodar.md`.
 
 ---
 
@@ -186,7 +186,7 @@ Os programas de validação estão em `tests/input_programs/` (7 `.cbl` do repos
 
 | Script | O que faz |
 |---|---|
-| `scripts/run-mips-tests.sh [programa]` | Compila cada programa de `tests/programs.txt`, roda no MARS e compara a saída (e os arquivos gerados) com `tests/expected/`; também roda `BUSCA01A` e `CAD0005A` de uma pasta vazia com `pa <pasta de dados>`. Os `.asm` ficam em `outputs/`. |
+| `scripts/run-mips-tests.sh [programa]` | Compila cada programa de `tests/programs.txt`, roda no MARS e compara a saída (e os arquivos gerados) com `tests/expected/`; também roda `BUSCA01A` e `CAD0005A` de uma pasta vazia com `pa <pasta de dados>`, e `CAD0005A` e `CAD0004A` com `pa <arquivo>` (o programa lê e grava no arquivo passado). Os `.asm` ficam em `outputs/`. |
 | `scripts/run-tests.sh` | Roda o compilador em cada programa e grava o relatório em `tests/outputs/`. |
 | `scripts/run-error-tests.sh` | Confere os erros léxicos inseridos (`tests/error_programs/`), os erros semânticos (`tests/semantic_programs/`) e a rejeição dos programas de `tests/rejected.txt`. |
 | `scripts/gen-reference.sh` | Regenera `tests/expected/` com o `cobc`, inclusive os casos de erro de execução de `tests/runtime_errors.txt` (saída + mensagem de erro + código). |
