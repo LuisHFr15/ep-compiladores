@@ -204,7 +204,13 @@ func (p *Parser) parseIdentification() *ast.IdentificationDivision {
 	p.expect(token.PERIOD)
 	p.expect(token.PROGRAM_ID)
 	p.expect(token.PERIOD)
-	name := p.expectIdent("nome do programa")
+	var name ast.Name
+	if t := p.cur(); t.Type == token.STRING {
+		name = ast.Name{Pos: p.here(), Text: unquote(t.Literal)}
+		p.pos++
+	} else {
+		name = p.expectIdent("nome do programa")
+	}
 	p.expect(token.PERIOD)
 
 	for p.cur().Type == token.IDENT && token.IsIdentParagraph(p.cur().Literal) && p.peek(1).Type == token.PERIOD {

@@ -19,6 +19,10 @@ func (g *gen) stmt(s ast.Stmt) {
 	case *ast.Accept:
 		g.accept(s)
 	case *ast.Move:
+		if s.Corresponding {
+			g.moveCorresponding(s)
+			break
+		}
 		for _, t := range s.Targets {
 			g.tmp = 0
 			g.move(s.Src, t)
@@ -41,16 +45,23 @@ func (g *gen) stmt(s ast.Stmt) {
 		g.perform(s)
 	case *ast.GoTo:
 		g.ins("j %s", g.stmtLabelP(g.info.LabelIndex[s.Target.Text]))
-	case *ast.StopRun, *ast.Goback:
-		g.ins("li $v0, 10")
-		g.ins("syscall")
-	case *ast.Exit, *ast.Continue:
+	case *ast.StopRun:
+		g.stopRun()
+	case *ast.Goback:
+		g.goback()
+	case *ast.Call:
+		g.callStmt(s)
+	case *ast.Exit:
+		g.exit(s)
+	case *ast.Continue:
 	case *ast.Set:
 		g.set(s)
 	case *ast.Search:
 		g.search(s)
 	case *ast.Inspect:
 		g.inspect(s)
+	case *ast.Unstring:
+		g.unstring(s)
 	case *ast.Initialize:
 		g.initialize(s)
 	case *ast.Open:
@@ -65,6 +76,41 @@ func (g *gen) stmt(s ast.Stmt) {
 		g.start(s)
 	default:
 		g.errf(s.Position(), "comando não suportado na geração de código")
+	}
+}
+
+func (g *gen) moveCorresponding(s *ast.Move) {
+	src := s.Src.(*ast.Ref)
+	ss := g.symOf(src)
+	for _, t := range s.Targets {
+		ts := g.symOf(t)
+		if ss == nil || ts == nil {
+			continue
+		}
+		g.corr(ss, ts, src.Subs, t.Subs, s.Pos)
+	}
+}
+
+func (g *gen) corr(src, dst *semantic.Symbol, ssubs, dsubs []ast.Expr, pos ast.Pos) {
+	for _, cs := range src.Children {
+		if cs.Name == "" || cs.Item.Redefines != "" || cs.Occurs > 0 {
+			continue
+		}
+		cd := dst.ChildByName(cs.Name)
+		if cd == nil || cd.Item.Redefines != "" || cd.Occurs > 0 {
+			continue
+		}
+		switch {
+		case len(cs.Children) > 0 && len(cd.Children) > 0:
+			g.corr(cs, cd, ssubs, dsubs, pos)
+		case len(cs.Children) == 0 && len(cd.Children) == 0:
+			sr := &ast.Ref{Pos: pos, Name: cs.Name, Subs: ssubs}
+			dr := &ast.Ref{Pos: pos, Name: cd.Name, Subs: dsubs}
+			g.info.Refs[sr] = cs
+			g.info.Refs[dr] = cd
+			g.tmp = 0
+			g.move(sr, dr)
+		}
 	}
 }
 
@@ -96,9 +142,14 @@ func (g *gen) displayItem(e ast.Expr) {
 		switch {
 		case sym.IsIndex:
 			g.call("rt_print_index")
-		case sym.Cat == semantic.CatNumeric && sym.Pic.Signed && e.Start == nil:
+		case sym.Cat == semantic.CatNumeric && e.Start == nil && (sym.Pic.Signed || sym.Pic.Scale > 0):
+			flags := flagsOf(sym)
+			if g.info.DecimalComma {
+				flags |= 0x400
+			}
 			g.ins("li $a1, %d", sym.ElemSize)
-			g.call("rt_print_signed")
+			g.ins("li $a2, %d", flags)
+			g.call("rt_print_num")
 		default:
 			g.ins("li $a1, %d", g.refSize(e))
 			g.call("rt_print")
@@ -108,8 +159,36 @@ func (g *gen) displayItem(e ast.Expr) {
 	}
 }
 
+var clockKinds = map[string]int{
+	"DATE": 1, "DATE YYYYMMDD": 2, "DAY": 3, "DAY YYYYDDD": 4, "DAY-OF-WEEK": 5, "TIME": 6,
+}
+
+func (g *gen) acceptClock(a *ast.Accept, sym *semantic.Symbol) {
+	g.ins("li $a0, %d", clockKinds[a.From])
+	g.call("rt_clock")
+	if sym.Cat == semantic.CatNumeric && a.Target.Start == nil {
+		n := g.newTmp()
+		g.ins("move $a2, $v0")
+		g.ins("la $a0, %s", n)
+		g.ins("la $a1, RT_CLKB")
+		g.ins("li $a3, %d", g.alnumFlags(sym))
+		g.call("rt_load_alnum")
+		g.storeNum(n, a.Target, 0)
+		return
+	}
+	g.ins("move $a3, $v0")
+	g.addrOf("$a0", a.Target)
+	g.ins("li $a1, %d", g.refSize(a.Target))
+	g.ins("la $a2, RT_CLKB")
+	g.call("rt_move_alnum")
+}
+
 func (g *gen) accept(a *ast.Accept) {
 	sym := g.symOf(a.Target)
+	if a.From != "" {
+		g.acceptClock(a, sym)
+		return
+	}
 	g.addrOf("$a0", a.Target)
 	if sym.Cat == semantic.CatNumeric && a.Target.Start == nil {
 		flags := flagsOf(sym)
@@ -148,7 +227,9 @@ func (g *gen) move(src ast.Expr, t *ast.Ref) {
 	numSrc := g.isNumeric(src)
 	switch {
 	case dst.Cat == semantic.CatNumeric && (numSrc || g.isAlnumRef(src)):
+		g.alnumDest = dst
 		n := g.evalNum(src)
+		g.alnumDest = nil
 		g.storeNum(n, t, 0)
 	case dst.Cat == semantic.CatEdited && numSrc:
 		n := g.evalNum(src)
@@ -159,10 +240,24 @@ func (g *gen) move(src ast.Expr, t *ast.Ref) {
 		if g.info.DecimalComma {
 			flags |= 1 << 16
 		}
+		if dst.Pic.Float {
+			flags |= 1 << 17
+		}
 		g.ins("li $a3, %d", flags)
 		g.call("rt_edit")
 	case dst.Cat == semantic.CatNumeric:
-		g.errf(t.Pos, "MOVE de literal alfanumérico para item numérico '%s' não suportado", t.Name)
+		lit, ok := src.(*ast.StrLit)
+		if !ok {
+			g.errf(t.Pos, "MOVE para o item numérico '%s' não suportado com esta origem", t.Name)
+			return
+		}
+		n := g.newTmp()
+		g.ins("la $a0, %s", n)
+		g.ins("la $a1, %s", g.strLabel(lit.Value))
+		g.ins("li $a2, %d", len([]byte(lit.Value)))
+		g.ins("li $a3, %d", g.alnumFlags(dst))
+		g.call("rt_load_alnum")
+		g.storeNum(n, t, 0)
 	default:
 		g.moveAlnum(src, t, dst)
 	}
@@ -196,24 +291,42 @@ func (g *gen) storeNum(num string, t *ast.Ref, extra int) {
 		g.errf(t.Pos, "destino '%s' não é numérico", t.Name)
 		return
 	}
+	skip := ""
+	if g.inArith {
+		skip = g.newLabel("Q")
+		if extra != 0 {
+			g.ins("or $s1, $s1, $s2")
+		}
+		g.ins("bnez $s2, %s", skip)
+	}
 	g.addrOf("$a1", t)
 	g.ins("la $a0, %s", num)
 	g.ins("li $a2, %d", sym.Pic.Size)
+	if t.Rounded {
+		extra |= 0x800
+	}
 	g.ins("li $a3, %d", flagsOf(sym)|extra)
 	g.call("rt_store")
-	if extra != 0 {
+	if extra&0x200 != 0 {
 		g.ins("or $s1, $s1, $v0")
+	}
+	if skip != "" {
+		g.label(skip)
 	}
 }
 
 func (g *gen) withSize(size *ast.Branch, body func(extra int)) {
+	g.ins("li $s2, 0")
+	g.inArith = true
 	if size == nil {
 		body(0)
+		g.inArith = false
 		return
 	}
 	notL, endL := g.newLabel("Z"), g.newLabel("Z")
 	g.ins("li $s1, 0")
 	body(0x200)
+	g.inArith = false
 	g.ins("beqz $s1, %s", notL)
 	g.stmts(size.On)
 	g.ins("j %s", endL)
@@ -353,11 +466,13 @@ func (g *gen) divide(s *ast.Divide) {
 				continue
 			}
 			q := g.newTmp()
-			g.ins("li $a3, %d", sym.Pic.Scale)
-			g.op3Keep("rt_div", q, x, y)
-			if extra != 0 {
-				g.ins("or $s1, $s1, $v0")
+			scale := sym.Pic.Scale
+			if t.Rounded {
+				scale++
 			}
+			g.ins("li $a3, %d", scale)
+			g.op3Keep("rt_div", q, x, y)
+			g.ins("or $s2, $s2, $v0")
 			g.storeNum(q, t, extra)
 			if i == 0 && s.Remainder != nil {
 				m := g.newTmp()
@@ -396,9 +511,14 @@ func (g *gen) evaluate(s *ast.Evaluate) {
 		body, next := g.newLabel("V"), g.newLabel("V")
 		for _, a := range w.Alts {
 			nxt := g.newLabel("V")
-			var c ast.Cond = &ast.Rel{Pos: w.Pos, L: s.Subject, Op: a.Op, R: a.Value}
-			if a.Class != "" {
+			var c ast.Cond
+			switch {
+			case a.Cond != nil:
+				c = a.Cond
+			case a.Class != "":
 				c = &ast.ClassCond{Pos: w.Pos, X: s.Subject, Class: a.Class, Neg: a.Neg}
+			default:
+				c = &ast.Rel{Pos: w.Pos, L: s.Subject, Op: a.Op, R: a.Value}
 			}
 			g.cond(c, body, nxt)
 			g.label(nxt)
@@ -413,17 +533,53 @@ func (g *gen) evaluate(s *ast.Evaluate) {
 	g.label(endL)
 }
 
+func (g *gen) exit(s *ast.Exit) {
+	switch s.Kind {
+	case "PERFORM":
+		if n := len(g.loops); n > 0 {
+			target := g.loops[n-1].done
+			if s.Cycle {
+				target = g.loops[n-1].cycle
+			}
+			g.ins("j %s", target)
+			return
+		}
+		g.errf(s.Pos, "EXIT PERFORM fora de um PERFORM em linha")
+	case "PARAGRAPH":
+		g.ins("j %s", g.stmtLabelX(g.curLabel))
+	case "SECTION":
+		g.ins("j %s", g.stmtLabelX(g.info.SectionEnd(g.curLabel)))
+	case "PROGRAM":
+		g.exitProgram()
+	}
+}
+
 func (g *gen) perform(s *ast.Perform) {
 	if s.Varying != nil {
 		g.tmp = 0
 		g.storeNum(g.evalNum(s.Varying.From), s.Varying.Var, 0)
 	}
-	test, body, done := g.newLabel("F"), g.newLabel("F"), g.newLabel("F")
+	test, body, done, cycle := g.newLabel("F"), g.newLabel("F"), g.newLabel("F"), g.newLabel("F")
+	if s.Times != nil {
+		g.tmp = 0
+		g.ins("addiu $sp, $sp, -4")
+		g.ins("la $a0, %s", g.evalNum(s.Times))
+		g.call("rt_num_to_int")
+		g.ins("sw $v0, 0($sp)")
+		g.label(test)
+		g.ins("lw $t0, 0($sp)")
+		g.ins("blez $t0, %s", done)
+		g.ins("addiu $t0, $t0, -1")
+		g.ins("sw $t0, 0($sp)")
+	}
 	if s.Until != nil {
 		g.label(test)
 		g.tmp = 0
 		g.cond(s.Until, done, body)
 		g.label(body)
+	}
+	if s.Target == nil {
+		g.loops = append(g.loops, loopCtx{done: done, cycle: cycle})
 	}
 	if s.Target != nil {
 		idx := g.info.LabelIndex[s.Target.Text]
@@ -436,6 +592,8 @@ func (g *gen) perform(s *ast.Perform) {
 		g.ins("la $t0, %s", ret)
 		g.ins("la $t1, %s", g.stmtLabelE(end))
 		g.ins("lw $t2, RT_PSP")
+		g.ins("li $t4, 8192")
+		g.ins("bge $t2, $t4, rt_perf_overflow")
 		g.ins("la $t3, RT_PSTK")
 		g.ins("addu $t3, $t3, $t2")
 		g.ins("sw $t0, 0($t3)")
@@ -446,7 +604,9 @@ func (g *gen) perform(s *ast.Perform) {
 		g.label(ret)
 	} else {
 		g.stmts(s.Body)
+		g.loops = g.loops[:len(g.loops)-1]
 	}
+	g.label(cycle)
 	if s.Varying != nil {
 		g.tmp = 0
 		cur := g.evalNum(s.Varying.Var)
@@ -455,9 +615,12 @@ func (g *gen) perform(s *ast.Perform) {
 		g.op3("rt_add", t, cur, by)
 		g.storeNum(t, s.Varying.Var, 0)
 	}
-	if s.Until != nil {
+	if s.Until != nil || s.Times != nil {
 		g.ins("j %s", test)
-		g.label(done)
+	}
+	g.label(done)
+	if s.Times != nil {
+		g.ins("addiu $sp, $sp, 4")
 	}
 }
 
@@ -508,6 +671,17 @@ func (g *gen) initLeaf(sym *semantic.Symbol, t *ast.Ref, repl []ast.InitReplace)
 }
 
 func (g *gen) set(s *ast.Set) {
+	if s.Bool != "" {
+		for _, t := range s.Targets {
+			sym := g.symOf(t)
+			if sym == nil || sym.CondOf == nil || len(sym.Values) == 0 {
+				continue
+			}
+			g.tmp = 0
+			g.move(valueExpr(t.Pos, sym.Values[0].From), g.parentRef(t, sym))
+		}
+		return
+	}
 	for _, t := range s.Targets {
 		n := g.evalNum(s.Value)
 		g.storeNum(n, t, 0)

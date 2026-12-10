@@ -48,6 +48,8 @@ func (p *Parser) envSentence(env *ast.EnvironmentDivision) {
 		env.DecimalComma = true
 	case p.isWord("SELECT"):
 		env.Files = append(env.Files, p.parseSelect())
+	case p.isWord("CRT") || p.isWord("CURSOR"):
+		p.fail("%s (terminal de tela) não é suportado pelo cobolc", p.cur().Literal)
 	default:
 		p.fail("sentença inesperada na ENVIRONMENT DIVISION: %s", p.describe(p.cur()))
 	}
@@ -150,12 +152,41 @@ func (p *Parser) dataSentence(d *ast.DataDivision, st *dataState) {
 	case p.cur().Type == token.NUMBER:
 		item := p.parseDataItem()
 		p.attach(d, st, item)
+	case p.isWord("SCREEN") && p.peek(1).Type == token.SECTION:
+		p.diags = append(p.diags, errorAt(p.here(), "SCREEN SECTION não é suportada pelo cobolc (entrada e saída por tela)"))
+		p.skipToProcedure()
+	case p.isWord("EXEC") || p.isWord("EXECUTE"):
+		p.diags = append(p.diags, errorAt(p.here(), "EXEC SQL/CICS não é suportado pelo cobolc"))
+		p.skipExec()
+		p.accept(token.PERIOD)
 	default:
 		p.fail("sentença inesperada na DATA DIVISION: %s", p.describe(p.cur()))
 	}
 }
 
+func (p *Parser) skipToProcedure() {
+	for !p.atEOF() && !p.isDivision("PROCEDURE") {
+		p.pos++
+	}
+}
+
+func (p *Parser) skipExec() {
+	for !p.atEOF() && !p.isWord("END-EXEC") {
+		p.pos++
+	}
+	p.acceptWord("END-EXEC")
+}
+
 func (p *Parser) attach(d *ast.DataDivision, st *dataState, item *ast.DataItem) {
+	if item.Level == 88 {
+		if len(st.stack) == 0 {
+			p.diags = append(p.diags, errorAt(item.Pos, "item de nível 88 sem item condicionado"))
+			return
+		}
+		owner := st.stack[len(st.stack)-1]
+		owner.Conds = append(owner.Conds, item)
+		return
+	}
 	if item.Level == 1 || item.Level == 77 {
 		st.stack = []*ast.DataItem{item}
 		switch {
@@ -183,6 +214,12 @@ func (p *Parser) attach(d *ast.DataDivision, st *dataState, item *ast.DataItem) 
 var clauseWords = map[string]bool{
 	"VALUE": true, "VALUES": true, "USAGE": true, "OCCURS": true, "INDEXED": true,
 	"COMP": true, "COMP-3": true, "COMPUTATIONAL": true, "BINARY": true,
+	"REDEFINES": true, "ASCENDING": true, "DESCENDING": true, "COMP-5": true, "PACKED-DECIMAL": true,
+}
+
+var usageWords = map[string]bool{
+	"COMP": true, "COMP-3": true, "COMPUTATIONAL": true, "COMPUTATIONAL-3": true, "BINARY": true,
+	"COMP-5": true, "COMPUTATIONAL-5": true, "COMP-4": true, "COMPUTATIONAL-4": true, "PACKED-DECIMAL": true,
 }
 
 var figurative = map[string]string{
@@ -197,7 +234,7 @@ func (p *Parser) parseDataItem() *ast.DataItem {
 	pos := p.here()
 	lvlTok := p.expect(token.NUMBER)
 	level, err := strconv.Atoi(lvlTok.Literal)
-	if err != nil || level < 1 || (level > 49 && level != 77) {
+	if err != nil || level < 1 || (level > 49 && level != 77 && level != 88) {
 		p.pos--
 		p.fail("nível de dado não suportado: %s", lvlTok.Literal)
 	}
@@ -220,15 +257,21 @@ func (p *Parser) parseDataItem() *ast.DataItem {
 		case p.acceptWord("USAGE"):
 			p.acceptWord("IS")
 			item.Usage = p.expectAnyWord("tipo de uso")
-		case p.isWord("COMP") || p.isWord("COMP-3") || p.isWord("COMPUTATIONAL") || p.isWord("BINARY"):
+		case isWordToken(cur) && usageWords[cur.Literal]:
 			item.Usage = cur.Literal
 			p.pos++
+		case p.acceptWord("REDEFINES"):
+			item.Redefines = p.expectIdent("nome do item redefinido").Text
 		case p.isWord("VALUE") || p.isWord("VALUES"):
 			p.pos++
 			if !p.acceptWord("IS") {
 				p.acceptWord("ARE")
 			}
-			item.Value = p.parseValue()
+			if item.Level == 88 {
+				item.Values = p.parseValueRanges()
+			} else {
+				item.Value = p.parseValue()
+			}
 		case p.acceptWord("OCCURS"):
 			n, err := strconv.Atoi(p.expect(token.NUMBER).Literal)
 			if err != nil {
@@ -237,6 +280,14 @@ func (p *Parser) parseDataItem() *ast.DataItem {
 			}
 			item.Occurs = n
 			p.acceptWord("TIMES")
+			for p.isWord("ASCENDING") || p.isWord("DESCENDING") {
+				p.pos++
+				p.acceptWord("KEY")
+				p.acceptWord("IS")
+				for p.cur().Type == token.IDENT && !clauseWords[p.cur().Literal] {
+					p.pos++
+				}
+			}
 			if p.acceptWord("INDEXED") {
 				p.acceptWord("BY")
 				for p.cur().Type == token.IDENT && !clauseWords[p.cur().Literal] {
@@ -252,8 +303,39 @@ func (p *Parser) parseDataItem() *ast.DataItem {
 	return item
 }
 
+func (p *Parser) parseValueRanges() []ast.ValueRange {
+	var out []ast.ValueRange
+	for p.cur().Type == token.NUMBER || p.cur().Type == token.STRING || p.isFigurative() || p.isWord("ALL") {
+		r := ast.ValueRange{From: p.parseValue()}
+		if p.acceptWord("THRU") || p.acceptWord("THROUGH") {
+			r.To = p.parseValue()
+		}
+		out = append(out, r)
+		p.accept(token.COMMA)
+	}
+	if len(out) == 0 {
+		p.fail("esperado valor em item de nível 88, encontrado %s", p.describe(p.cur()))
+	}
+	return out
+}
+
 func (p *Parser) parseValue() *ast.Value {
+	if p.isWord("ALL") {
+		p.pos++
+		if cur := p.cur(); cur.Type == token.STRING {
+			p.pos++
+			return &ast.Value{Kind: ast.ValueAll, Text: unquote(cur.Literal)}
+		}
+	}
 	cur := p.cur()
+	if cur.Type == token.OPERATOR && (cur.Literal == "-" || cur.Literal == "+") && p.peek(1).Type == token.NUMBER {
+		p.pos += 2
+		sign := ""
+		if cur.Literal == "-" {
+			sign = "-"
+		}
+		return &ast.Value{Kind: ast.ValueNumber, Text: sign + p.tokens[p.pos-1].Literal}
+	}
 	switch {
 	case cur.Type == token.NUMBER:
 		p.pos++

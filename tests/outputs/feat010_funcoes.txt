@@ -1,0 +1,415 @@
+Arquivo: tests/feature_programs/feat010_funcoes.cob
+
+=== Fluxo de tokens (394) ===
+#      LINHA  COL   TIPO             LEXEMA
+1      1      8     KEYWORD          IDENTIFICATION
+2      1      23    KEYWORD          DIVISION
+3      1      31    PERIOD           .
+4      2      8     KEYWORD          PROGRAM-ID
+5      2      18    PERIOD           .
+6      2      20    IDENT            FEAT010
+7      2      27    PERIOD           .
+8      3      8     KEYWORD          DATA
+9      3      13    KEYWORD          DIVISION
+10     3      21    PERIOD           .
+11     4      8     IDENT            WORKING-STORAGE
+12     4      24    KEYWORD          SECTION
+13     4      31    PERIOD           .
+14     5      8     NUMBER           01
+15     5      12    IDENT            WRK-CHAR
+16     5      37    KEYWORD          PIC
+17     5      41    PICTURE-STRING   X(01)
+18     5      46    PERIOD           .
+19     6      8     NUMBER           01
+20     6      12    IDENT            WRK-COD
+21     6      37    KEYWORD          PIC
+22     6      41    PICTURE-STRING   9(03)
+23     6      46    PERIOD           .
+24     7      8     NUMBER           01
+25     7      12    IDENT            WRK-SOMA
+26     7      37    KEYWORD          PIC
+27     7      41    PICTURE-STRING   9(04)
+28     7      47    IDENT            VALUE
+29     7      53    NUMBER           0
+30     7      54    PERIOD           .
+31     8      8     NUMBER           01
+32     8      12    IDENT            WRK-RESTO
+33     8      37    KEYWORD          PIC
+34     8      41    PICTURE-STRING   9(02)
+35     8      46    PERIOD           .
+36     9      8     NUMBER           01
+37     9      12    IDENT            WRK-NEG
+38     9      37    KEYWORD          PIC
+39     9      41    PICTURE-STRING   S9(03)
+40     9      48    IDENT            VALUE
+41     9      54    OPERATOR         -
+42     9      55    NUMBER           7
+43     9      56    PERIOD           .
+44     10     8     NUMBER           01
+45     10     12    IDENT            WRK-NEGRESTO
+46     10     37    KEYWORD          PIC
+47     10     41    PICTURE-STRING   S9(02)
+48     10     47    PERIOD           .
+49     11     8     NUMBER           01
+50     11     12    IDENT            WRK-DIAS
+51     11     37    KEYWORD          PIC
+52     11     41    PICTURE-STRING   9(07)
+53     11     46    PERIOD           .
+54     12     8     NUMBER           01
+55     12     12    IDENT            WRK-DATA
+56     12     37    KEYWORD          PIC
+57     12     41    PICTURE-STRING   9(08)
+58     12     46    PERIOD           .
+59     13     8     NUMBER           01
+60     13     12    IDENT            WRK-DATA2
+61     13     37    KEYWORD          PIC
+62     13     41    PICTURE-STRING   9(08)
+63     13     46    PERIOD           .
+64     14     8     NUMBER           01
+65     14     12    IDENT            WRK-INT
+66     14     37    KEYWORD          PIC
+67     14     41    PICTURE-STRING   S9(03)
+68     14     47    PERIOD           .
+69     15     8     NUMBER           01
+70     15     12    IDENT            WRK-DEC
+71     15     37    KEYWORD          PIC
+72     15     41    PICTURE-STRING   S9(03)V99
+73     15     50    PERIOD           .
+74     16     8     NUMBER           01
+75     16     12    IDENT            WRK-TAM
+76     16     37    KEYWORD          PIC
+77     16     41    PICTURE-STRING   9(03)
+78     16     46    PERIOD           .
+79     17     8     NUMBER           01
+80     17     12    IDENT            WRK-NOME
+81     17     37    KEYWORD          PIC
+82     17     41    PICTURE-STRING   X(25)
+83     17     47    IDENT            VALUE
+84     17     53    STRING           'ALGUM NOME'
+85     17     65    PERIOD           .
+86     18     8     NUMBER           01
+87     18     12    IDENT            WRK-RND
+88     18     37    KEYWORD          PIC
+89     18     41    PICTURE-STRING   9V9(05)
+90     18     48    PERIOD           .
+91     19     8     NUMBER           01
+92     19     12    IDENT            WRK-ALTURA
+93     19     37    KEYWORD          PIC
+94     19     41    PICTURE-STRING   9(02)
+95     19     47    IDENT            VALUE
+96     19     53    NUMBER           20
+97     19     55    PERIOD           .
+98     21     8     KEYWORD          PROCEDURE
+99     21     18    KEYWORD          DIVISION
+100    21     26    PERIOD           .
+101    22     8     IDENT            0000-PRINCIPAL
+102    22     22    PERIOD           .
+103    23     12    KEYWORD          MOVE
+104    23     17    STRING           'A'
+105    23     21    IDENT            TO
+106    23     24    IDENT            WRK-CHAR
+107    24     12    IDENT            COMPUTE
+108    24     20    IDENT            WRK-COD
+109    24     28    OPERATOR         =
+110    24     30    IDENT            FUNCTION
+111    24     39    IDENT            ORD
+112    24     42    LPAREN           (
+113    24     43    IDENT            WRK-CHAR
+114    24     51    RPAREN           )
+115    25     12    KEYWORD          DISPLAY
+116    25     20    STRING           'ORD A = '
+117    25     31    IDENT            WRK-COD
+118    26     12    KEYWORD          MOVE
+119    26     17    STRING           ' '
+120    26     21    IDENT            TO
+121    26     24    IDENT            WRK-CHAR
+122    27     12    IDENT            COMPUTE
+123    27     20    IDENT            WRK-COD
+124    27     28    OPERATOR         =
+125    27     30    IDENT            FUNCTION
+126    27     39    IDENT            ORD
+127    27     42    LPAREN           (
+128    27     43    IDENT            WRK-CHAR
+129    27     51    RPAREN           )
+130    28     12    KEYWORD          DISPLAY
+131    28     20    STRING           'ORD ESPACO = '
+132    28     36    IDENT            WRK-COD
+133    30     12    KEYWORD          MOVE
+134    30     17    NUMBER           123
+135    30     21    IDENT            TO
+136    30     24    IDENT            WRK-SOMA
+137    31     12    IDENT            COMPUTE
+138    31     20    IDENT            WRK-RESTO
+139    31     30    OPERATOR         =
+140    31     32    IDENT            FUNCTION
+141    31     41    IDENT            MOD
+142    31     44    LPAREN           (
+143    31     45    IDENT            WRK-SOMA
+144    31     53    COMMA            ,
+145    31     55    NUMBER           11
+146    31     57    RPAREN           )
+147    32     12    KEYWORD          DISPLAY
+148    32     20    STRING           'MOD 123 11 = '
+149    32     36    IDENT            WRK-RESTO
+150    33     12    IDENT            COMPUTE
+151    33     20    IDENT            WRK-RESTO
+152    33     30    OPERATOR         =
+153    33     32    IDENT            FUNCTION
+154    33     41    IDENT            MOD
+155    33     44    LPAREN           (
+156    33     45    NUMBER           22
+157    33     47    COMMA            ,
+158    33     49    NUMBER           11
+159    33     51    RPAREN           )
+160    34     12    KEYWORD          DISPLAY
+161    34     20    STRING           'MOD 22 11 = '
+162    34     35    IDENT            WRK-RESTO
+163    35     12    IDENT            COMPUTE
+164    35     20    IDENT            WRK-NEGRESTO
+165    35     33    OPERATOR         =
+166    35     35    IDENT            FUNCTION
+167    35     44    IDENT            MOD
+168    35     47    LPAREN           (
+169    35     48    IDENT            WRK-NEG
+170    35     55    COMMA            ,
+171    35     57    NUMBER           5
+172    35     58    RPAREN           )
+173    36     12    KEYWORD          DISPLAY
+174    36     20    STRING           'MOD -7 5 = '
+175    36     34    IDENT            WRK-NEGRESTO
+176    37     12    IDENT            COMPUTE
+177    37     20    IDENT            WRK-NEGRESTO
+178    37     33    OPERATOR         =
+179    37     35    IDENT            FUNCTION
+180    37     44    IDENT            MOD
+181    37     47    LPAREN           (
+182    37     48    NUMBER           7
+183    37     49    COMMA            ,
+184    37     51    NUMBER           -5
+185    37     53    RPAREN           )
+186    38     12    KEYWORD          DISPLAY
+187    38     20    STRING           'MOD 7 -5 = '
+188    38     34    IDENT            WRK-NEGRESTO
+189    39     12    IDENT            COMPUTE
+190    39     20    IDENT            WRK-NEGRESTO
+191    39     33    OPERATOR         =
+192    39     35    IDENT            FUNCTION
+193    39     44    IDENT            MOD
+194    39     47    LPAREN           (
+195    39     48    NUMBER           -10
+196    39     51    COMMA            ,
+197    39     53    NUMBER           -3
+198    39     55    RPAREN           )
+199    40     12    KEYWORD          DISPLAY
+200    40     20    STRING           'MOD -10 -3 = '
+201    40     36    IDENT            WRK-NEGRESTO
+202    42     12    KEYWORD          MOVE
+203    42     17    NUMBER           20250115
+204    42     26    IDENT            TO
+205    42     29    IDENT            WRK-DATA
+206    43     12    IDENT            COMPUTE
+207    43     20    IDENT            WRK-DIAS
+208    43     29    OPERATOR         =
+209    43     31    IDENT            FUNCTION
+210    43     40    IDENT            INTEGER-OF-DATE
+211    43     55    LPAREN           (
+212    43     56    IDENT            WRK-DATA
+213    43     64    RPAREN           )
+214    44     12    KEYWORD          DISPLAY
+215    44     20    STRING           'DIAS 20250115 = '
+216    44     39    IDENT            WRK-DIAS
+217    45     12    KEYWORD          MOVE
+218    45     17    NUMBER           19700101
+219    45     26    IDENT            TO
+220    45     29    IDENT            WRK-DATA2
+221    46     12    IDENT            COMPUTE
+222    46     20    IDENT            WRK-DIAS
+223    46     29    OPERATOR         =
+224    46     31    IDENT            FUNCTION
+225    46     40    IDENT            INTEGER-OF-DATE
+226    46     55    LPAREN           (
+227    46     56    IDENT            WRK-DATA2
+228    46     65    RPAREN           )
+229    47     12    KEYWORD          DISPLAY
+230    47     20    STRING           'DIAS 19700101 = '
+231    47     39    IDENT            WRK-DIAS
+232    48     12    KEYWORD          MOVE
+233    48     17    NUMBER           16010101
+234    48     26    IDENT            TO
+235    48     29    IDENT            WRK-DATA2
+236    49     12    IDENT            COMPUTE
+237    49     20    IDENT            WRK-DIAS
+238    49     29    OPERATOR         =
+239    49     31    IDENT            FUNCTION
+240    49     40    IDENT            INTEGER-OF-DATE
+241    49     55    LPAREN           (
+242    49     56    IDENT            WRK-DATA2
+243    49     65    RPAREN           )
+244    50     12    KEYWORD          DISPLAY
+245    50     20    STRING           'DIAS 16010101 = '
+246    50     39    IDENT            WRK-DIAS
+247    51     12    KEYWORD          MOVE
+248    51     17    NUMBER           20000229
+249    51     26    IDENT            TO
+250    51     29    IDENT            WRK-DATA2
+251    52     12    IDENT            COMPUTE
+252    52     20    IDENT            WRK-DIAS
+253    52     29    OPERATOR         =
+254    52     31    IDENT            FUNCTION
+255    52     40    IDENT            INTEGER-OF-DATE
+256    52     55    LPAREN           (
+257    52     56    IDENT            WRK-DATA2
+258    52     65    RPAREN           )
+259    53     12    KEYWORD          DISPLAY
+260    53     20    STRING           'DIAS 20000229 = '
+261    53     39    IDENT            WRK-DIAS
+262    54     12    IDENT            COMPUTE
+263    54     20    IDENT            WRK-DIAS
+264    54     29    OPERATOR         =
+265    54     31    IDENT            FUNCTION
+266    54     40    IDENT            INTEGER-OF-DATE
+267    54     55    LPAREN           (
+268    54     56    IDENT            WRK-DATA2
+269    54     65    RPAREN           )
+270    55     29    OPERATOR         -
+271    55     31    IDENT            FUNCTION
+272    55     40    IDENT            INTEGER-OF-DATE
+273    55     55    LPAREN           (
+274    55     56    IDENT            WRK-DATA
+275    55     64    RPAREN           )
+276    56     12    KEYWORD          DISPLAY
+277    56     20    STRING           'DIFERENCA = '
+278    56     35    IDENT            WRK-DIAS
+279    58     12    KEYWORD          MOVE
+280    58     17    NUMBER           3.7
+281    58     21    IDENT            TO
+282    58     24    IDENT            WRK-DEC
+283    59     12    IDENT            COMPUTE
+284    59     20    IDENT            WRK-INT
+285    59     28    OPERATOR         =
+286    59     30    IDENT            FUNCTION
+287    59     39    IDENT            INTEGER
+288    59     46    LPAREN           (
+289    59     47    IDENT            WRK-DEC
+290    59     54    RPAREN           )
+291    60     12    KEYWORD          DISPLAY
+292    60     20    STRING           'INTEGER 3.7 = '
+293    60     37    IDENT            WRK-INT
+294    61     12    KEYWORD          MOVE
+295    61     17    NUMBER           -3.2
+296    61     22    IDENT            TO
+297    61     25    IDENT            WRK-DEC
+298    62     12    IDENT            COMPUTE
+299    62     20    IDENT            WRK-INT
+300    62     28    OPERATOR         =
+301    62     30    IDENT            FUNCTION
+302    62     39    IDENT            INTEGER
+303    62     46    LPAREN           (
+304    62     47    IDENT            WRK-DEC
+305    62     54    RPAREN           )
+306    63     12    KEYWORD          DISPLAY
+307    63     20    STRING           'INTEGER -3.2 = '
+308    63     38    IDENT            WRK-INT
+309    64     12    KEYWORD          MOVE
+310    64     17    NUMBER           -4
+311    64     20    IDENT            TO
+312    64     23    IDENT            WRK-DEC
+313    65     12    IDENT            COMPUTE
+314    65     20    IDENT            WRK-INT
+315    65     28    OPERATOR         =
+316    65     30    IDENT            FUNCTION
+317    65     39    IDENT            INTEGER
+318    65     46    LPAREN           (
+319    65     47    IDENT            WRK-DEC
+320    65     54    RPAREN           )
+321    66     12    KEYWORD          DISPLAY
+322    66     20    STRING           'INTEGER -4 = '
+323    66     36    IDENT            WRK-INT
+324    67     12    KEYWORD          MOVE
+325    67     17    NUMBER           0.5
+326    67     21    IDENT            TO
+327    67     24    IDENT            WRK-RND
+328    68     12    IDENT            COMPUTE
+329    68     20    IDENT            WRK-INT
+330    68     28    OPERATOR         =
+331    68     30    NUMBER           1
+332    68     32    OPERATOR         +
+333    68     34    IDENT            FUNCTION
+334    68     43    IDENT            INTEGER
+335    68     50    LPAREN           (
+336    68     51    IDENT            WRK-RND
+337    68     59    OPERATOR         *
+338    68     61    LPAREN           (
+339    68     62    IDENT            WRK-ALTURA
+340    69     63    OPERATOR         -
+341    69     65    NUMBER           2
+342    69     66    RPAREN           )
+343    69     67    RPAREN           )
+344    70     12    KEYWORD          DISPLAY
+345    70     20    STRING           'INTEGER EXPR = '
+346    70     38    IDENT            WRK-INT
+347    72     12    IDENT            COMPUTE
+348    72     20    IDENT            WRK-TAM
+349    72     28    OPERATOR         =
+350    72     30    IDENT            FUNCTION
+351    72     39    IDENT            LENGTH
+352    72     45    LPAREN           (
+353    72     46    IDENT            WRK-NOME
+354    72     54    RPAREN           )
+355    73     12    KEYWORD          DISPLAY
+356    73     20    STRING           'LENGTH = '
+357    73     32    IDENT            WRK-TAM
+358    74     12    IDENT            COMPUTE
+359    74     20    IDENT            WRK-TAM
+360    74     28    OPERATOR         =
+361    74     30    IDENT            FUNCTION
+362    74     39    IDENT            LENGTH
+363    74     45    LPAREN           (
+364    74     46    IDENT            WRK-CHAR
+365    74     54    RPAREN           )
+366    74     56    OPERATOR         +
+367    74     58    NUMBER           1
+368    75     12    KEYWORD          DISPLAY
+369    75     20    STRING           'LENGTH + 1 = '
+370    75     36    IDENT            WRK-TAM
+371    77     12    IDENT            COMPUTE
+372    77     20    IDENT            WRK-RND
+373    77     28    OPERATOR         =
+374    77     30    IDENT            FUNCTION
+375    77     39    IDENT            RANDOM
+376    78     12    KEYWORD          IF
+377    78     15    IDENT            WRK-RND
+378    78     23    OPERATOR         >=
+379    78     26    NUMBER           0
+380    78     28    IDENT            AND
+381    78     32    IDENT            WRK-RND
+382    78     40    OPERATOR         <
+383    78     42    NUMBER           1
+384    79     15    KEYWORD          DISPLAY
+385    79     23    STRING           'RANDOM OK'
+386    80     12    KEYWORD          ELSE
+387    81     15    KEYWORD          DISPLAY
+388    81     23    STRING           'RANDOM ERRO '
+389    81     38    IDENT            WRK-RND
+390    82     12    IDENT            END-IF
+391    83     12    KEYWORD          STOP
+392    83     17    KEYWORD          RUN
+393    83     20    PERIOD           .
+394    84     1     EOF              
+
+=== Erros de COPY (0) ===
+nenhum
+
+=== Erros léxicos (0) ===
+nenhum
+
+=== Erros sintáticos (0) ===
+nenhum
+
+=== Erros semânticos (0) ===
+nenhum
+
+=== Identificação (§3.1) ===
+PROGRAM-ID: FEAT010
+
+Resultado: SUCESSO

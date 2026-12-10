@@ -19,12 +19,14 @@ type Display struct {
 type Accept struct {
 	Pos
 	Target *Ref
+	From   string
 }
 
 type Move struct {
 	Pos
-	Src     Expr
-	Targets []*Ref
+	Corresponding bool
+	Src           Expr
+	Targets       []*Ref
 }
 
 type Add struct {
@@ -79,6 +81,7 @@ type WhenAlt struct {
 	Value Expr
 	Class string
 	Neg   bool
+	Cond  Cond
 }
 
 type When struct {
@@ -89,6 +92,7 @@ type When struct {
 
 type Evaluate struct {
 	Pos
+	True     bool
 	Subject  Expr
 	Whens    []*When
 	Other    []Stmt
@@ -104,6 +108,7 @@ type Perform struct {
 	Pos
 	Target  *Name
 	Thru    *Name
+	Times   Expr
 	Varying *Varying
 	Until   Cond
 	Body    []Stmt
@@ -118,7 +123,11 @@ type StopRun struct{ Pos }
 
 type Goback struct{ Pos }
 
-type Exit struct{ Pos }
+type Exit struct {
+	Pos
+	Kind  string
+	Cycle bool
+}
 
 type Continue struct{ Pos }
 
@@ -126,6 +135,7 @@ type Set struct {
 	Pos
 	Targets []*Ref
 	Value   Expr
+	Bool    string
 }
 
 type SearchWhen struct {
@@ -136,11 +146,42 @@ type SearchWhen struct {
 
 type Search struct {
 	Pos
+	All      bool
 	Table    *Ref
 	AtEnd    []Stmt
 	HasAtEnd bool
 	Whens    []*SearchWhen
 }
+
+type CallArg struct {
+	Mode  string
+	Value Expr
+}
+
+type Call struct {
+	Pos
+	Target    Expr
+	Args      []CallArg
+	Returning *Ref
+	Except    *Branch
+}
+
+func (Call) stmtNode() {}
+
+type Delim struct {
+	Value Expr
+	All   bool
+}
+
+type Unstring struct {
+	Pos
+	Src    Expr
+	Delims []Delim
+	Into   []*Ref
+	Tally  *Ref
+}
+
+func (Unstring) stmtNode() {}
 
 type Region struct {
 	After  Expr
@@ -204,6 +245,7 @@ type Close struct {
 type Read struct {
 	Pos
 	File    *Name
+	Next    bool
 	Into    *Ref
 	Key     *Ref
 	AtEnd   *Branch

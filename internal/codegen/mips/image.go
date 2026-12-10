@@ -20,7 +20,7 @@ func (g *gen) dataImage() string {
 		g.initSym(img, root, root.Base)
 	}
 	var b strings.Builder
-	b.WriteString("DATA:\n")
+	b.WriteString(g.dataLabel() + ":\n")
 	for i := 0; i < len(img); i += 16 {
 		end := i + 16
 		if end > len(img) {
@@ -39,6 +39,9 @@ func (g *gen) dataImage() string {
 }
 
 func (g *gen) initSym(img []byte, s *semantic.Symbol, base int) {
+	if s.Item != nil && s.Item.Redefines != "" {
+		return
+	}
 	n := s.Occurs
 	if n < 1 {
 		n = 1
@@ -87,6 +90,10 @@ func (g *gen) applyValue(dst []byte, s *semantic.Symbol, v *ast.Value) {
 		b := figByte(v.Text)
 		for i := range dst {
 			dst[i] = b
+		}
+	case v.Kind == ast.ValueAll && len(v.Text) > 0:
+		for i := range dst {
+			dst[i] = v.Text[i%len(v.Text)]
 		}
 	case s.Cat == semantic.CatNumeric && v.Kind == ast.ValueNumber:
 		copy(dst, numField(v.Text, s.Pic))

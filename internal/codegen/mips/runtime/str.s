@@ -176,3 +176,108 @@ rrv_l:
         j    rrv_l
 rrv_e:
         jr   $ra
+
+# rt_unstr_next() -> v0 = ponteiro do proximo campo (0 se acabou), v1 = tamanho
+# estado em RT_UNS: 0 origem, 4 tamanho, 8 posicao, 12 qtd delimitadores, 16.. (ponteiro, tamanho, todos) x4, 64 campos
+        .data
+        .align 2
+RT_UNS:   .space 68
+        .text
+rt_unstr_next:
+        la   $t9, RT_UNS
+        lw   $t0, 8($t9)
+        lw   $t1, 4($t9)
+        lw   $t2, 0($t9)
+        bge  $t0, $t1, rus_none
+        move $t3, $t0
+rus_i:
+        bge  $t3, $t1, rus_end
+        lw   $t4, 12($t9)
+        li   $t5, 0
+rus_d:
+        bge  $t5, $t4, rus_n
+        mul  $t6, $t5, 12
+        addu $t6, $t9, $t6
+        lw   $t7, 16($t6)
+        lw   $t8, 20($t6)
+        addu $a0, $t3, $t8
+        bgt  $a0, $t1, rus_nd
+        li   $a1, 0
+rus_c:
+        bge  $a1, $t8, rus_f
+        addu $a2, $t2, $t3
+        addu $a2, $a2, $a1
+        lbu  $a2, 0($a2)
+        addu $a3, $t7, $a1
+        lbu  $a3, 0($a3)
+        bne  $a2, $a3, rus_nd
+        addiu $a1, $a1, 1
+        j    rus_c
+rus_f:
+        addu $v0, $t2, $t0
+        subu $v1, $t3, $t0
+        addu $a0, $t3, $t8
+        lw   $a1, 24($t6)
+        beqz $a1, rus_s
+rus_a:
+        addu $a2, $a0, $t8
+        bgt  $a2, $t1, rus_s
+        li   $a1, 0
+rus_ac:
+        bge  $a1, $t8, rus_ay
+        addu $a2, $t2, $a0
+        addu $a2, $a2, $a1
+        lbu  $a2, 0($a2)
+        addu $a3, $t7, $a1
+        lbu  $a3, 0($a3)
+        bne  $a2, $a3, rus_s
+        addiu $a1, $a1, 1
+        j    rus_ac
+rus_ay:
+        addu $a0, $a0, $t8
+        j    rus_a
+rus_s:
+        sw   $a0, 8($t9)
+        lw   $a1, 64($t9)
+        addiu $a1, $a1, 1
+        sw   $a1, 64($t9)
+        jr   $ra
+rus_nd:
+        addiu $t5, $t5, 1
+        j    rus_d
+rus_n:
+        addiu $t3, $t3, 1
+        j    rus_i
+rus_end:
+        addu $v0, $t2, $t0
+        subu $v1, $t1, $t0
+        sw   $t1, 8($t9)
+        lw   $a1, 64($t9)
+        addiu $a1, $a1, 1
+        sw   $a1, 64($t9)
+        jr   $ra
+rus_none:
+        li   $v0, 0
+        li   $v1, 0
+        jr   $ra
+
+# rt_memcpy(a0=destino, a1=origem, a2=tamanho)
+rt_memcpy:
+        blez $a2, rcy_e
+rcy_l:
+        lbu  $t0, 0($a1)
+        sb   $t0, 0($a0)
+        addiu $a0, $a0, 1
+        addiu $a1, $a1, 1
+        addiu $a2, $a2, -1
+        bgtz $a2, rcy_l
+rcy_e:
+        jr   $ra
+
+# rt_module_missing(a0=mensagem): CALL de modulo inexistente, como o libcob
+rt_module_missing:
+        li   $v0, 4
+        syscall
+        li   $a0, 1
+        li   $v0, 17
+        syscall

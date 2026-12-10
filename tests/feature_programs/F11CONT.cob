@@ -1,0 +1,23 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. F11CONT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WRK-CHAMADAS             PIC 9(03) VALUE ZERO.
+       01  WRK-TXT                  PIC X(10) VALUE 'subchamada'.
+       LINKAGE SECTION.
+       01  LK-CONT                  PIC 9(03).
+       PROCEDURE DIVISION USING LK-CONT.
+       0000-PRINCIPAL.
+           ADD 1 TO WRK-CHAMADAS
+           MOVE WRK-CHAMADAS TO LK-CONT
+           CALL 'F11TXT' USING WRK-TXT
+           DISPLAY 'DENTRO: ' WRK-TXT ' ' WRK-CHAMADAS
+           PERFORM 0100-NIVEL1
+           DISPLAY 'NAO DEVE APARECER'.
+       0100-NIVEL1.
+           PERFORM 0200-NIVEL2
+           DISPLAY 'NAO DEVE APARECER'.
+       0200-NIVEL2.
+           PERFORM 2 TIMES
+              GOBACK
+           END-PERFORM.

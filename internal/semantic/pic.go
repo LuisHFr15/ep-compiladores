@@ -14,6 +14,7 @@ const (
 	CatAlpha
 	CatAlnum
 	CatEdited
+	CatCond
 )
 
 type Pic struct {
@@ -23,6 +24,7 @@ type Pic struct {
 	Scale  int
 	Signed bool
 	Mask   string
+	Float  bool
 }
 
 func expandPic(s string) (string, error) {
@@ -115,8 +117,26 @@ func parseEdited(mask string, decimalComma bool) (*Pic, error) {
 	if decimalComma {
 		dp, sep = ',', '.'
 	}
-	p := &Pic{Cat: CatEdited, Mask: mask, Size: len([]rune(mask))}
 	r := []rune(mask)
+	float := false
+	if r[0] == '-' || r[0] == '+' {
+		end, n := 0, 0
+		for end < len(r) && (r[end] == r[0] || r[end] == sep) {
+			if r[end] == r[0] {
+				n++
+			}
+			end++
+		}
+		if n >= 2 {
+			float = true
+			for i := 1; i < end; i++ {
+				if r[i] == r[0] {
+					r[i] = 'Z'
+				}
+			}
+		}
+	}
+	p := &Pic{Cat: CatEdited, Mask: string(r), Size: len(r), Float: float}
 	afterDP := false
 	for i, c := range r {
 		switch c {

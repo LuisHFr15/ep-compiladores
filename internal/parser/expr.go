@@ -51,12 +51,13 @@ func (p *Parser) parseOperand() ast.Expr {
 		p.pos++
 		name := p.expectAnyWord("nome da função")
 		call := &ast.FuncCall{Pos: pos, Name: name}
-		p.expect(token.LPAREN)
-		for p.cur().Type != token.RPAREN {
-			call.Args = append(call.Args, p.parseExpr())
-			p.accept(token.COMMA)
+		if p.accept(token.LPAREN) {
+			for p.cur().Type != token.RPAREN {
+				call.Args = append(call.Args, p.parseExpr())
+				p.accept(token.COMMA)
+			}
+			p.expect(token.RPAREN)
 		}
-		p.expect(token.RPAREN)
 		return call
 	case p.isWord("LENGTH") && p.isWordAt(1, "OF"):
 		p.pos += 2
@@ -197,6 +198,9 @@ func (p *Parser) parseRelation() ast.Cond {
 		return &ast.Rel{Pos: pos, L: left, Op: op, R: right}
 	}
 
+	if ref, ok := left.(*ast.Ref); ok && p.rel == nil {
+		return &ast.CondName{Pos: pos, Ref: ref}
+	}
 	if p.rel != nil {
 		return &ast.Rel{Pos: pos, L: p.rel.left, Op: p.rel.op, R: left}
 	}

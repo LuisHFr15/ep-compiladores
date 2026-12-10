@@ -17,8 +17,14 @@ const (
 var extensions = []string{".cpy", ".CPY", ".cbl", ".cob", ".CBL", ".COB", ""}
 
 type Expander struct {
-	Dirs  []string
-	Diags []diagnostic.Diagnostic
+	Dirs    []string
+	Diags   []diagnostic.Diagnostic
+	origins []Origin
+}
+
+type Origin struct {
+	File string
+	Line int
 }
 
 type replacement struct {
@@ -34,62 +40,83 @@ type copyStmt struct {
 }
 
 func (e *Expander) Expand(src string) string {
-	return strings.Join(e.expand(strings.Split(src, "\n"), 0, 0), "\n")
+	out, org := e.expand(strings.Split(src, "\n"), "", 0)
+	e.origins = org
+	return strings.Join(out, "\n")
 }
 
-func (e *Expander) expand(lines []string, depth, baseLine int) []string {
+func (e *Expander) Locate(line int) (string, int) {
+	if line < 1 || line > len(e.origins) {
+		return "", line
+	}
+	o := e.origins[line-1]
+	return o.File, o.Line
+}
+
+func (e *Expander) expand(lines []string, file string, depth int) ([]string, []Origin) {
 	var out []string
+	var org []Origin
+	add := func(text string, line int) {
+		out = append(out, text)
+		org = append(org, Origin{File: file, Line: line})
+	}
 	for i := 0; i < len(lines); {
 		st, ok := readCopy(lines, i)
 		if !ok {
-			out = append(out, lines[i])
+			add(lines[i], i+1)
 			i++
 			continue
 		}
-		line := baseLine + i + 1
+		line := i + 1
 		blanks := func() {
 			for k := 0; k < st.lines; k++ {
-				out = append(out, "")
+				add("", line+k)
 			}
 		}
 		consumed := st.lines
 		switch {
 		case st.err != "":
-			e.errorf(line, "COPY inválido: %s", st.err)
+			e.errorf(file, line, "COPY inválido: %s", st.err)
 			blanks()
 		case depth >= maxDepth:
-			e.errorf(line, "COPY '%s' excede a profundidade máxima de inclusão (%d)", st.name, maxDepth)
+			e.errorf(file, line, "COPY '%s' excede a profundidade máxima de inclusão (%d)", st.name, maxDepth)
 			blanks()
 		default:
 			path := e.find(st.name)
 			if path == "" {
-				e.errorf(line, "copybook '%s' não encontrado (COPY)", st.name)
+				e.errorf(file, line, "copybook '%s' não encontrado (COPY)", st.name)
 				blanks()
 				break
 			}
 			data, err := os.ReadFile(path)
 			if err != nil {
-				e.errorf(line, "erro ao ler copybook '%s': %v", st.name, err)
+				e.errorf(file, line, "erro ao ler copybook '%s': %v", st.name, err)
 				blanks()
 				break
 			}
 			body := strings.Split(strings.TrimRight(string(data), "\n"), "\n")
 			if len(st.repl) > 0 {
-				body = e.replace(body, st, line)
+				body = e.replace(body, st, file, line)
 			}
-			out = append(out, e.expand(body, depth+1, baseLine+i)...)
+			sub, subOrg := e.expand(body, filepath.Base(path), depth+1)
+			out = append(out, sub...)
+			org = append(org, subOrg...)
 		}
 		i += consumed
 	}
-	return out
+	return out, org
 }
 
-func (e *Expander) errorf(line int, format string, args ...any) {
+func (e *Expander) errorf(file string, line int, format string, args ...any) {
+	msg := fmt.Sprintf(format, args...)
+	if file != "" {
+		msg = "(" + file + ") " + msg
+	}
 	e.Diags = append(e.Diags, diagnostic.Diagnostic{
 		Severity: diagnostic.Error,
 		Line:     line,
 		Col:      8,
-		Message:  fmt.Sprintf(format, args...),
+		Message:  msg,
 	})
 }
 
@@ -301,7 +328,7 @@ func checkOperand(t token) string {
 	return ""
 }
 
-func (e *Expander) replace(body []string, st *copyStmt, line int) []string {
+func (e *Expander) replace(body []string, st *copyStmt, file string, line int) []string {
 	out := make([]string, len(body))
 	for k, raw := range body {
 		r := []rune(strings.TrimRight(raw, "\r"))
@@ -319,7 +346,7 @@ func (e *Expander) replace(body []string, st *copyStmt, line int) []string {
 			if trimmed := strings.TrimRight(code, " "); len([]rune(trimmed)) <= codeCols {
 				code = trimmed
 			} else {
-				e.errorf(line, "linha %d do copybook '%s' passa da coluna 72 depois de REPLACING", k+1, st.name)
+				e.errorf(file, line, "linha %d do copybook '%s' passa da coluna 72 depois de REPLACING", k+1, st.name)
 				out[k] = raw
 				continue
 			}

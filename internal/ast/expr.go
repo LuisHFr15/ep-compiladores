@@ -22,11 +22,12 @@ type Figurative struct {
 
 type Ref struct {
 	Pos
-	Name  string
-	Quals []string
-	Subs  []Expr
-	Start Expr
-	Len   Expr
+	Name    string
+	Quals   []string
+	Subs    []Expr
+	Start   Expr
+	Len     Expr
+	Rounded bool
 }
 
 type LengthOf struct {
@@ -93,6 +94,12 @@ type ClassCond struct {
 	Neg   bool
 }
 
+type CondName struct {
+	Pos
+	Ref *Ref
+}
+
+func (CondName) condNode()  {}
 func (Rel) condNode()       {}
 func (And) condNode()       {}
 func (Or) condNode()        {}

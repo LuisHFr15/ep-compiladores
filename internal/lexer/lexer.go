@@ -2,6 +2,7 @@ package lexer
 
 import (
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 
@@ -12,8 +13,10 @@ import (
 const (
 	codeStart     = 8
 	codeEnd       = 72
-	maxIdentifier = 30
+	maxIdentifier = 61
 )
+
+var decimalCommaClause = regexp.MustCompile(`DECIMAL-POINT\s+IS\s+COMMA`)
 
 type openLiteral struct {
 	quote rune
@@ -31,16 +34,64 @@ type Lexer struct {
 	lastLn    int
 	lastEnd   int
 	pastIdent bool
+	comma     bool
+	free      bool
+	base      int
 }
 
 func New(input string, debug bool) *Lexer {
-	return &Lexer{lines: strings.Split(input, "\n"), stream: &TokenStream{}, debug: debug}
+	l := &Lexer{lines: strings.Split(input, "\n"), stream: &TokenStream{}, debug: debug}
+	l.comma = declaresDecimalComma(l.lines)
+	l.free = detectFree(l.lines)
+	l.base = codeStart
+	if l.free {
+		l.base = 1
+	}
+	return l
+}
+
+func detectFree(lines []string) bool {
+	for _, raw := range lines {
+		line := []rune(strings.TrimRight(raw, "\r"))
+		if strings.TrimSpace(string(line)) == "" {
+			continue
+		}
+		if len(line) >= 7 && (line[6] == '*' || line[6] == '/') {
+			continue
+		}
+		return len(line) >= 7 && (isLetter(line[6]) || isDigit(line[6])) && strings.TrimSpace(string(line[:6])) == ""
+	}
+	return false
+}
+
+func declaresDecimalComma(lines []string) bool {
+	var b strings.Builder
+	for _, raw := range lines {
+		line := []rune(strings.TrimRight(raw, "\r"))
+		if len(line) >= 7 && (line[6] == '*' || line[6] == '/') {
+			continue
+		}
+		b.WriteString(strings.ToUpper(string(codeArea(line))))
+		b.WriteByte(' ')
+	}
+	return decimalCommaClause.MatchString(b.String())
 }
 
 func (l *Lexer) Tokenize() *TokenStream {
 	for i, raw := range l.lines {
 		lineNo := i + 1
 		line := []rune(strings.TrimRight(raw, "\r"))
+		if l.free {
+			if strings.HasPrefix(strings.TrimSpace(string(line)), ">>") {
+				continue
+			}
+			l.scan(line, 0, lineNo)
+			if l.open != nil {
+				l.closeUnterminated()
+			}
+			l.markLineEnd(line, lineNo)
+			continue
+		}
 
 		indicator := ' '
 		if len(line) >= 7 {
@@ -95,7 +146,7 @@ func (l *Lexer) Tokenize() *TokenStream {
 func (l *Lexer) scan(code []rune, i, lineNo int) {
 	for i < len(code) {
 		c := code[i]
-		col := i + codeStart
+		col := i + l.base
 
 		switch {
 		case c == ' ' || c == '\t':
@@ -103,6 +154,8 @@ func (l *Lexer) scan(code []rune, i, lineNo int) {
 		case c == '"' || c == '\'':
 			l.open = &openLiteral{quote: c, text: []rune{c}, line: lineNo, col: col}
 			i = l.readLiteral(code, i+1)
+		case c == '*' && i+1 < len(code) && code[i+1] == '>':
+			return
 		case l.picture:
 			i = l.readPicture(code, i, lineNo)
 		case isDigit(c):
@@ -149,7 +202,7 @@ func (l *Lexer) scan(code []rune, i, lineNo int) {
 
 func (l *Lexer) readWord(code []rune, i, lineNo int) int {
 	start := i
-	col := i + codeStart
+	col := i + l.base
 	allowUnderscore := l.programNameContext()
 
 	i++
@@ -159,14 +212,24 @@ func (l *Lexer) readWord(code []rune, i, lineNo int) int {
 
 	if isNumber(code[start:i]) {
 		dots := 0
-		for i+1 < len(code) && code[i] == '.' && isDigit(code[i+1]) {
-			dots++
-			i++
-			for i < len(code) && isDigit(code[i]) {
-				i++
+		lexeme := ""
+		if l.comma && i+1 < len(code) && code[i] == ',' && isDigit(code[i+1]) {
+			j := i + 1
+			for j < len(code) && isDigit(code[j]) {
+				j++
 			}
+			lexeme = string(code[start:i]) + "." + string(code[i+1:j])
+			i = j
+		} else {
+			for i+1 < len(code) && code[i] == '.' && isDigit(code[i+1]) {
+				dots++
+				i++
+				for i < len(code) && isDigit(code[i]) {
+					i++
+				}
+			}
+			lexeme = string(code[start:i])
 		}
-		lexeme := string(code[start:i])
 		if dots > 1 {
 			l.errorf(lineNo, col, "literal numérico inválido '%s': mais de um ponto decimal", lexeme)
 		}
@@ -198,12 +261,12 @@ func (l *Lexer) readPicture(code []rune, i, lineNo int) int {
 
 	l.picture = false
 	if end > start && !(end-start == 1 && code[start] == '.') {
-		l.emit(token.PICTURE_STRING, strings.ToUpper(string(code[start:end])), lineNo, start+codeStart)
+		l.emit(token.PICTURE_STRING, strings.ToUpper(string(code[start:end])), lineNo, start+l.base)
 	} else {
 		end = start
 	}
 	if end < i {
-		l.emit(token.PERIOD, ".", lineNo, end+codeStart)
+		l.emit(token.PERIOD, ".", lineNo, end+l.base)
 	}
 	return i
 }
@@ -238,7 +301,7 @@ func (l *Lexer) resumeLiteral(code []rune, lineNo int) int {
 	if i < len(code) && code[i] == l.open.quote {
 		return l.readLiteral(code, i+1)
 	}
-	l.errorf(lineNo, i+codeStart, "continuação de literal deve iniciar com aspa (%c)", l.open.quote)
+	l.errorf(lineNo, i+l.base, "continuação de literal deve iniciar com aspa (%c)", l.open.quote)
 	l.closeUnterminated()
 	return i
 }
@@ -249,7 +312,7 @@ func (l *Lexer) markLineEnd(code []rune, lineNo int) {
 		end--
 	}
 	l.lastLn = lineNo
-	l.lastEnd = end + codeStart
+	l.lastEnd = end + l.base
 }
 
 func (l *Lexer) continueWord(code []rune) int {

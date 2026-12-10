@@ -8,7 +8,7 @@ import (
 //go:embed runtime/*.s
 var runtimeFS embed.FS
 
-var runtimeOrder = []string{"core", "str", "num", "edit", "inspect", "file"}
+var runtimeOrder = []string{"core", "str", "num", "edit", "inspect", "file", "clock"}
 
 func runtimeText(need map[string]bool) string {
 	var b strings.Builder

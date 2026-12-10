@@ -1,0 +1,12 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SEM006.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WRK-NOME                 PIC X(10).
+       SCREEN SECTION.
+       01  TELA.
+           05 LINE 1 COLUMN 1 VALUE 'NOME:'.
+       PROCEDURE DIVISION.
+           DISPLAY 'NOME' AT 0101
+           ACCEPT WRK-NOME AT 0201
+           STOP RUN.

@@ -10,7 +10,7 @@ import (
 
 const tableSlots = 256
 
-func (g *gen) fcb(fi *semantic.FileInfo) string { return fmt.Sprintf("FCB%d", fi.Index) }
+func (g *gen) fcb(fi *semantic.FileInfo) string { return fmt.Sprintf("%sFCB%d", g.pfx, fi.Index) }
 
 func (g *gen) fileInit() {
 	for _, fi := range g.info.Files {
@@ -33,27 +33,61 @@ func orgCode(fi *semantic.FileInfo) int {
 	return 1
 }
 
-func (g *gen) fileData() string {
+func (g *gen) cstrLabel(s string) string {
+	return g.bytesLabel("N", append([]byte(s), 0))
+}
+
+func (g *gen) fileData() (string, []string) {
 	var b strings.Builder
+	var fcbs []string
 	for _, fi := range g.info.Files {
 		if fi.Select == nil || fi.FD == nil {
 			continue
 		}
+		fcbs = append(fcbs, g.fcb(fi))
 		keyOff, keyLen := 0, 0
 		if fi.Key != nil {
 			keyOff, keyLen = fi.Key.Offset, fi.Key.ElemSize
 		}
 		tbl := "0"
 		if fi.Org == "INDEXED" {
-			tbl = fmt.Sprintf("TBL%d", fi.Index)
+			tbl = fmt.Sprintf("%sTBL%d", g.pfx, fi.Index)
 		}
-		fmt.Fprintf(&b, "\t.align 2\n%s:\t.word -1, 0, 0, %d, %d, 0, %d, %d, %s, 0, 0, 0\n\t.space 16\n\t.space 128\n",
-			g.fcb(fi), orgCode(fi), fi.RecSize, keyOff, keyLen, tbl)
+		plain := "0"
+		if fi.Assign == nil {
+			plain = g.cstrLabel(fi.Select.Assign)
+		}
+		fmt.Fprintf(&b, "\t.align 2\n%s:\t.word -1, 0, 0, %d, %d, 0, %d, %d, %s, 0, 0, 0\n\t.word 0, %s, 0, %s\n\t.space 256\n",
+			g.fcb(fi), orgCode(fi), fi.RecSize, keyOff, keyLen, tbl, plain, g.cstrLabel(fi.Select.Name))
 		if fi.Org == "INDEXED" {
-			fmt.Fprintf(&b, "TBL%d:\t.space %d\n", fi.Index, tableSlots*fi.RecSize)
+			fmt.Fprintf(&b, "%sTBL%d:\t.space %d\n", g.pfx, fi.Index, tableSlots*fi.RecSize)
 		}
 	}
-	return b.String()
+	return b.String(), fcbs
+}
+
+func commaIf(ok bool) string {
+	if ok {
+		return ", "
+	}
+	return ""
+}
+
+func (g *gen) fileCheck(fi *semantic.FileInfo, atEnd, invalid *ast.Branch) {
+	if fi.Status != nil {
+		return
+	}
+	lo, hi := 0, 0
+	switch {
+	case atEnd != nil:
+		lo, hi = 10, 19
+	case invalid != nil:
+		lo, hi = 21, 24
+	}
+	g.ins("la $a0, %s", g.fcb(fi))
+	g.ins("li $a1, %d", lo)
+	g.ins("li $a2, %d", hi)
+	g.call("rt_f_check")
 }
 
 func (g *gen) fileStatus(fi *semantic.FileInfo) {
@@ -75,7 +109,7 @@ func (g *gen) statusIs(fi *semantic.FileInfo) {
 }
 
 func (g *gen) open(s *ast.Open) {
-	for _, it := range s.Items {
+	for n, it := range s.Items {
 		fi := g.info.FileByName(it.File.Text)
 		if fi == nil || fi.FD == nil {
 			continue
@@ -94,11 +128,14 @@ func (g *gen) open(s *ast.Open) {
 		g.need["file"] = true
 		g.call("rt_f_open")
 		g.fileStatus(fi)
+		if n == len(s.Items)-1 {
+			g.fileCheck(fi, nil, nil)
+		}
 	}
 }
 
 func (g *gen) closeFiles(s *ast.Close) {
-	for _, f := range s.Files {
+	for n, f := range s.Files {
 		fi := g.info.FileByName(f.Text)
 		if fi == nil || fi.FD == nil {
 			continue
@@ -107,6 +144,9 @@ func (g *gen) closeFiles(s *ast.Close) {
 		g.need["file"] = true
 		g.call("rt_f_close")
 		g.fileStatus(fi)
+		if n == len(s.Files)-1 {
+			g.fileCheck(fi, nil, nil)
+		}
 	}
 }
 
@@ -147,12 +187,13 @@ func (g *gen) read(s *ast.Read) {
 	}
 	g.need["file"] = true
 	g.ins("la $a0, %s", g.fcb(fi))
-	if fi.Org == "INDEXED" && s.Key != nil {
+	if g.keyedRead(fi, s) {
 		g.call("rt_f_readkey")
 	} else {
 		g.call("rt_f_read")
 	}
 	g.fileStatus(fi)
+	g.fileCheck(fi, s.AtEnd, s.Invalid)
 	if s.Into != nil {
 		skip := g.newLabel("B")
 		g.statusIs(fi)
@@ -169,6 +210,19 @@ func (g *gen) read(s *ast.Read) {
 		g.label(skip)
 	}
 	g.fileBranches(fi, s.AtEnd, s.Invalid)
+}
+
+func (g *gen) keyedRead(fi *semantic.FileInfo, s *ast.Read) bool {
+	if fi.Org != "INDEXED" {
+		return false
+	}
+	switch strings.ToUpper(fi.Select.Access) {
+	case "RANDOM":
+		return true
+	case "DYNAMIC":
+		return s.Key != nil || !s.Next
+	}
+	return s.Key != nil
 }
 
 func (g *gen) write(s *ast.Write) {
@@ -196,6 +250,7 @@ func (g *gen) write(s *ast.Write) {
 	g.ins("li $a2, %d", rec.ElemSize)
 	g.call("rt_f_write")
 	g.fileStatus(fi)
+	g.fileCheck(fi, nil, s.Invalid)
 	g.fileBranches(fi, nil, s.Invalid)
 }
 
@@ -220,5 +275,6 @@ func (g *gen) start(s *ast.Start) {
 	g.ins("la $a0, %s", g.fcb(fi))
 	g.call("rt_f_start")
 	g.fileStatus(fi)
+	g.fileCheck(fi, nil, s.Invalid)
 	g.fileBranches(fi, nil, s.Invalid)
 }

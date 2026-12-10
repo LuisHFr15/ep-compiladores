@@ -21,6 +21,7 @@ re_1:
         sw   $t9, 24($sp)
         andi $t0, $a3, 65535
         sw   $t0, 28($sp)
+        sw   $zero, 40($sp)
         li   $t1, 0
         li   $t2, 0
         li   $t3, 0
@@ -37,6 +38,11 @@ re_p1:
         beq  $t5, $t6, re_dg
         j    re_nd
 re_dg:
+        li   $t6, 57
+        bne  $t5, $t6, re_dg2
+        li   $t7, 1
+        sw   $t7, 40($sp)
+re_dg2:
         bnez $t4, re_df
         addiu $t2, $t2, 1
         j    re_nd
@@ -56,6 +62,36 @@ re_p1d:
         move $a2, $t6
         move $a3, $t3
         jal  rt_store
+        lw   $t6, 32($sp)
+        li   $t1, 0
+        li   $t5, 1
+re_az:
+        bge  $t1, $t6, re_azd
+        la   $t2, RT_EDITB
+        addu $t2, $t2, $t1
+        lbu  $t3, 0($t2)
+        li   $t4, 48
+        beq  $t3, $t4, re_azn
+        li   $t5, 0
+        j    re_azd
+re_azn:
+        addiu $t1, $t1, 1
+        j    re_az
+re_azd:
+        beqz $t5, re_nzs
+        lw   $t6, 40($sp)
+        bnez $t6, re_nzs
+        lw   $a1, 8($sp)
+        lw   $t0, 28($sp)
+        li   $t1, 0
+        li   $t3, 32
+re_bl:
+        bge  $t1, $t0, re_ret
+        addu $t2, $a1, $t1
+        sb   $t3, 0($t2)
+        addiu $t1, $t1, 1
+        j    re_bl
+re_nzs:
         lw   $t0, 4($sp)
         lbu  $t7, 0($t0)
         beqz $t7, re_ng
@@ -177,6 +213,30 @@ re_out:
         addiu $t1, $t1, 1
         j    re_w
 re_done:
+        lw   $t0, 16($sp)
+        srl  $t1, $t0, 17
+        andi $t1, $t1, 1
+        beqz $t1, re_ret
+        lw   $a1, 8($sp)
+        lw   $t2, 28($sp)
+        lbu  $t3, 0($a1)
+        li   $t4, 32
+        beq  $t3, $t4, re_ret
+        li   $t5, 1
+re_f1:
+        bge  $t5, $t2, re_ret
+        addu $t6, $a1, $t5
+        lbu  $t7, 0($t6)
+        bne  $t7, $t4, re_f2
+        addiu $t5, $t5, 1
+        j    re_f1
+re_f2:
+        addiu $t5, $t5, -1
+        beqz $t5, re_ret
+        addu $t6, $a1, $t5
+        sb   $t3, 0($t6)
+        sb   $t4, 0($a1)
+re_ret:
         lw   $ra, 0($sp)
         addiu $sp, $sp, 48
         jr   $ra

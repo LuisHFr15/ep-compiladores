@@ -1,21 +1,18 @@
-# cobol-exemplos
-Exemplos de programas em Cobol
+# tests
 
-Para programar sugiro: o ***OpenCobolIDE*** ou o ***Visual Studio Code***
+| Pasta / arquivo | Conteúdo |
+|---|---|
+| `input_programs/` | Programas `.cbl` e copybooks validados no MARS (lista em `programs.txt`) |
+| `stdin/` | Entradas digitadas (`<programa>.in`, `.in2` para a segunda execução) |
+| `data/<programa>/`, `smoke/<programa>.data/` | Arquivos de dados de partida (`.dat`) de cada programa |
+| `smoke/<programa>.in` | Entrada digitada usada pelo `smoke-fontes.sh` e pelo `demo.sh` |
+| `expected/` | Saídas geradas pelo GnuCOBOL (`.out`) e arquivos gravados pelo programa (`.files`) |
+| `outputs/`, `error_outputs/` | Relatórios do compilador |
+| `error_programs/` | Programas com erros léxicos inseridos |
+| `semantic_programs/`, `copy_programs/`, `lexical_programs/`, `feature_programs/` | Casos de erro semântico, `COPY`, léxico e recursos novos |
+| `rejected.txt`, `accepted.txt` | Programas que devem ser rejeitados / aceitos |
+| `fontes_alvo.txt`, `fontes_fora_de_escopo.txt` | Programas que o `scan-fontes.sh` exige compilar / os que ficam de fora, com o motivo |
 
-Compilo com o gnu-cobol usando a seguinte command line:
-```
-cobc -x -o bin/prog001_nomeprog -std=default prog001_nomeprog.cob && ./bin/prog001_nomeprog
-```
+Os fontes do repositório COBOL Dicas ficam em `inputs/codigo_fonte_cobol/` e os `.asm` gerados em `outputs/` (na raiz do projeto).
 
-## Programas Disponíveis
-
-| Aplicativos             |  Descrição                                            |   Funcionalidades da Linguagem Cobol |
-|-------------------------|-------------------------------------------------------|--------------------------------------|
-| prog001_divisoes.cob	  | Divisões de um programa cobol.                        | Divisions, Sections, ....
-| prog002_operacoes.cob	  | Operações aritméticas em um program cobol.            | Adição, Subtração, Multiplicação e Divisão| em Cobol|
-| prog003_calculadora.cob	| Exemplo prático de programa ***Calculadora***.       | Leitura e Manipulação de Strings,  Operações aritméticas|
-| prog004_folha_pgto.cob	| Exemplo prático de programa ***Folha de Pagamento***. | Estrutura de Dados em programas Cobol.|
-| prog005_strings.cob	    | Manipulação de Strings                                | Leitura e Manipulação de Strings|
-| prog006_files.cob	      | Manipulação de Arquivos                               | Manipulação de Arquivos|
-| prog007_loja.cob        | Exemplo prático de programa de Cadastro de Produtos   | Leitura e Manipulação de Strings, Manipulação de Arquivos|
+Referência: `cobc -x -I tests/input_programs -o bin/prog prog.cbl` (dialeto padrão, sem `-std=ibm`).

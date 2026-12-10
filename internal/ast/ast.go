@@ -59,6 +59,7 @@ const (
 	ValueNumber ValueKind = iota
 	ValueString
 	ValueFigurative
+	ValueAll
 )
 
 type Value struct {
@@ -66,16 +67,24 @@ type Value struct {
 	Text string
 }
 
+type ValueRange struct {
+	From *Value
+	To   *Value
+}
+
 type DataItem struct {
 	Pos
-	Level    int
-	Name     string
-	Pic      string
-	Usage    string
-	Value    *Value
-	Occurs   int
-	Indexes  []string
-	Children []*DataItem
+	Level     int
+	Name      string
+	Pic       string
+	Usage     string
+	Value     *Value
+	Values    []ValueRange
+	Redefines string
+	Occurs    int
+	Indexes   []string
+	Children  []*DataItem
+	Conds     []*DataItem
 }
 
 type ProcedureDivision struct {

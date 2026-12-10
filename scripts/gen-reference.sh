@@ -20,7 +20,8 @@ while read -r name opts; do
 
 	srcs="$src"
 	[ -f "tests/drivers/$name.cob" ] && srcs="tests/drivers/$name.cob $src"
-	if ! cobc -x -std=ibm -I tests/input_programs -o "$tmp/$name.bin" $srcs 2> "$tmp/$name.cobc.log"; then
+	[ -f "tests/feature_programs/$name.deps" ] && srcs="$srcs $(cat "tests/feature_programs/$name.deps")"
+	if ! cobc -x -I tests/input_programs -o "$tmp/$name.bin" $srcs 2> "$tmp/$name.cobc.log"; then
 		echo "[FALHA] cobc nao compilou $src"
 		cat "$tmp/$name.cobc.log"
 		continue
@@ -42,3 +43,22 @@ while read -r name opts; do
 		done
 	fi
 done < tests/programs.txt
+
+while read -r scenario name _; do
+	[ -z "$scenario" ] && continue
+	src="$(ls tests/input_programs/"$name".cob tests/input_programs/"$name".cbl tests/feature_programs/"$name".cob 2>/dev/null | head -1)"
+	work="$tmp/$scenario"
+	mkdir -p "$work"
+	[ -d "tests/data/$scenario" ] && cp -R "tests/data/$scenario/." "$work/"
+	if ! cobc -x -I tests/input_programs -o "$tmp/$scenario.bin" "$src" 2> "$tmp/$scenario.cobc.log"; then
+		echo "[FALHA] cobc nao compilou $src"
+		continue
+	fi
+	in=/dev/null
+	[ -f "tests/stdin/$scenario.in" ] && in="$root/tests/stdin/$scenario.in"
+	(cd "$work" && "$tmp/$scenario.bin" < "$in" > "$tmp/$scenario.stdout" 2> "$tmp/$scenario.stderr")
+	code=$?
+	grep -v 'implicit CLOSE' "$tmp/$scenario.stderr" | cat "$tmp/$scenario.stdout" - > "tests/expected/$scenario.out"
+	echo "$code" > "tests/expected/$scenario.code"
+	echo "[OK] $scenario (exit $code)"
+done < tests/runtime_errors.txt

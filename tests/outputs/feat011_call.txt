@@ -1,0 +1,210 @@
+Arquivo: tests/feature_programs/feat011_call.cob
+
+=== Fluxo de tokens (189) ===
+#      LINHA  COL   TIPO             LEXEMA
+1      1      8     KEYWORD          IDENTIFICATION
+2      1      23    KEYWORD          DIVISION
+3      1      31    PERIOD           .
+4      2      8     KEYWORD          PROGRAM-ID
+5      2      18    PERIOD           .
+6      2      20    IDENT            FEAT011
+7      2      27    PERIOD           .
+8      3      8     KEYWORD          DATA
+9      3      13    KEYWORD          DIVISION
+10     3      21    PERIOD           .
+11     4      8     IDENT            WORKING-STORAGE
+12     4      24    KEYWORD          SECTION
+13     4      31    PERIOD           .
+14     5      8     NUMBER           01
+15     5      12    IDENT            WRK-A
+16     5      37    KEYWORD          PIC
+17     5      41    PICTURE-STRING   9(03)
+18     5      47    IDENT            VALUE
+19     5      53    NUMBER           7
+20     5      54    PERIOD           .
+21     6      8     NUMBER           01
+22     6      12    IDENT            WRK-B
+23     6      37    KEYWORD          PIC
+24     6      41    PICTURE-STRING   9(03)
+25     6      47    IDENT            VALUE
+26     6      53    NUMBER           5
+27     6      54    PERIOD           .
+28     7      8     NUMBER           01
+29     7      12    IDENT            WRK-RES
+30     7      37    KEYWORD          PIC
+31     7      41    PICTURE-STRING   9(04)
+32     7      47    IDENT            VALUE
+33     7      53    IDENT            ZERO
+34     7      57    PERIOD           .
+35     8      8     NUMBER           01
+36     8      12    IDENT            WRK-TEXTO
+37     8      37    KEYWORD          PIC
+38     8      41    PICTURE-STRING   X(10)
+39     8      47    IDENT            VALUE
+40     8      53    STRING           'ola mundo'
+41     8      64    PERIOD           .
+42     9      8     NUMBER           01
+43     9      12    IDENT            WRK-REG
+44     9      19    PERIOD           .
+45     10     12    NUMBER           05
+46     10     15    IDENT            WRK-REG-ID
+47     10     37    KEYWORD          PIC
+48     10     41    PICTURE-STRING   9(03)
+49     10     47    IDENT            VALUE
+50     10     53    NUMBER           1
+51     10     54    PERIOD           .
+52     11     12    NUMBER           05
+53     11     15    IDENT            WRK-REG-NOME
+54     11     37    KEYWORD          PIC
+55     11     41    PICTURE-STRING   X(08)
+56     11     47    IDENT            VALUE
+57     11     53    STRING           'ANA'
+58     11     58    PERIOD           .
+59     12     8     NUMBER           01
+60     12     12    IDENT            WRK-CONT
+61     12     37    KEYWORD          PIC
+62     12     41    PICTURE-STRING   9(03)
+63     12     47    IDENT            VALUE
+64     12     53    IDENT            ZERO
+65     12     57    PERIOD           .
+66     13     8     NUMBER           01
+67     13     12    IDENT            WRK-I
+68     13     37    KEYWORD          PIC
+69     13     41    PICTURE-STRING   9(01)
+70     13     46    PERIOD           .
+71     15     8     KEYWORD          PROCEDURE
+72     15     18    KEYWORD          DIVISION
+73     15     26    PERIOD           .
+74     16     8     IDENT            0000-PRINCIPAL
+75     16     22    PERIOD           .
+76     17     12    IDENT            CALL
+77     17     17    STRING           'F11SOMA'
+78     17     27    IDENT            USING
+79     17     33    IDENT            WRK-A
+80     17     39    IDENT            WRK-B
+81     17     45    IDENT            WRK-RES
+82     18     12    KEYWORD          DISPLAY
+83     18     20    STRING           'SOMA: '
+84     18     29    IDENT            WRK-RES
+85     18     37    STRING           ' A='
+86     18     43    IDENT            WRK-A
+87     18     49    STRING           ' B='
+88     18     55    IDENT            WRK-B
+89     19     12    IDENT            CALL
+90     19     17    STRING           'F11SOMA'
+91     19     27    IDENT            USING
+92     19     33    IDENT            BY
+93     19     36    IDENT            CONTENT
+94     19     44    IDENT            WRK-A
+95     19     50    IDENT            BY
+96     19     53    IDENT            CONTENT
+97     19     61    IDENT            WRK-B
+98     20     33    IDENT            BY
+99     20     36    IDENT            REFERENCE
+100    20     46    IDENT            WRK-RES
+101    21     12    KEYWORD          DISPLAY
+102    21     20    STRING           'SOMA 2: '
+103    21     31    IDENT            WRK-RES
+104    21     39    STRING           ' A='
+105    21     45    IDENT            WRK-A
+106    21     51    STRING           ' B='
+107    21     57    IDENT            WRK-B
+108    23     12    IDENT            CALL
+109    23     17    STRING           'F11TXT'
+110    23     26    IDENT            USING
+111    23     32    IDENT            WRK-TEXTO
+112    24     12    KEYWORD          DISPLAY
+113    24     20    STRING           'TEXTO: ['
+114    24     31    IDENT            WRK-TEXTO
+115    24     41    STRING           ']'
+116    25     12    IDENT            CALL
+117    25     17    STRING           'F11TXT'
+118    25     26    IDENT            USING
+119    25     32    IDENT            WRK-REG
+120    26     12    KEYWORD          DISPLAY
+121    26     20    STRING           'REG: ['
+122    26     29    IDENT            WRK-REG
+123    26     37    STRING           ']'
+124    28     12    KEYWORD          PERFORM
+125    28     20    IDENT            VARYING
+126    28     28    IDENT            WRK-I
+127    28     34    IDENT            FROM
+128    28     39    NUMBER           1
+129    28     41    IDENT            BY
+130    28     44    NUMBER           1
+131    28     46    IDENT            UNTIL
+132    28     52    IDENT            WRK-I
+133    28     58    OPERATOR         >
+134    28     60    NUMBER           3
+135    29     15    IDENT            CALL
+136    29     20    STRING           'F11CONT'
+137    29     30    IDENT            USING
+138    29     36    IDENT            WRK-CONT
+139    30     15    KEYWORD          DISPLAY
+140    30     23    STRING           'CONT: '
+141    30     32    IDENT            WRK-CONT
+142    31     12    IDENT            END-PERFORM
+143    33     12    KEYWORD          DISPLAY
+144    33     20    STRING           'RC ANTES: '
+145    33     33    IDENT            RETURN-CODE
+146    34     12    IDENT            CALL
+147    34     17    STRING           'F11RC'
+148    35     12    KEYWORD          DISPLAY
+149    35     20    STRING           'RC DEPOIS: '
+150    35     34    IDENT            RETURN-CODE
+151    36     12    KEYWORD          IF
+152    36     15    IDENT            RETURN-CODE
+153    36     27    OPERATOR         =
+154    36     29    NUMBER           4
+155    37     15    KEYWORD          DISPLAY
+156    37     23    STRING           'RETORNO 4'
+157    38     12    IDENT            END-IF
+158    40     12    IDENT            CALL
+159    40     17    STRING           'F11AUSENTE'
+160    40     30    IDENT            USING
+161    40     36    IDENT            WRK-A
+162    41     16    IDENT            ON
+163    41     19    IDENT            EXCEPTION
+164    41     29    KEYWORD          DISPLAY
+165    41     37    STRING           'MODULO AUSENTE'
+166    42     12    IDENT            END-CALL
+167    43     12    IDENT            CALL
+168    43     17    STRING           'F11CONT'
+169    43     27    IDENT            USING
+170    43     33    IDENT            WRK-CONT
+171    44     15    IDENT            NOT
+172    44     19    IDENT            ON
+173    44     22    IDENT            EXCEPTION
+174    44     32    KEYWORD          DISPLAY
+175    44     40    STRING           'CHAMOU: '
+176    44     51    IDENT            WRK-CONT
+177    45     12    IDENT            END-CALL
+178    47     12    IDENT            EXIT
+179    47     17    IDENT            PROGRAM
+180    48     12    KEYWORD          DISPLAY
+181    48     20    STRING           'DEPOIS DO EXIT PROGRAM'
+182    49     12    IDENT            CALL
+183    49     17    STRING           'F11STOP'
+184    50     12    KEYWORD          DISPLAY
+185    50     20    STRING           'NAO CHEGA AQUI'
+186    51     12    KEYWORD          STOP
+187    51     17    KEYWORD          RUN
+188    51     20    PERIOD           .
+189    52     1     EOF              
+
+=== Erros de COPY (0) ===
+nenhum
+
+=== Erros léxicos (0) ===
+nenhum
+
+=== Erros sintáticos (0) ===
+nenhum
+
+=== Erros semânticos (0) ===
+nenhum
+
+=== Identificação (§3.1) ===
+PROGRAM-ID: FEAT011
+
+Resultado: SUCESSO

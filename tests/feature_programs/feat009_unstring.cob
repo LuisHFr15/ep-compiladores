@@ -1,0 +1,86 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FEAT009.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WRK-SRC                  PIC X(20) VALUE SPACES.
+       01  WRK-A                    PIC X(05).
+       01  WRK-B                    PIC X(05).
+       01  WRK-C                    PIC X(05).
+       01  WRK-N1                   PIC 9(03).
+       01  WRK-N2                   PIC 9(03).
+       01  WRK-CNT                  PIC 9(02).
+       01  WRK-SEP                  PIC X(01) VALUE '|'.
+       01  WRK-TAB                  PIC X(03) VALUE '<>'.
+
+       PROCEDURE DIVISION.
+       0000-PRINCIPAL.
+           MOVE 'AB,CD,EF' TO WRK-SRC
+           PERFORM 0100-LIMPAR
+           UNSTRING WRK-SRC DELIMITED BY ',' INTO WRK-A WRK-B WRK-C
+           PERFORM 0200-MOSTRAR
+
+           MOVE 'AB,,EF' TO WRK-SRC
+           PERFORM 0100-LIMPAR
+           UNSTRING WRK-SRC DELIMITED BY ',' INTO WRK-A WRK-B WRK-C
+           PERFORM 0200-MOSTRAR
+
+           PERFORM 0100-LIMPAR
+           UNSTRING WRK-SRC DELIMITED BY ALL ',' INTO WRK-A WRK-B WRK-C
+           PERFORM 0200-MOSTRAR
+
+           MOVE 'AB,CD,' TO WRK-SRC
+           PERFORM 0100-LIMPAR
+           UNSTRING WRK-SRC DELIMITED BY ',' INTO WRK-A WRK-B WRK-C
+           PERFORM 0200-MOSTRAR
+
+           MOVE 'ABCDEFGHIJ,K' TO WRK-SRC
+           PERFORM 0100-LIMPAR
+           UNSTRING WRK-SRC DELIMITED BY ',' INTO WRK-A WRK-B
+           PERFORM 0200-MOSTRAR
+
+           MOVE '12-345' TO WRK-SRC
+           PERFORM 0100-LIMPAR
+           UNSTRING WRK-SRC DELIMITED BY '-' INTO WRK-N1 WRK-N2
+           DISPLAY 'NUM: ' WRK-N1 ' ' WRK-N2
+
+           MOVE 'A;B,C' TO WRK-SRC
+           PERFORM 0100-LIMPAR
+           UNSTRING WRK-SRC DELIMITED BY ',' OR ';'
+              INTO WRK-A WRK-B WRK-C
+           PERFORM 0200-MOSTRAR
+
+           MOVE 'X|Y|Z' TO WRK-SRC
+           PERFORM 0100-LIMPAR
+           MOVE ZEROS TO WRK-CNT
+           UNSTRING WRK-SRC DELIMITED BY WRK-SEP
+              INTO WRK-A, WRK-B, WRK-C TALLYING IN WRK-CNT
+           PERFORM 0200-MOSTRAR
+           DISPLAY 'CAMPOS: ' WRK-CNT
+
+           MOVE 'AB<>CD<>EF' TO WRK-SRC
+           PERFORM 0100-LIMPAR
+           UNSTRING WRK-SRC DELIMITED BY '<>' INTO WRK-A WRK-B WRK-C
+           PERFORM 0200-MOSTRAR
+
+           MOVE 'AB' TO WRK-SRC
+           PERFORM 0100-LIMPAR
+           UNSTRING WRK-SRC DELIMITED BY ',' INTO WRK-A WRK-B WRK-C
+           PERFORM 0200-MOSTRAR
+
+           MOVE ',AB' TO WRK-SRC
+           PERFORM 0100-LIMPAR
+           UNSTRING WRK-SRC DELIMITED BY ',' INTO WRK-A WRK-B WRK-C
+           PERFORM 0200-MOSTRAR
+
+           MOVE 'AB CD EF' TO WRK-SRC
+           PERFORM 0100-LIMPAR
+           UNSTRING WRK-SRC DELIMITED BY SPACE INTO WRK-A WRK-B WRK-C
+           PERFORM 0200-MOSTRAR
+           STOP RUN.
+
+       0100-LIMPAR.
+           MOVE '#####' TO WRK-A WRK-B WRK-C
+           MOVE ZEROS TO WRK-N1 WRK-N2.
+
+       0200-MOSTRAR.
+           DISPLAY '[' WRK-A '][' WRK-B '][' WRK-C ']'.
