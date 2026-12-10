@@ -67,7 +67,7 @@ O `.asm` é gravado em `outputs/<nome do fonte>.asm` (na pasta de onde você rod
 
 ### Executar no MARS
 
-O código usa só as syscalls 8, 10, 11, 13, 14, 15 e 16. Para saída idêntica ao GnuCOBOL (bytes acentuados), rode com:
+O código usa só as syscalls 4, 8, 10, 11, 13, 14, 15, 16, 17, 30 e 43. Para saída idêntica ao GnuCOBOL (bytes acentuados), rode com:
 
 ```bash
 java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar Mars4_5.jar nc me sm saida.asm < entrada.txt
@@ -81,7 +81,9 @@ java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar Mars4_5.jar nc
 java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar Mars4_5.jar nc me sm outputs/BUSCA01A.asm pa tests/data/BUSCA01A < entrada.txt
 ```
 
-Nome relativo no COBOL é procurado nessa pasta (que precisa existir); nome absoluto não muda; sem `pa`, vale a pasta atual. O que o programa criar ou regravar também fica nela. `pa` aceita ainda o caminho do **arquivo** (`pa /qualquer/lugar/ESTOQUE.dat`): o programa lê e grava nesse arquivo quando ele tem o nome do COBOL ou quando o programa usa um arquivo só (então qualquer nome serve); os outros arquivos do programa ficam na pasta dele. Equivale ao `COB_FILE_PATH` do GnuCOBOL. Detalhes e o atalho `scripts/demo.sh -d <pasta ou arquivo> PROGRAMA` em `docs/como-rodar.md`.
+Nome relativo no COBOL é procurado nessa pasta (que precisa existir) e o que o programa criar ou regravar fica nela; nome absoluto não muda; sem `pa`, vale a pasta atual. `pa` aceita também o caminho do **arquivo** (`pa /qualquer/lugar/ESTOQUE.dat`): o programa lê e grava nesse arquivo quando ele tem o nome do COBOL ou quando o programa usa um arquivo só (então qualquer nome serve); os outros arquivos do programa ficam na pasta dele. Equivale ao `COB_FILE_PATH` do GnuCOBOL. Os dados de partida de cada programa que lê arquivo estão em `tests/data/<PROGRAMA>/`; programas que gravam alteram o que você passar, então copie a pasta antes.
+
+Atalho que compila, prepara os dados e executa: `scripts/demo.sh [-i] [-d pasta-ou-arquivo] PROGRAMA` (`-i` lê do teclado; sem `-d` trabalha numa cópia descartável em `/tmp/demo/<PROGRAMA>`; com `-d` grava na pasta ou no arquivo que você indicar).
 
 ---
 
@@ -177,12 +179,14 @@ Também são verificados: identificador não declarado, subscritos faltando ou s
 | Saídas de referência do **GnuCOBOL** (dialeto padrão do `cobc`) | Fonte de verdade para `DISPLAY` de campos numéricos (ponto decimal e sinal na frente), `ACCEPT` numérico e arquivos. O dialeto `-std=ibm` não serve: deixa o armazenamento sem `VALUE` com bytes nulos. |
 | `CAD0005A` com o conflito de merge resolvido | O fonte tinha `<<<<<<< HEAD`/`=======`/`>>>>>>>` nas linhas 97–101; ficou o lado `HEAD` (os dois lados eram o mesmo `DISPLAY`, mudava só um espaço). O erro continua coberto por `tests/lexical_programs/lex002_conflito_merge.cob`. |
 | `COPY002A.cpy` original | Substitui o copybook que tinha sido inferido do uso; vem do repositório COBOL Dicas (`inputs/codigo_fonte_cobol`). |
+| `.asm` em `outputs/` | Separa o que é gerado do que é versionado; a pasta é a do diretório atual e o git ignora o conteúdo. |
+| Arquivos de dados pelo `pa` do MARS | O MARS não lê variáveis de ambiente; os argumentos do programa (`pa`) fazem o papel do `COB_FILE_PATH`, sem `cd`. O arquivo passado vale para ler e para gravar, para o programa não salvar em outro lugar. |
 
 ---
 
 ## Testes
 
-Os programas de validação estão em `tests/input_programs/` (7 `.cbl` do repositório COBOL Dicas e seus copybooks) e `tests/feature_programs/` (programas curtos por recurso). Os fontes do COBOL Dicas completos ficam em `inputs/codigo_fonte_cobol/`. Entradas em `tests/stdin/` e `tests/smoke/`, fixtures em `tests/data/` e `tests/smoke/<PROGRAMA>.data/`, saídas esperadas (geradas pelo GnuCOBOL) em `tests/expected/`.
+Os programas de validação estão em `tests/input_programs/` (8 `.cbl` do repositório COBOL Dicas e 2 copybooks) e `tests/feature_programs/` (programas curtos por recurso). Os fontes do COBOL Dicas completos ficam em `inputs/codigo_fonte_cobol/`. Entradas em `tests/stdin/` e `tests/smoke/`, dados de partida dos programas que leem arquivo em `tests/data/<PROGRAMA>/` (34 pastas; boa parte repetida em `tests/smoke/<PROGRAMA>.data/`), saídas esperadas (geradas pelo GnuCOBOL) em `tests/expected/`.
 
 | Script | O que faz |
 |---|---|
@@ -193,8 +197,9 @@ Os programas de validação estão em `tests/input_programs/` (7 `.cbl` do repos
 | `scripts/scan-fontes.sh [-v]` | Compila todos os fontes de `inputs/codigo_fonte_cobol/` e lista quais passam; sai com 1 se um programa de `tests/fontes_alvo.txt` falhar. |
 | `scripts/fuzz-fontes.py N PROGRAMA...` | Fuzz diferencial: N entradas aleatórias por programa, `cobc` × MARS; a saída de um deve ser prefixo da do outro. |
 | `scripts/smoke-fontes.sh [-v] [programa]` | Roda cada fonte-alvo no `cobc` e no MARS (mesma entrada, pasta de trabalho própria) e compara saída e código de saída. Entradas em `tests/smoke/`. |
+| `scripts/demo.sh [-i] [-d pasta-ou-arquivo] PROGRAMA` | Compila um fonte de `inputs/codigo_fonte_cobol/`, prepara os dados de `tests/data/<PROGRAMA>/` e executa no MARS (`-i` lê do teclado; `-d` grava na pasta ou no arquivo indicado, em vez de numa cópia em `/tmp/demo`). |
 
-Resultado atual: **21/21** programas com saída idêntica à do GnuCOBOL (5 deles abortam com a mesma mensagem e código de saída); **7/7** programas com erros léxicos detectados; **14/14** rejeições esperadas; **2/2** programas aceitos (texto livre e `COPY REPLACING`); **74 de 83** fontes do COBOL Dicas compilam (as outras 9: SQL/CICS, tela, arquivo vazio e defeitos que o próprio `cobc` rejeita); o smoke executa 63 dos fontes nos dois lados sem travamentos, e as 4 diferenças restantes são ncurses e uma hora gravada em arquivo.
+Resultado atual: **27/27** programas e cenários com saída idêntica à do GnuCOBOL (5 deles abortam com a mesma mensagem e código de saída; os demais incluem a execução de outra pasta com `pa`); **7/7** programas com erros léxicos detectados; **14/14** rejeições esperadas; **2/2** programas aceitos (texto livre e `COPY REPLACING`); **74 de 83** fontes do COBOL Dicas compilam (as outras 9: SQL/CICS, tela, arquivo vazio e defeitos que o próprio `cobc` rejeita); o smoke executa 63 dos fontes nos dois lados sem travamentos, e as 4 diferenças restantes são ncurses e uma hora gravada em arquivo.
 
 | Programa | Recursos |
 |---|---|
@@ -215,6 +220,8 @@ Resultado atual: **21/21** programas com saída idêntica à do GnuCOBOL (5 dele
 - `COMP`, `COMP-3` e `BINARY` são tratados como `DISPLAY` decimal (muda só o tamanho em memória).
 - `ACCEPT ... FROM DATE/TIME` usa o fuso do computador que compilou (deslocamento fixo, sem horário de verão).
 - `SEARCH ALL` percorre a tabela em sequência (mesmo resultado para chaves únicas); `FUNCTION RANDOM` não reproduz a sequência do GnuCOBOL.
+- `LINE SEQUENTIAL`: numa linha maior que o registro, o excesso é descartado (o `cobc` o devolve em registros extras).
+- Campo numérico `DISPLAY` com dado que não é dígito (lido de arquivo, por exemplo): `MOVE` e comparação entre campos de mesma `PIC` convertem para número; o `cobc` copia e compara os bytes.
 - O arquivo indexado é simulado (até 256 registros) e tem formato próprio, não compatível com ISAM.
 - `COPY ... REPLACING` aceita `==pseudo-texto==` e palavras; `LEADING`/`TRAILING`, literais como operando e nome de copybook entre aspas não são suportados.
 - O MARS deixa um descritor preso (e bloqueia o nome) quando um `OPEN` falha; o runtime fecha o descritor preso logo depois da falha.
@@ -230,7 +237,7 @@ Resultado atual: **21/21** programas com saída idêntica à do GnuCOBOL (5 dele
 ├── internal/
 │   ├── ast/  codegen/mips/  diagnostic/  lexer/  parser/
 │   ├── preprocess/  report/  semantic/  source/  token/
-│   └── codegen/mips/runtime/   # rotinas MIPS (core, str, num, edit, inspect, file)
+│   └── codegen/mips/runtime/   # rotinas MIPS (core, str, num, edit, inspect, file, clock)
 ├── scripts/                 # run-mips-tests, run-tests, run-error-tests, gen-reference, scan/smoke/fuzz, demo
 ├── inputs/codigo_fonte_cobol/   # fontes COBOL do professor
 ├── outputs/                 # .asm gerados (ignorados pelo git)

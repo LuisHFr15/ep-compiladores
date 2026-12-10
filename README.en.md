@@ -69,7 +69,7 @@ The `.asm` is written to `outputs/<source name>.asm` (in the folder you run from
 
 ### Running on MARS
 
-The code only uses syscalls 8, 10, 11, 13, 14, 15 and 16. For output identical to GnuCOBOL (accented bytes), run:
+The code only uses syscalls 4, 8, 10, 11, 13, 14, 15, 16, 17, 30 and 43. For output identical to GnuCOBOL (accented bytes), run:
 
 ```bash
 java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar Mars4_5.jar nc me sm out.asm < input.txt
@@ -83,7 +83,9 @@ java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar Mars4_5.jar nc
 java -Dfile.encoding=ISO-8859-1 -Dstdout.encoding=ISO-8859-1 -jar Mars4_5.jar nc me sm outputs/BUSCA01A.asm pa tests/data/BUSCA01A < input.txt
 ```
 
-A relative name in the COBOL is looked up in that folder (which must exist); an absolute name is unchanged; without `pa` the current folder is used. For files the program only **reads**, `pa` also accepts the file path (`pa /anywhere/clients.dat`, any name); to write, pass the folder. It matches GnuCOBOL's `COB_FILE_PATH`. Details and the shortcut `scripts/demo.sh -d <folder> PROGRAM` are in `docs/como-rodar.md`.
+A relative name in the COBOL is looked up in that folder (which must exist) and whatever the program creates or rewrites stays there; an absolute name is unchanged; without `pa` the current folder is used. `pa` also accepts the path of a **file** (`pa /anywhere/ESTOQUE.dat`): the program reads and writes that file when it has the COBOL's name or when the program uses a single file (then any name works); the program's other files stay in its folder. It matches GnuCOBOL's `COB_FILE_PATH`. The starting data of every program that reads a file is in `tests/data/<PROGRAM>/`; programs that write change what you pass, so copy the folder first.
+
+A shortcut that compiles, prepares the data and runs: `scripts/demo.sh [-i] [-d folder-or-file] PROGRAM` (`-i` reads from the keyboard; without `-d` it works on a throwaway copy in `/tmp/demo/<PROGRAM>`; with `-d` it writes to the folder or file you give).
 
 ---
 
@@ -179,24 +181,27 @@ It also checks undeclared identifiers, missing or extra subscripts, `SEARCH` wit
 | **GnuCOBOL** reference outputs (default `cobc` dialect) | Source of truth for numeric `DISPLAY` (decimal point and leading sign), numeric `ACCEPT` and files. `-std=ibm` is not usable: it leaves storage without `VALUE` as NUL bytes. |
 | `CAD0005A` with the merge conflict resolved | The source had `<<<<<<< HEAD`/`=======`/`>>>>>>>` on lines 97–101; the `HEAD` side was kept (both sides were the same `DISPLAY`, differing by one space). The error is still covered by `tests/lexical_programs/lex002_conflito_merge.cob`. |
 | Original `COPY002A.cpy` | Replaces the copybook that had been inferred from usage; it comes from the COBOL Dicas repository (`inputs/codigo_fonte_cobol`). |
+| `.asm` in `outputs/` | Keeps generated files apart from versioned ones; the folder is the current directory's and git ignores its content. |
+| Data files through MARS `pa` | MARS does not read environment variables; the program arguments (`pa`) play the role of `COB_FILE_PATH`, without `cd`. The given file is used for both reading and writing, so the program does not save elsewhere. |
 
 ---
 
 ## Tests
 
-Validation programs live in `tests/input_programs/`: 7 `.cbl` programs from the COBOL Dicas repository (`inputs/codigo_fonte_cobol`) plus their copybooks. Inputs are in `tests/stdin/`, fixtures in `tests/data/`, expected outputs (produced by GnuCOBOL) in `tests/expected/`.
+Validation programs live in `tests/input_programs/`: 8 `.cbl` programs from the COBOL Dicas repository (`inputs/codigo_fonte_cobol`) plus 2 copybooks. Inputs are in `tests/stdin/`, the starting data of the programs that read files in `tests/data/<PROGRAM>/` (34 folders; many also repeated in `tests/smoke/<PROGRAM>.data/`), expected outputs (produced by GnuCOBOL) in `tests/expected/`.
 
 | Script | What it does |
 |---|---|
-| `scripts/run-mips-tests.sh [program]` | Compiles each program in `tests/programs.txt`, runs it on MARS and compares the output (and generated files) with `tests/expected/`; it also runs `BUSCA01A` and `CAD0005A` from an empty folder with `pa <data folder>`. The `.asm` files go to `outputs/`. |
+| `scripts/run-mips-tests.sh [program]` | Compiles each program in `tests/programs.txt`, runs it on MARS and compares the output (and generated files) with `tests/expected/`; it also runs `BUSCA01A` and `CAD0005A` from an empty folder with `pa <data folder>`, and `CAD0005A` and `CAD0004A` with `pa <file>` (the program reads and writes the given file). The `.asm` files go to `outputs/`. |
 | `scripts/run-tests.sh` | Runs the compiler on each program and writes the report to `tests/outputs/`. |
 | `scripts/run-error-tests.sh` | Checks the inserted lexical errors (`tests/error_programs/`), the semantic errors (`tests/semantic_programs/`) and the rejection of the programs in `tests/rejected.txt`. |
 | `scripts/gen-reference.sh` | Regenerates `tests/expected/` with `cobc`, including the runtime-error cases in `tests/runtime_errors.txt` (output + error message + exit code). |
 | `scripts/scan-fontes.sh [-v]` | Compiles every source in `inputs/codigo_fonte_cobol/` and lists the ones that pass; exits 1 if a program in `tests/fontes_alvo.txt` fails. |
 | `scripts/fuzz-fontes.py N PROGRAM...` | Differential fuzz: N random inputs per program, `cobc` × MARS; one output must be a prefix of the other. |
 | `scripts/smoke-fontes.sh [-v] [program]` | Runs each target source on `cobc` and on MARS (same input, own work folder) and compares output and exit code. Inputs in `tests/smoke/`. |
+| `scripts/demo.sh [-i] [-d folder-or-file] PROGRAM` | Compiles a source from `inputs/codigo_fonte_cobol/`, prepares the data from `tests/data/<PROGRAM>/` and runs it on MARS (`-i` reads from the keyboard; `-d` writes to the folder or file you give, instead of a copy in `/tmp/demo`). |
 
-Current result: **21/21** programs with output identical to GnuCOBOL (5 of them abort with the same message and exit code); **7/7** programs with lexical errors detected; **14/14** expected rejections; **2/2** accepted programs (free text and `COPY REPLACING`); **74 of 83** COBOL Dicas sources compile (the other 9: SQL/CICS, screen I/O, empty file and defects `cobc` also rejects); the smoke test runs 63 of them on both sides with no hangs, and the 4 remaining differences are ncurses and a time written to a file.
+Current result: **27/27** programs and scenarios with output identical to GnuCOBOL (5 of them abort with the same message and exit code; the others include runs from another folder with `pa`); **7/7** programs with lexical errors detected; **14/14** expected rejections; **2/2** accepted programs (free text and `COPY REPLACING`); **74 of 83** COBOL Dicas sources compile (the other 9: SQL/CICS, screen I/O, empty file and defects `cobc` also rejects); the smoke test runs 63 of them on both sides with no hangs, and the 4 remaining differences are ncurses and a time written to a file.
 
 ---
 
@@ -209,6 +214,8 @@ Current result: **21/21** programs with output identical to GnuCOBOL (5 of them 
 - `COMP`, `COMP-3` and `BINARY` are treated as decimal `DISPLAY` (only the in-memory size changes).
 - `ACCEPT ... FROM DATE/TIME` uses the time zone of the machine that compiled (fixed offset, no daylight saving).
 - `SEARCH ALL` walks the table sequentially (same result for unique keys); `FUNCTION RANDOM` does not reproduce GnuCOBOL's sequence.
+- `LINE SEQUENTIAL`: on a line longer than the record the excess is dropped (`cobc` returns it as extra records).
+- `DISPLAY` numeric field holding non-digit data (read from a file, for example): `MOVE` and comparison between fields with the same `PIC` convert to a number, while `cobc` copies and compares the bytes.
 - The indexed file is simulated (up to 256 records) in its own format, not ISAM-compatible.
 - `COPY ... REPLACING` accepts `==pseudo-text==` and words; `LEADING`/`TRAILING`, literal operands and quoted copybook names are not supported.
 - MARS leaves a descriptor stuck (and blocks the name) when an `OPEN` fails; the runtime closes the stuck descriptor right after the failure.
@@ -224,7 +231,7 @@ Current result: **21/21** programs with output identical to GnuCOBOL (5 of them 
 ├── internal/
 │   ├── ast/  codegen/mips/  diagnostic/  lexer/  parser/
 │   ├── preprocess/  report/  semantic/  source/  token/
-│   └── codegen/mips/runtime/   # MIPS routines (core, str, num, edit, inspect, file)
+│   └── codegen/mips/runtime/   # MIPS routines (core, str, num, edit, inspect, file, clock)
 ├── scripts/                 # run-mips-tests, run-tests, run-error-tests, gen-reference, scan/smoke/fuzz, demo
 ├── inputs/codigo_fonte_cobol/   # the professor's COBOL sources
 ├── outputs/                 # generated .asm (ignored by git)
